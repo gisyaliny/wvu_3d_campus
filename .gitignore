@@ -1,0 +1,5 @@
+# downloaded inputs (fetch.py) and generated outputs (prepare.py, build.py): reproducible, large
+data/
+output/
+__pycache__/
+*.pyc
