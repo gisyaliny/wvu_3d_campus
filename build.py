@@ -15,7 +15,7 @@ import base64
 import csv
 import json
 import sys
-import time
+from collections import Counter
 
 import geopandas as gpd
 import numpy as np
@@ -25,13 +25,13 @@ import rasterio.windows
 import shapely
 from pyproj import Transformer
 
-from wvu_site import CENTRE_LONLAT, CRS, DATA, HERE, OUT, patch, use_geopro3d
+from wvu_site import CENTRE_LONLAT, CRS, DATA, HERE, OUT, lidar_points, patch, use_geopro3d
 
 av = use_geopro3d()
 import avignon_canopy  # noqa: E402
 import avignon_landcover  # noqa: E402
 import street_explorer as se  # noqa: E402
-from geopro3d import RuleSet  # noqa: E402
+from geopro3d import site as S  # noqa: E402
 
 patch(avignon_canopy, avignon_landcover, se)
 avignon_canopy.DIR, avignon_landcover.DIR = OUT / "canopy", OUT / "landcover"
@@ -90,6 +90,15 @@ def _with_photos(fn, attrs):
     return bdtopo
 
 
+def site(attrs=None):
+    """This campus as a geopro3d Site. prepare.py writes footprints with BD TOPO field names, so GeoPro3D's
+    BD TOPO mapping (examples/avignon.bdtopo) applies; `attrs` adds the photo-read wall and roof attributes."""
+    fn = _with_photos(av.bdtopo, attrs) if attrs else av.bdtopo
+    return S.Site(data=DATA, out=OUT, crs=CRS, attrs_fn=fn, id_field="cleabs", rules=HERE / "rules" / "wvu.gpr",
+                  lidar=lidar_points, lidar_files=(DATA / "lidar.npz", DATA / "lidar_cls.npy"), name="wvu",
+                  meta={"site": "WVU downtown campus, Morgantown WV"})
+
+
 def layers():
     avignon_canopy.run()
     s = OUT / "canopy" / "summary.json"
@@ -100,24 +109,15 @@ def layers():
 
 
 def model():
-    t0 = time.perf_counter()
     attrs, _ = facade_attrs()
-    av.bdtopo = _with_photos(av.bdtopo, attrs)        # build_lots reads av.bdtopo at call time
-    lots, n_fp = av.build_lots()
-    rules = RuleSet.load(av.RULES)
-    leaves, failed, origin, fc = av.write_model(lots, rules, OUT / "model", name="wvu")
-    run = {"site": "WVU downtown campus, Morgantown WV", "crs": CRS, "glb_origin": origin.tolist(),
-           "glb_axes": "x=east, y=up, z=-north (glTF)", "footprints": n_fp, "lots": len(lots), "lots_failed": failed,
-           "leaves": len(leaves), "triangles": int(sum(len(l.faces) for l in leaves)),
-           "elements": dict(sorted({f["properties"]["label"]: 0 for f in fc["features"]}.items())),
-           "seconds": round(time.perf_counter() - t0, 1),
-           "facades": "wall material/colour from 2024 Mapillary panoramas (photos.py); windows, doors, floors rule defaults",
-           "materials": dict(sorted({a["mat"]: sum(1 for x in attrs.values() if x["mat"] == a["mat"]) for a in attrs.values()}.items()))}
-    for f in fc["features"]:
-        run["elements"][f["properties"]["label"]] += 1
-    (OUT / "model" / "run.json").write_text(json.dumps(run, indent=1), encoding="utf-8")
-    print(json.dumps({k: run[k] for k in ("footprints", "lots", "leaves", "triangles", "seconds")}), "failed", len(failed))
-    return origin
+    st = site(attrs)
+    st.meta.update({"facades": "wall material/colour from 2024 Mapillary panoramas (photos.py); windows, doors, "
+                               "floors rule defaults",
+                    "materials": dict(sorted(Counter(a["mat"] for a in attrs.values()).items()))})
+    run = S.build(st, out_dir=OUT / "model")
+    print(json.dumps({k: run[k] for k in ("footprints", "lots", "leaves", "triangles", "seconds")}),
+          "failed", len(run["lots_failed"]))
+    return np.array(run["glb_origin"])
 
 
 def page_data(origin):
@@ -126,7 +126,7 @@ def page_data(origin):
 
     def local(x, y, z=None):
         return [round(x - ox, 2), round(z - oz, 2) if z is not None else None, round(-(y - oy), 2)]
-    with rasterio.open(av.street_dtm()) as r:
+    with rasterio.open(S.street_dtm(site())) as r:
         k = max(1, int(round(se.GRID / r.res[0])))
         dem = r.read(1)[::k, ::k].astype(float)
         dem[dem == r.nodata] = np.nan
@@ -191,7 +191,7 @@ def river(ox, oy, oz):
     if not len(w):
         return None
     geom = shapely.union_all(w.geometry)
-    with rasterio.open(av.street_dtm()) as r:
+    with rasterio.open(S.street_dtm(site())) as r:
         z = r.read(1)
         m = rasterio.features.geometry_mask([geom], z.shape, r.transform, invert=True) & (z != r.nodata)
         level = float(np.median(z[m])) - oz + 0.1
