@@ -72,11 +72,13 @@ What had to change, and how it was handled:
 
 ## Limits we state plainly
 
-- **WVU facades** are rule defaults: no photos have been read yet. About 1,400 Mapillary panoramas
-  (2024) cover the campus and are the next step.
+- **WVU facades:** wall material and colour are read from a 2024 Mapillary subset (≤ 2 views per building,
+  348 of 3,431 panoramas; 195 of 204 buildings). Windows, doors and floor heights are still rule defaults; e.g.
+  Woodburn Hall has 7 modelled floors but 4 are visible in the photo (3 m storey default too low for historic halls).
 - **Unmodelled structures.** Structures without an OSM outline are not modelled: the PRT guideway,
   some parking structures.
-- **Realistic materials** were chosen from Avignon photos. At WVU only the analysis colouring is shown.
+- **Realistic materials** at WVU are matched to WVU photo colours (CIELAB distance to CC0 candidates); the
+  match is by colour only, and the photo-median colour is greyer than the real brick (overcast light, shadows).
 - **Facade accuracy** is reported as agreement between sources, not against human ground truth.
 
 ## Possible collaboration

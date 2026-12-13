@@ -3,7 +3,7 @@
 Before the meeting: copy these folders to the laptop and open each page once. Each page is about 45 MB
 and works without internet. Only the Avignon 360° panoramas need a connection.
 
-- `WVU-3D/output/explore.html` (WVU)
+- `WVU-3D/output/explore.html` (WVU; keep `output/photos/` next to it, or the building cards show no photos)
 - `GeoPro3D/output/geopro3d_avignon_thiers/street_r_thiers/explore_en.html` (Avignon, English)
 
 Keep `BRIEF.md` (or its figures) open in a second window.
@@ -40,19 +40,32 @@ Keep `BRIEF.md` (or its figures) open in a second window.
 
 ## 4. WVU downtown campus (3 min) — `WVU-3D/output/explore.html`
 
+Shortcut: `explore.html?b=<building id>` opens with that building selected; `?cb=wall` opens with the
+wall-material colouring.
+
 1. It opens in **Orbit** with the analysis colouring. Rotate, then zoom to Woodburn Circle and the
    Mountainlair area.
-2. Tick **Land-cover colours**: the river, parking lots, roads, campus walkways and lawns.
-3. Say:
-   - "Same code, US inputs: USGS 3DEP LiDAR, NAIP and OSM. Built in about 15 minutes of compute."
+2. **Click Woodburn Hall** (or type "Woodburn" in the search box). The card shows use, height, footprint,
+   floors, the wall material read from photos, the roof error against LiDAR, and the two 2024 Mapillary
+   photos the wall was read from, with credits.
+3. **Colour by** in the side panel: wall material, height, then LiDAR error. The legend gives counts.
+4. Switch to **Realistic**: brick, sandstone and concrete textures picked by matching colours from WVU
+   photos; roof tints from NAIP. Then tick **Land-cover colours** for the river, parking, roads,
+   walkways and lawns. (The river water is only shown in Realistic with land-cover colours off.)
+5. Say:
+   - "Same code, US inputs: USGS 3DEP LiDAR, NAIP, OSM and Mapillary. Built in about 15 minutes of compute."
    - "Roof heights are within 1.6 m per building (median) against held-out LiDAR, close to Avignon's 1.4 m."
-   - "Facades here are rule defaults: we have not read any WVU photos yet. About 1,400 Mapillary
-     panoramas from 2024 cover the campus. That would be the next step, and where local knowledge
-     would help."
-4. Things they may notice, and the answer:
+   - "There are 3,431 Mapillary panoramas from 2024 here. We used 348 of them: at most two clear views per
+     building. The AI read walls on 195 of 204 buildings."
+6. Things they may notice, and the answer:
    - **The PRT guideway is missing.** There is no OSM outline for it, and the US LiDAR has no building
      class. It is a known gap.
-   - **Some buildings look generic.** Correct: no photos yet, so procedural.
+   - **Woodburn has 7 floors in the model but 4 in the photo.** Storeys default to 3 m, too low for
+     historic halls. The photo floor count is stored but not yet used for geometry.
+   - **Windows and doors look generic.** Only wall material and colour come from photos; openings are
+     still rule defaults.
+   - **The brick looks greyer than in reality.** Textures were matched on photo colour, and the photos
+     are mostly overcast.
 
 ## 5. Ask (1 min)
 

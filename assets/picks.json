@@ -1,0 +1,123 @@
+{
+ "_note": "Pick CC0 wall materials for the realistic look from the WVU street photos (after photos.py read).",
+ "materials": {
+  "wall_brick": {
+   "source": "polyhaven",
+   "id": "red_brick_03",
+   "size_m": 1.4,
+   "tint": false,
+   "dir": "wvu_wall_brick",
+   "why": "closest CIELAB colour to 149 WVU facade views read as brick (distance 7.1; see data/material_pick.json)"
+  },
+  "wall_brick_light": {
+   "source": "polyhaven",
+   "id": "yellow_brick",
+   "size_m": 1.4,
+   "tint": false,
+   "dir": "wvu_wall_brick_light",
+   "why": "closest CIELAB colour to 7 WVU facade views read as brick_light (distance 3.4; see data/material_pick.json)"
+  },
+  "wall_stone": {
+   "source": "polyhaven",
+   "id": "white_sandstone_bricks",
+   "size_m": 2.0,
+   "tint": false,
+   "dir": "wvu_wall_stone",
+   "why": "closest CIELAB colour to 15 WVU facade views read as stone (distance 6.1; see data/material_pick.json)"
+  },
+  "wall_concrete": {
+   "source": "polyhaven",
+   "id": "concrete",
+   "size_m": 2.5,
+   "tint": false,
+   "dir": "wvu_wall_concrete",
+   "why": "closest CIELAB colour to 10 WVU facade views read as concrete (distance 4.3; see data/material_pick.json)"
+  },
+  "wall": {
+   "source": "ambientcg",
+   "id": "Plaster001",
+   "size_m": 2.0,
+   "tint": true,
+   "normal_strength": 2.5
+  },
+  "stone": {
+   "source": "polyhaven",
+   "id": "sandstone_blocks_05",
+   "size_m": 3.0,
+   "tint": false
+  },
+  "painted_wood": {
+   "source": "polyhaven",
+   "id": "brown_planks_05",
+   "size_m": 1.0,
+   "tint": true
+  },
+  "wood": {
+   "source": "polyhaven",
+   "id": "brown_planks_03",
+   "size_m": 1.0,
+   "tint": true
+  },
+  "metal": {
+   "source": "polyhaven",
+   "id": "worn_shutter",
+   "size_m": 1.37,
+   "tint": false
+  },
+  "fabric": {
+   "source": "polyhaven",
+   "id": "rough_linen",
+   "size_m": 0.27,
+   "tint": true,
+   "why": "shop awnings (rule-built); colour from rules"
+  },
+  "ground": {
+   "source": "polyhaven",
+   "id": "rock_tile_floor",
+   "size_m": 1.96,
+   "tint": true
+  },
+  "ground_roadway": {
+   "source": "polyhaven",
+   "id": "asphalt_02",
+   "size_m": 3.0,
+   "tint": false,
+   "why": "street photos: dark asphalt carriageway"
+  },
+  "ground_sidewalk": {
+   "source": "polyhaven",
+   "id": "granite_tile_04",
+   "size_m": 2.0,
+   "tint": false,
+   "why": "street photos (Mapillary): large grey rectangular flagstones on the sidewalks"
+  },
+  "ground_pedestrian": {
+   "source": "polyhaven",
+   "id": "rock_tile_floor",
+   "size_m": 1.96,
+   "tint": false,
+   "why": "limestone slab paving of squares and pedestrian streets"
+  },
+  "ground_green": {
+   "source": "polyhaven",
+   "id": "leafy_grass",
+   "size_m": 2.0,
+   "tint": false
+  },
+  "ground_courtyard": {
+   "source": "polyhaven",
+   "id": "gravel_floor_02",
+   "size_m": 2.0,
+   "tint": false,
+   "why": "unpaved / mixed private open ground"
+  },
+  "roof": {
+   "source": "polyhaven",
+   "id": "roof_slates_02",
+   "size_m": 3.0,
+   "tint": true,
+   "why": "neutral slate, tinted per building by the NAIP 2022 roof colour",
+   "dir": "wvu_roof"
+  }
+ }
+}
