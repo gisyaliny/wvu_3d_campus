@@ -22,6 +22,8 @@ ground surface is a separate object with attributes and a recorded source.
 
 ![workflow](figures/geopro3d_workflow.png)
 
+*GeoPro3D workflow, shown on the development example (Rue Thiers, Avignon; IGN BD TOPO, LiDAR HD, CoSIA, OSM, Mapillary/Panoramax). Letters A–E mark the inputs each generation step reads; arrows mark use of another step's product. At WVU, input B is USGS 3DEP LiDAR 2018, NAIP 2022 and OpenStreetMap, and C is Mapillary 2024.*
+
 ## Evidence so far (Avignon, Rue Thiers)
 
 | Layer | Comparison | Result | Kind |

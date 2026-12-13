@@ -142,7 +142,7 @@ Walls are read from 2024 street-level panoramas; heights come from USGS LiDAR.</
 <h2>How the model is built</h2>
 <p>The pipeline is GeoPro3D, developed on a street in Avignon (France) and transferred here with only the inputs and style defaults changed.
 A vision-language model reads photos into a JSON parameter set; it never produces geometry. Rules of our own turn the parameters into geometry, so each element is labelled observed or rule default.</p>
-<figure><img src="img/workflow.jpg" alt="Workflow diagram from open data sources through the rule engine to the 3D model and attribute tables"><figcaption>Workflow. Inputs at WVU: USGS 3DEP LiDAR 2018, NAIP 2022, OpenStreetMap, Mapillary panoramas 2024.</figcaption></figure>
+<figure><img src="img/workflow.jpg" alt="Workflow diagram from open data sources through the rule engine to the 3D model and attribute tables"><figcaption>GeoPro3D workflow, shown on the development example (Rue Thiers, Avignon; IGN BD TOPO, LiDAR HD, CoSIA, OSM, Mapillary/Panoramax). Letters A–E mark the inputs each generation step reads; arrows mark use of another step's product. At WVU, input B is USGS 3DEP LiDAR 2018, NAIP 2022 and OpenStreetMap, and C is Mapillary 2024.</figcaption></figure>
 
 <h2>Street photos: a subset chosen per building</h2>
 <div class="two"><div>
