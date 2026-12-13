@@ -1,12 +1,12 @@
 """Build the WVU downtown-campus model with GeoPro3D (after fetch.py and prepare.py).
 
     python build.py [--skip-layers]
-        -> output/canopy/      trees from LiDAR (GeoPro3D examples/avignon_canopy.py, unchanged)
-           output/landcover/   ground classes from roads, NAIP NDVI, OSM areas (examples/avignon_landcover.py)
+        -> output/canopy/      trees from LiDAR (geopro3d.layers.canopy)
+           output/landcover/   ground classes from roads, NAIP NDVI, OSM areas (geopro3d.layers.landcover)
            output/model/       wvu.glb (buildings + terrain + trees + kerbs), elements.geojson, run.json
            output/explore.html single-file 3D viewer, English, opens in orbit mode with the analysis look
 
-GeoPro3D runs unchanged; wvu_site.use_geopro3d() points its site constants at WVU data.
+GeoPro3D runs unchanged on a WVU Site (site() below); street_explorer is still repointed by wvu_site.patch.
 Wall material and colour per building come from the 2024 Mapillary panoramas (photos.py: VLM, JSON only) and
 select the CC0 maps that materials.py matched to those photos; roof colour is the NAIP median inside the footprint.
 Window rhythm, doors and floors stay rule defaults (rules/wvu.gpr).
@@ -28,13 +28,11 @@ from pyproj import Transformer
 from wvu_site import CENTRE_LONLAT, CRS, DATA, HERE, OUT, lidar_points, patch, use_geopro3d
 
 av = use_geopro3d()
-import avignon_canopy  # noqa: E402
-import avignon_landcover  # noqa: E402
 import street_explorer as se  # noqa: E402
+from geopro3d import layers as L  # noqa: E402
 from geopro3d import site as S  # noqa: E402
 
-patch(avignon_canopy, avignon_landcover, se)
-avignon_canopy.DIR, avignon_landcover.DIR = OUT / "canopy", OUT / "landcover"
+patch(se)
 
 FOOTER = ("Data: USGS 3DEP LiDAR 2018 and USDA NAIP 2022 (public domain) · footprints, roads © OpenStreetMap contributors "
           "(ODbL) · street photos © Mapillary contributors (CC BY-SA 4.0) · realistic materials Poly Haven / ambientCG (CC0) · "
@@ -100,12 +98,10 @@ def site(attrs=None):
 
 
 def layers():
-    avignon_canopy.run()
-    s = OUT / "canopy" / "summary.json"
-    j = json.loads(s.read_text(encoding="utf-8"))
-    j["lidar"] = "USGS 3DEP WV FEMA R3 2018; vegetation = non-ground returns > 2 m outside footprints with NAIP NDVI >= 0.15"
-    s.write_text(json.dumps(j, indent=1), encoding="utf-8")
-    avignon_landcover.main()
+    st = site()
+    L.canopy(st, source="3dep_2018_veg",
+             note="USGS 3DEP WV FEMA R3 2018; vegetation = non-ground returns > 2 m outside footprints with NAIP NDVI >= 0.15")
+    L.landcover(st, structure_source="3DEP 2018 building returns, not in the footprints")
 
 
 def model():
