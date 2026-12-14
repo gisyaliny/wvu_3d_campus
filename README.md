@@ -12,7 +12,10 @@ It opens in orbit mode with the analysis colouring; drag to rotate, right-drag t
 - **Realistic** look: CC0 wall maps matched to WVU photo colours, NAIP roof tints, animated river surface.
 - URL options: `?b=way_154524440` (select a building), `?cb=height` (colouring), `?look=real`, `?mode=walk`.
 
-`site/` is the same viewer for the web (geometry in `geo.txt`, base64, three.js from unpkg) plus a landing page.
+`site/` is the same viewer for the web (geometry in `geo.txt`, base64, three.js from unpkg) plus a landing page
+and a step-by-step method page (`site/how-it-works.html`; figures from `site/make_figures.py`). Published with
+GitHub Pages from the repository root: https://gisyaliny.github.io/wvu_3d_campus/ (redirects to `site/`).
+Street photos in `site/photos/` © Mapillary contributors, CC BY-SA 4.0, credited per photo in the explorer.
 
 ## Reproduce
 

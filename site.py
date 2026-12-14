@@ -1,6 +1,7 @@
 """Web version of the WVU demo (after build.py): site/ = landing page + explorer + photos + figures.
 
     python site.py   -> site/index.html, site/explore.html, site/geo.txt, site/photos/, site/img/
+    (site/how-it-works.html and its figures: python site/make_figures.py; this script leaves them in place)
 
 Differences from output/explore.html (the single offline file):
   - the geometry is a base64 text file beside the page (geo.txt), fetched with a progress line;
@@ -31,10 +32,13 @@ def jpg(src, dst, max_side, q=80):
 
 
 def main():
-    if SITE.exists():
-        shutil.rmtree(SITE)
+    # replace only what this script writes: how-it-works.html, make_figures.py and img/how_*.jpg
+    # (the step-by-step page, made by site/make_figures.py) stay
+    shutil.rmtree(SITE / "photos", ignore_errors=True)
+    for name in ("explore.html", "explore_v2.html", "geo.txt", "index.html"):
+        (SITE / name).unlink(missing_ok=True)
     (SITE / "photos").mkdir(parents=True)
-    (SITE / "img").mkdir()
+    (SITE / "img").mkdir(exist_ok=True)
     run = json.loads((OUT / "model" / "run.json").read_text(encoding="utf-8"))
     data, blob = build.page_data(np.array(run["glb_origin"]))
     data["geoUrl"] = "geo.txt"                  # base64: artifact hosting serves text, not .bin
@@ -119,7 +123,7 @@ footer{{margin-top:64px;padding:22px 0 36px;border-top:1px solid var(--line);fon
 <div><h1>WVU's downtown campus as a queryable 3D model, built only from open data</h1>
 <p class="lede">Every one of the {nb} buildings can be selected, searched and coloured by height, use, wall material or model error.
 Walls are read from 2024 street-level panoramas; heights come from USGS LiDAR.</p>
-<a class="cta" href="explore.html">Open the 3D explorer</a>
+<a class="cta" href="explore.html">Open the 3D explorer</a> <a class="cta" href="how-it-works.html" style="background:transparent;color:var(--acc);border:1.5px solid var(--acc)">How it is built, step by step</a>
 <p class="note">About {load_mb} MB loads on first open. Works in a current desktop browser.</p></div>
 <figure><img src="img/select.jpg" alt="Realistic 3D view of the campus with Woodburn Hall selected and its property card open"><figcaption>Woodburn Hall selected: its properties and the two 2024 street photos its wall was read from.</figcaption></figure>
 </div>

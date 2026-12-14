@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the WVU 3D campus model is built | GeoPro3D</title>
+<meta name="description" content="Step-by-step account of how a semantic, rule-built 3D model of the WVU downtown campus is made from open LiDAR, aerial imagery, OpenStreetMap and street-level photographs: land cover, LiDAR heights and trees, photo-read facade parameters, procedural rules, street furniture and crossings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Public+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<style>
+:root{--ink:#16161d;--mute:#5d6070;--line:#e4e4ec;--soft:#f5f5f9;--acc:#2b3bd6;--gold:#eaaa00;--dark:#070b1a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#fff;font:17px/1.65 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:10px}
+h3{font-size:24px;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:72ch}
+a{color:var(--acc)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+.kicker{text-transform:uppercase;letter-spacing:.14em;font-size:13px;font-weight:600;color:var(--gold);margin-bottom:14px}
+.muted{color:var(--mute)}.small{font-size:14.5px}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:18px}
+.top b{font-family:Newsreader,serif;font-size:20px}
+.top nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14.5px}
+.top nav a{color:var(--ink);text-decoration:none}.top nav a:hover{color:var(--acc)}
+/* hero */
+.hero{position:relative;color:#fff;overflow:hidden}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,22,.95) 0%,rgba(5,8,22,.82) 52%,rgba(5,8,22,.45) 100%)}
+.hero .wrap{position:relative;padding:92px 24px 64px;min-height:600px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:clamp(38px,5.2vw,64px);max-width:17ch;margin-bottom:18px}
+.hero p.sub{font-size:19px;color:#dfe2f2;max-width:60ch}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 8px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;font-size:15.5px}
+.btn.light{background:#fff;color:var(--dark)}.btn.ghost{border:1.5px solid rgba(255,255,255,.7);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:40px;max-width:1000px}
+.stats b{display:block;font:600 36px/1 Newsreader,serif;color:#fff}
+.stats span{font-size:13.5px;color:#c9cde4}
+/* bands */
+.band{padding:84px 0;border-top:1px solid var(--line)}
+.band.tint{background:var(--soft)}
+.lead{font-size:19px;color:#30323e}
+.pipeline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:28px 0 8px;counter-reset:s}
+.pipeline a{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:10px;padding:14px 14px 16px;transition:transform .15s}
+.pipeline a:hover{transform:translateY(-3px)}
+.pipeline b{display:block;font-size:15px;margin-bottom:4px}.pipeline span{font-size:13px;color:var(--mute);line-height:1.45;display:block}
+figure{margin:22px 0 6px}
+figure img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+.two.wide-left{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.steps{counter-reset:k;padding:0;margin:8px 0 18px;list-style:none;max-width:80ch}
+.steps li{counter-increment:k;position:relative;padding:0 0 12px 46px}
+.steps li::before{content:counter(k);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font:600 14px/30px "Public Sans";text-align:center}
+.steps li b{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 18px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+pre{background:#0e1124;color:#e7e9f7;border-radius:10px;padding:18px 20px;overflow:auto;line-height:1.55;margin:16px 0}
+pre .c{color:#8b90b5}pre .k{color:#ffcf5c}pre .r{color:#8fd3ff}
+.note{border-left:4px solid var(--gold);background:#fffaf0;padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15.5px;max-width:80ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{margin-top:0;font-size:21px}
+.pill{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:#eef0ff;color:var(--acc);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.json{font-size:13px}
+footer{background:var(--dark);color:#c9cde4;padding:44px 0;font-size:14.5px}
+footer a{color:#fff}
+.lightbox{position:fixed;inset:0;background:rgba(5,8,22,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:24px;cursor:zoom-out}
+.lightbox.on{display:flex}.lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+@media (max-width:960px){.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.two.wide-left,.cards{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.top nav{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><b>GeoPro3D · WVU</b>
+<nav aria-label="Sections"><a href="#pipeline">Pipeline</a><a href="#landcover">Land cover</a><a href="#lidar">LiDAR</a><a href="#facades">Photos</a><a href="#rules">Rules</a><a href="#street">Street</a><a href="#explorer">Explorer</a><a href="#limits">Limits</a></nav></div></header>
+
+<main id="top">
+<section class="hero">
+<img class="bg" src="img/how_aerial.jpg" alt="">
+<div class="shade"></div>
+<div class="wrap">
+<p class="kicker">GeoPro3D · transfer site · December 2026</p>
+<h1>How the WVU downtown campus model is built, step by step</h1>
+<p class="sub">Open data in, an editable 3D model out. Every building part, window, tree, ground patch, street light and crossing is a separate object with attributes and a recorded source. This page shows each step on the real data, with the figures produced by the same code that builds the model.</p>
+<div class="btns"><a class="btn light" href="explore.html">Open the 3D explorer</a><a class="btn ghost" href="index.html">Project overview</a><a class="btn ghost" href="#pipeline">Read the pipeline</a></div>
+<div class="stats">
+<div><b>204 → 530</b><span>OSM footprints → roof-height parts fitted to LiDAR</span></div>
+<div><b>1.59 m</b><span>median roof error per building vs held-out LiDAR</span></div>
+<div><b>1,927</b><span>single trees from LiDAR</span></div>
+<div><b>1,187</b><span>street objects kept after a multi-view check</span></div>
+<div><b>22</b><span>painted crossings from OSM and Mapillary</span></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="pipeline">
+<div class="wrap">
+<h2>Seven steps from public sources to a web scene</h2>
+<p class="lead">The AI model never draws geometry. It reads a few parameters from photographs and returns them as JSON. Geometry comes from LiDAR, map data and a rule language of our own, so the same inputs always give the same model, and a change is made by editing a parameter, not by redrawing.</p>
+<div class="pipeline">
+<a href="#sources"><b>1 Sources</b><span>LiDAR, NAIP, OSM, Mapillary</span></a>
+<a href="#landcover"><b>2 Land cover</b><span>10 classes on a 0.5 m grid</span></a>
+<a href="#lidar"><b>3 LiDAR</b><span>roof parts, heights, trees</span></a>
+<a href="#facades"><b>4 Photos → JSON</b><span>wall material and colour</span></a>
+<a href="#rules"><b>5 Rules</b><span>parameters → geometry</span></a>
+<a href="#street"><b>6 Street</b><span>furniture and crossings</span></a>
+<a href="#explorer"><b>7 Explorer</b><span>query, colour, walk</span></a>
+</div>
+<figure><img src="img/how_workflow.jpg" alt="GeoPro3D workflow diagram" loading="lazy">
+<figcaption>GeoPro3D workflow, drawn on the development site (Rue Thiers, Avignon). Letters A–E mark the inputs each generation step reads; arrows mark the use of another step's product. At WVU, input B is USGS 3DEP LiDAR 2018, NAIP 2022 and OpenStreetMap, and C is Mapillary 2024. The code is the same; only the input adapters and the rule file's style defaults differ.</figcaption></figure>
+</div>
+</section>
+
+<section class="band tint" id="sources">
+<div class="wrap">
+<p class="kicker">Step 1</p>
+<h2>Sources</h2>
+<p class="lead">Everything is public and scriptable: one command fetches it, and a manifest records each file's source, request time and checksum.</p>
+<table>
+<thead><tr><th>Input</th><th>What it gives</th><th>Licence</th></tr></thead>
+<tbody>
+<tr><td>USGS 3DEP LiDAR, WV FEMA R3 2018</td><td>ground, roofs and trees as 3D points; the street terrain model</td><td>public domain</td></tr>
+<tr><td>USDA NAIP 2022, colour and colour-infrared, 0.6 m</td><td>vegetation index (NDVI), roof colours, the orthophoto used for checks</td><td>public domain</td></tr>
+<tr><td>OpenStreetMap</td><td>building footprints, road and path centrelines with widths, parking, water and green areas, crossings, lamps, benches, signs</td><td>ODbL 1.0</td></tr>
+<tr><td>Mapillary 2024 panoramas and map features</td><td>wall material and colour per building; triangulated street objects (lights, poles, bins, signs, crosswalk markings)</td><td>CC BY-SA 4.0</td></tr>
+<tr><td>Poly Haven, ambientCG, Blend Swap</td><td>brick, stone and paving textures; lamp, bench, bin and US sign models for the realistic look</td><td>CC0</td></tr>
+</tbody></table>
+</div>
+</section>
+
+<section class="band" id="landcover">
+<div class="wrap">
+<p class="kicker">Step 2</p>
+<h2>Land use and land cover: where each class comes from</h2>
+<p class="lead">The ground is classified cell by cell on a 0.5 m grid (1,800 × 1,400 cells). The classes are not learned from labelled examples. They are rules on the map data and the image, applied in a fixed order, so each cell's class can be traced to the input that set it.</p>
+<figure><img src="img/how_landcover.jpg" alt="Six panels: aerial image, road centrelines, street classes, NDVI, LiDAR canopy, final land cover" loading="lazy">
+<figcaption>Woodburn Circle, 300 × 220 m. Panels 2, 3 and 6 are computed by the same functions the model uses (<code>geopro3d.layers.landcover_inputs</code>, <code>geopro3d.landcover.classify</code>); panel 3 is that classification run with vegetation switched off.</figcaption></figure>
+<ol class="steps">
+<li><b>Buildings.</b> OSM footprints, rasterised. Roofed structures that LiDAR sees but OSM lacks can be added as a separate class (none were found here).</li>
+<li><b>Street space.</b> Open ground connected to a road or path centreline within 20 m, plus OSM pedestrian and parking areas. Open ground not reached this way is <i>courtyard</i>: yards, forecourts, ground behind building rows.</li>
+<li><b>Roadway.</b> A cell is carriageway if its nearest centreline is open to cars and it lies within half the road's width. The width is the OSM <code>width</code> tag where mapped, else a class default (primary 9 m, tertiary 7 m, residential 6 m, service 4 m). Panel 2 draws these strips.</li>
+<li><b>Sidewalk and pedestrian.</b> Up to 6 m beyond a carriageway edge is sidewalk; up to 8 m from a footway, path or steps line, or inside an OSM pedestrian area, is pedestrian. On a campus with dense footway mapping this class is large (15.7 % of open ground) and also covers many intersections.</li>
+<li><b>Parking and water.</b> OSM parking areas; water from OSM plus LiDAR water returns (the Monongahela River).</li>
+<li><b>Green.</b> NDVI from the NAIP colour-infrared image. The threshold is calibrated on the image itself (0.12 here) rather than fixed. Where a tree crown hides the ground, the nearest visible open ground decides the class.</li>
+</ol>
+<table style="max-width:720px">
+<thead><tr><th>Class</th><th class="n">Share of open ground</th><th>Set by</th></tr></thead>
+<tbody>
+<tr><td>green</td><td class="n">23.8 %</td><td>NAIP NDVI ≥ 0.12, outside carriageway</td></tr>
+<tr><td>courtyard (paved)</td><td class="n">15.9 %</td><td>open ground outside street space</td></tr>
+<tr><td>pedestrian / square</td><td class="n">15.7 %</td><td>OSM footways, paths, pedestrian areas</td></tr>
+<tr><td>water</td><td class="n">15.5 %</td><td>OSM water, LiDAR water returns</td></tr>
+<tr><td>roadway</td><td class="n">11.1 %</td><td>car centrelines ± width / 2</td></tr>
+<tr><td>sidewalk</td><td class="n">10.1 %</td><td>≤ 6 m beyond the carriageway edge</td></tr>
+<tr><td>parking</td><td class="n">7.9 %</td><td>OSM parking areas</td></tr>
+</tbody></table>
+<p class="small muted">Buildings cover 16.3 % of the area. In Avignon the same rules agree with IGN's national AI land cover (CoSIA 2024) on 88 % of visible-ground cells; no comparable reference product was used at WVU.</p>
+</div>
+</section>
+
+<section class="band tint" id="lidar">
+<div class="wrap">
+<p class="kicker">Step 3</p>
+<h2>LiDAR: classes, roof-height parts, error, trees</h2>
+<p class="lead">LiDAR sets building heights and roof shapes, the street terrain and the trees. The US delivery has no building or vegetation classes, so they are derived from the footprints and the NAIP vegetation index.</p>
+<figure><img src="img/how_lidar.jpg" alt="LiDAR returns by class, a west–east profile with fitted roof parts, and roof error per building" loading="lazy">
+<figcaption>Left: returns coloured by derived class. Middle: a 2 m wide west–east band through Woodburn Circle. Grey is ground, red is building and green is vegetation; the black outlines are the roof-height parts fitted to the building returns. Right: roof RMSE per building against held-out LiDAR points (darker = larger). Woodburn Hall, at the centre, scores 3.3 m: its towers and steep roofs are only partly captured by the fitted parts. The median over all buildings is 1.59 m.</figcaption></figure>
+<ol class="steps">
+<li><b>Derive classes.</b> Building = non-ground returns more than 2 m above the terrain inside an OSM footprint. Vegetation = the same outside footprints where NDVI ≥ 0.15. Water = water returns.</li>
+<li><b>Register the footprints.</b> OSM outlines sit 1.9 m off the LiDAR roofs. A single global shift (1.25 m east, 1.5 m south) is estimated by matching the footprints to the LiDAR roofs; their overlap (IoU) rises from 0.64 to 0.67.</li>
+<li><b>Split into roof-height parts.</b> A footprint whose roof has several levels (a tower, a lower wing) is split where the LiDAR heights step: 204 footprints become 530 parts.</li>
+<li><b>Fit roofs.</b> Each part gets eave height, roof rise and pitch fitted to its returns, with a 0.5 m inset from the walls.</li>
+<li><b>Validate.</b> Fitting uses half of the points (2 m checkerboard); the other half scores the result. Per-building median RMSE is 1.59 m and 72.5 % of held-out roof points lie within 1 m of the model, against 1.42 m and 78.1 % in Avignon.</li>
+<li><b>Trees.</b> A canopy height model from the vegetation returns is segmented into crowns: 1,927 trees, median height 11.9 m, median crown radius 2.95 m, 12.8 % canopy cover of open space.</li>
+</ol>
+</div>
+</section>
+
+<section class="band" id="facades">
+<div class="wrap">
+<p class="kicker">Step 4</p>
+<h2>Photographs → parameters, never geometry</h2>
+<div class="two wide-left">
+<div>
+<p class="lead">For each building, up to two clear 2024 Mapillary panorama views are cut toward its walls, using the camera pose and the footprint. A vision-language model running locally answers a fixed question with JSON only.</p>
+<p>Of 3,431 panoramas in the area, 348 were used, and walls were read on 195 of 204 buildings. At WVU only wall material and colour are applied; window rhythm, doors and floor heights remain rule defaults. The material then selects a CC0 texture whose colour best matches WVU photos (CIELAB distance).</p>
+<div class="note">Woodburn Hall: the photo shows 4 storeys, the model has 7, because the 3 m default storey is too low for a historic hall. Applying the photo floor count is the next step at WVU. In Avignon, where it is applied, floor counts from two photo sources agree on 69 % of facades (98 % within one floor).</div>
+</div>
+<div>
+<figure style="margin-top:0"><img src="img/how_photo_woodburn.jpg" alt="Mapillary view of Woodburn Hall" loading="lazy"><figcaption>Woodburn Hall, Mapillary photo 1787160651758291, 11 Jan 2024, by jdgat (CC BY-SA 4.0).</figcaption></figure>
+<pre class="json">{ "visible": true,
+  "wall_material": "brick", "wall_color": "red",
+  "trim": "stone", "floors": 4, "confidence": 0.95 }</pre>
+<p class="small muted">The model's whole answer for this view. It becomes rule attributes <code>mat = wall_brick</code>, <code>wall_color = #9a4a3a</code>.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band tint" id="rules">
+<div class="wrap">
+<p class="kicker">Step 5</p>
+<h2>How the rules turn parameters into a building</h2>
+<p class="lead">GPR is a small shape grammar in the tradition of CGA (Müller et al., 2006, <i>Procedural modeling of buildings</i>), written for this project and released under MIT. A rule takes a shape, applies operations, and hands the pieces to further rules. Every final piece keeps its rule path and labels, so a window in the model knows it is a window, on which floor, of which facade, and whether a photo or a default decided it.</p>
+<figure><img src="img/how_rules.jpg" alt="Woodburn Hall generated in five stages" loading="lazy">
+<figcaption>Woodburn Hall (7 LiDAR parts), generated five times from <code>rules/wvu.gpr</code>; in stages 1–4 the named rule is cut short and only colours its shape. These are the real engine outputs, not drawings.</figcaption></figure>
+<p class="small muted" style="margin:18px 0 -6px">Simplified excerpt of <code>rules/wvu.gpr</code> (164 lines):</p>
+<pre><span class="c">// attributes: defaults, overridden per building (LiDAR) or per facade (photos)</span>
+<span class="k">attr</span> eave = 10      <span class="k">attr</span> floors = 3      <span class="k">attr</span> bay_w = 3.0      <span class="k">attr</span> mat = "wall"
+
+<span class="r">Lot</span>    --> color(wall_color) extrude(eave) Mass                 <span class="c">// stage 1: footprint part → block, LiDAR eave</span>
+<span class="r">Mass</span>   --> comp(f) { street: Facade | side: Facade | party: Blind | top: Roof | bottom: NIL }
+<span class="r">Roof</span>   --> roofHip(pitch, rise) set(mat, "roof") label("roof")   <span class="c">// stage 2: faces by role</span>
+<span class="r">FacadeBody</span> --> split(y) { gh: GroundStorey | { ~h: Floor }* | cornice_h: Cornice }   <span class="c">// stage 3</span>
+<span class="r">Floor</span>  --> split(x) { ~0.5: Wall | { ~bay_w: Bay }* | ~0.5: Wall }           <span class="c">// stage 4: repeat bays</span>
+<span class="r">Bay</span>    --> case clearance() &lt; min_clear or depth() &lt; min_depth: Wall
+           else: split(x) { ~1: Wall | 1.0: split(y) { ~0.9: SillWall | 1.6: Window | ~0.5: Wall } | ~1: Wall }
+<span class="r">Window</span> --> extrude(-0.22) comp(f) { side: Reveal | bottom: GlassUnit | top: NIL }   <span class="c">// stage 5</span>
+<span class="r">Glass</span>  --> color("#2c3539") set(mat, "glass") label("window")</pre>
+<div class="cards">
+<div class="card"><p class="pill">Operations</p><h3>extrude, comp, split</h3><p class="muted small"><code>extrude</code> lifts a footprint to the LiDAR eave. <code>comp(f)</code> splits a solid into its faces and names each by its role: street, side, party wall, roof. <code>split(x|y)</code> divides a face into absolute sizes, or relative sizes marked <code>~</code>; <code>{…}*</code> repeats a pattern as often as it fits.</p></div>
+<div class="card"><p class="pill">Conditions</p><h3>case and engine queries</h3><p class="muted small"><code>case</code> picks a branch. Engine queries measure the real surroundings: <code>clearance()</code> (free space in front of an opening), <code>depth()</code> (room behind it) and <code>ground()</code> (street height under a ground-floor bay on a slope). A window in an acute corner, or a door below the street, becomes plain wall.</p></div>
+<div class="card"><p class="pill">Data in, labels out</p><h3>attributes and labels</h3><p class="muted small">LiDAR sets <code>eave</code>, <code>rise</code> and <code>pitch</code> per part; photos set <code>mat</code>, <code>wall_color</code> and, where used, <code>floors</code>, per facade. Random choices are seeded by the building ID, so a rebuild is identical. <code>label()</code> and <code>report()</code> write the semantics into the exported element table.</p></div>
+</div>
+<p class="small muted" style="margin-top:18px">The WVU file differs from Avignon's only in its style defaults: brick and concrete walls, no shutters, grey roofs. The grammar and the engine are unchanged. A storey stays between 2.5 and 4.5 m whatever the floor count says.</p>
+</div>
+</section>
+
+<section class="band" id="street">
+<div class="wrap">
+<p class="kicker">Step 6</p>
+<h2>Street furniture and crossings: only where the evidence holds</h2>
+<p class="lead">Mapillary detects objects in street photos and triangulates them. A detection seen in one or two photos, or from one direction only, can land metres away or be a false detection. Following Krylov, Kenny &amp; Dahyot (2018, <i>Remote Sensing</i> 10:661), an object is kept only if at least 3 photos taken from directions at least 15° apart detected it.</p>
+<figure><img src="img/how_street.jpg" alt="Street furniture points and crossing rectangles on the NAIP image" loading="lazy">
+<figcaption>Left: furniture kept in the Woodburn Circle crop. Right: crossing candidates, drawn on the carriageway by the framing rule; cyan rectangles were kept, red dashed ones dropped.</figcaption></figure>
+<div class="two">
+<div>
+<h3>Street furniture</h3>
+<table>
+<thead><tr><th>Object</th><th class="n">Kept</th><th class="n">Dropped (weak)</th></tr></thead>
+<tbody>
+<tr><td>utility poles (new class)</td><td class="n">537</td><td class="n">36</td></tr>
+<tr><td>street lights (22 on walls)</td><td class="n">373</td><td class="n">34</td></tr>
+<tr><td>waste bins</td><td class="n">150</td><td class="n">23</td></tr>
+<tr><td>traffic signs</td><td class="n">85</td><td class="n">22</td></tr>
+<tr><td>benches</td><td class="n">25</td><td class="n">5</td></tr>
+<tr><td>bus stops (OSM)</td><td class="n">13</td><td class="n">–</td></tr>
+</tbody></table>
+<p class="small">Other rules: objects deep inside a footprint are moved to the nearest open ground or dropped; Mapillary-only objects must stand in public space (land-cover step); driver-facing signs more than 6 m from any carriageway are dropped. Signs are drawn to US MUTCD shapes (octagon, yield, yellow diamond) on a U-channel post, from a CC0 model (Blend Swap 18929, geometry only).</p>
+</div>
+<div>
+<figure style="margin-top:6px"><img src="img/how_signs.jpg" alt="Stop sign and warning sign in the explorer" loading="lazy"><figcaption>Realistic look: OSM stop sign and a Mapillary pedestrian-crossing warning sign at their mapped positions.</figcaption></figure>
+</div>
+</div>
+<h3>Painted crossings</h3>
+<div class="two">
+<div>
+<ol class="steps">
+<li><b>Candidates.</b> OSM crossing nodes and <code>footway=crossing</code> lines (124 features), plus 73 Mapillary zebra-marking detections, merged within 10 m: 81 candidates.</li>
+<li><b>Frame on the carriageway.</b> Snap to the nearest centreline open to cars. The crossing runs across it (or along the OSM crossing line) and is as long as the carriageway is wide, the same width that made the roadway class.</li>
+<li><b>Decide.</b> Kept if OSM tags it as painted (zebra, marked, uncontrolled, signals), or if OSM and Mapillary both report it. OSM <code>crossing=unmarked</code> is respected. Result: 22 kept.</li>
+<li><b>Photo check, tested before use.</b> The paint should brighten the aerial image. The threshold is the 95th percentile at random roadway points, so it has a 5 % false-positive rate by design. The check is used only if it finds paint at ≥ 10 % of OSM-painted crossings. On NAIP 0.6 m it found 1 of 20, no better than chance, so it is recorded but not used. On Avignon's 0.25 m image it passed narrowly (2 of 12).</li>
+<li><b>Geometry.</b> White bars 0.5 m wide, 0.6 m apart, 3 m long, draped 6 cm above the street terrain. These dimensions are rule defaults, not surveyed.</li>
+</ol>
+</div>
+<div>
+<figure style="margin-top:6px"><img src="img/how_crossing.jpg" alt="A crossing in the explorer" loading="lazy"></figure>
+<figure><img src="img/how_crossing2.jpg" alt="A second crossing in the explorer" loading="lazy"><figcaption>Two kept crossings in the realistic look, with utility poles, lamps and signs.</figcaption></figure>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band tint" id="explorer">
+<div class="wrap">
+<p class="kicker">Step 7</p>
+<h2>The explorer: one file, two looks, every object queryable</h2>
+<div class="two">
+<div>
+<p class="lead">The model opens in a browser without installation: on the web, the page plus a geometry file; for offline demos, a single HTML file of about 47 MB.</p>
+<ul>
+<li><b>Analysis look:</b> measurement colours; colour buildings by wall material, height or LiDAR error; click a building for its sources, height, footprint, error and the photos its wall was read from.</li>
+<li><b>Realistic look:</b> CC0 textures matched to WVU photo colours, NAIP roof tints, lamp, bench and bin models, US signs, crossings.</li>
+<li><b>Layers:</b> trees, street furniture by type, and land-cover colours. Orbit or first-person walk.</li>
+<li><b>Look tuning is measured, not guessed.</b> In Avignon, 1,080 views rendered from the poses of real panoramas were segmented alongside the photos. Darker shop glazing raised pixel agreement from 0.804 to 0.844.</li>
+</ul>
+<div class="btns"><a class="btn" style="background:var(--acc);color:#fff" href="explore.html">Open the explorer</a><a class="btn" style="border:1.5px solid var(--acc);color:var(--acc)" href="explore.html?tune=0">Untuned look, for comparison</a></div>
+</div>
+<div>
+<figure style="margin-top:0"><img src="img/how_pole.jpg" alt="Street view with a utility pole" loading="lazy"><figcaption>Walk view: a wooden utility pole at its Mapillary position, Victorian-style lamps (a CC0 stand-in model at real lamp positions), LiDAR trees.</figcaption></figure>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="limits">
+<div class="wrap">
+<h2>What the model does not yet know</h2>
+<div class="cards">
+<div class="card"><p class="pill">Facades</p><h3>Defaults above the wall</h3><p class="muted small">Windows, doors and floor heights at WVU are rule defaults. Photo floor counts are read but not yet applied (Woodburn Hall: 7 modelled, 4 seen).</p></div>
+<div class="card"><p class="pill">Street objects</p><h3>Positions, not styles</h3><p class="muted small">Lamps use one CC0 model at real positions, whatever the real lamp looks like. Sign faces carry no text. Crossing dimensions are defaults.</p></div>
+<div class="card"><p class="pill">Coverage</p><h3>What OSM lacks is missing</h3><p class="muted small">Structures without an OSM outline, such as the PRT guideway and some parking decks, are not modelled. Railings are not detected yet.</p></div>
+</div>
+<p class="small muted" style="margin-top:22px">Facade results are reported as agreement between photo sources, not as accuracy against human labels, which we do not have. Next steps: apply photo floor counts at WVU, verify lamps against the panoramas, detect railings in the panoramas, and run sun and shade analysis on the model.</p>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<p><b style="color:#fff">Sources and credits.</b> LiDAR: USGS 3DEP WV FEMA R3 2018 (public domain). Imagery: USDA NAIP 2022 (public domain). Map data © OpenStreetMap contributors (ODbL 1.0). Street photographs and map features © Mapillary contributors (CC BY-SA 4.0). Materials: Poly Haven and ambientCG (CC0); models: Blend Swap uploaders (CC0, uploader-declared). Model generated by GeoPro3D (MIT); the vision-language model supplies wall material and colour only.</p>
+<p>References: Müller, P., Wonka, P., Haegler, S., Ulmer, A., Van Gool, L. (2006). Procedural modeling of buildings. <i>ACM SIGGRAPH 2006</i>. Krylov, V. A., Kenny, E., Dahyot, R. (2018). Automatic discovery and geotagging of objects from street view imagery. <i>Remote Sensing</i> 10(5), 661. Hosseini, M. et al. (2023). Mapping the walk (Tile2Net). <i>Computers, Environment and Urban Systems</i>.</p>
+<p class="small">Figures: <code>site/make_figures.py</code>, regenerated from the model's own inputs and code.</p>
+</div></footer>
+
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure"><img alt=""></div>
+<script>
+const lb=document.querySelector(".lightbox"), lbi=lb.querySelector("img");
+document.querySelectorAll("figure img").forEach(i=>i.addEventListener("click",()=>{lbi.src=i.src;lbi.alt=i.alt;lb.classList.add("on");}));
+lb.addEventListener("click",()=>lb.classList.remove("on"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")lb.classList.remove("on");});
+</script>
+</body>
+</html>

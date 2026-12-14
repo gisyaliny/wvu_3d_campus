@@ -4,6 +4,7 @@
         -> output/canopy/      trees from LiDAR (geopro3d.layers.canopy)
            output/landcover/   ground classes from roads, NAIP NDVI, OSM areas (geopro3d.layers.landcover)
            output/furniture/   street lights, benches, bins, signs, utility poles (OSM + Mapillary, multi-view filtered)
+           output/crossings/   painted pedestrian crossings (OSM + Mapillary, framed on the carriageway)
            output/model/       wvu.glb (buildings + terrain + trees + kerbs), elements.geojson, run.json
            output/explore.html single-file 3D viewer, English, opens in orbit mode with the analysis look
 
@@ -30,6 +31,7 @@ from wvu_site import CENTRE_LONLAT, CRS, DATA, HERE, OUT, lidar_points, patch, u
 
 av = use_geopro3d()
 import street_explorer as se  # noqa: E402
+from geopro3d import crossings as CW  # noqa: E402
 from geopro3d import furniture as FU  # noqa: E402
 from geopro3d import layers as L  # noqa: E402
 from geopro3d import site as S  # noqa: E402
@@ -112,6 +114,8 @@ def furniture():
     """Street furniture (OSM + Mapillary map features, multi-view filtered) -> output/furniture/ (needs landcover)."""
     s = L.furniture(site())["summary"]
     print("furniture", json.dumps(s["objects"]), "dropped weak", json.dumps(s["dropped_weak_triangulation"]))
+    s = CW.build(site())["summary"]
+    print("crossings", s["kept"], "of", s["candidates"], json.dumps(s["reasons"]))
 
 
 def model():
