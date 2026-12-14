@@ -3,6 +3,8 @@
     python fetch.py            -> data/lidar.npz       USGS 3DEP points in the site box (+30 m), x/y relative to the box centre
                                   data/osm.json        OpenStreetMap buildings, highways, land-cover areas (ODbL)
                                   data/ortho_rgb.tif, ortho_irc.tif   NAIP 2022 natural colour / colour-infrared (NIR, R, G)
+                                  data/osm_furniture.json, mapillary_features.json, mapillary_sign_images.json
+                                                       street furniture (OSM; Mapillary detections, CC BY-SA; needs MAPILLARY_API_KEY)
                                   data/manifest.json   sources, request time, counts, sha256
 """
 import hashlib
@@ -153,19 +155,43 @@ def naip(year="2022"):
             "licence": "public domain (USDA NAIP)"}
 
 
+def furniture():
+    """Street-furniture points, reusing GeoPro3D's fetcher: OSM nodes and Mapillary map features (objects
+    detected in street photos), plus the camera positions of each sign detection. Needs MAPILLARY_API_KEY."""
+    import os
+    from wvu_site import GEOPRO3D
+    sys.path.insert(0, str(GEOPRO3D / "scripts"))
+    import fetch_furniture as F
+    bb = bbox_lonlat(margin=30.0)
+    out = {"osm_furniture.json": {"source": "Overpass API", "licence": "ODbL 1.0",
+                                  "features": F.osm(bb, DATA / "osm_furniture.json")}}
+    token = os.environ["MAPILLARY_API_KEY"]                     # never printed
+    out["mapillary_features.json"] = {"source": "graph.mapillary.com/map_features", "licence": "CC BY-SA 4.0",
+                                      "features": F.mapillary(bb, token, DATA / "mapillary_features.json")}
+    out["mapillary_sign_images.json"] = {"source": "graph.mapillary.com/<feature id>?fields=images",
+                                         "licence": "CC BY-SA 4.0", "features": F.sign_images(
+                                             token, DATA / "mapillary_features.json", DATA / "mapillary_sign_images.json")}
+    return out
+
+
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
     mf = DATA / "manifest.json"
     log = json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else {}
     log.update({"crs": CRS, "bbox": bbox(), "requested": datetime.now(timezone.utc).isoformat(timespec="seconds")})
-    steps = {"lidar.npz": lidar, "osm.json": osm, "ortho_rgb.tif": naip}
+    steps = {"lidar.npz": lidar, "osm.json": osm, "ortho_rgb.tif": naip, "mapillary_features.json": furniture}
     for name, fn in steps.items():
         if (DATA / name).exists() and "--refresh" not in sys.argv:
             print(name, "cached")
             continue
-        log[name] = fn()
-        print(name, json.dumps(log[name])[:300], flush=True)
-    for name in ("lidar.npz", "osm.json", "ortho_rgb.tif", "ortho_irc.tif"):
+        r = fn()
+        if fn is furniture:                                      # writes three files
+            log.update(r)
+        else:
+            log[name] = r
+        print(name, json.dumps(r)[:300], flush=True)
+    for name in ("lidar.npz", "osm.json", "ortho_rgb.tif", "ortho_irc.tif", "osm_furniture.json",
+                 "mapillary_features.json", "mapillary_sign_images.json"):
         if (DATA / name).exists():
             log.setdefault(name, {})["sha256"] = hashlib.sha256((DATA / name).read_bytes()).hexdigest()
     mf.write_text(json.dumps(log, indent=1), encoding="utf-8")
