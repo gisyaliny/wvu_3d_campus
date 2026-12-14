@@ -134,17 +134,19 @@ def photo_walls(fac):
     outside 1.5-9 m per column are treated as miscounts and dropped (the rule default 3 m stays)."""
     import photos
     fa = {f.id: f for f in photos.facades(gpd.read_file(DATA / "buildings.json").to_crs(CRS))}
-    cols = {}
+    cols, ev = {}, {}
     for v in fac.values():
         for o in v.get("views", []):
             if o.get("visible") and o.get("ends_visible") and o.get("window_columns"):
                 cols.setdefault(o["facade"], []).append(o["window_columns"])
+                ev.setdefault(o["facade"], []).append(o["photo"])
     out = {}
     for fid, c in cols.items():
         f = fa[fid]
         bay = (float(np.hypot(*(f.q - f.p))) - 1.0) / float(np.median(c))
         if 1.5 <= bay <= 9.0:
-            out.setdefault(f.lot, []).append((np.asarray(f.p, float), np.asarray(f.q, float), {"bay_w": round(bay, 2)}))
+            out.setdefault(f.lot, []).append((np.asarray(f.p, float), np.asarray(f.q, float), {"bay_w": round(bay, 2), "source": "observed",
+                                                                                  "evidence": ",".join(ev[fid])}))
     return out
 
 
