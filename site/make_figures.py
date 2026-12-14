@@ -250,7 +250,8 @@ def fig_street():
 def main():
     IMG.mkdir(exist_ok=True)
     fig_landcover()
-    st = B.site(B.facade_attrs()[0])
+    a, fac = B.facade_attrs()
+    st = B.site(a, B.photo_walls(fac))
     lots, _ = S.build_lots(st)
     fig_lidar(lots)
     print("rule-stage lots:", fig_rules(lots))

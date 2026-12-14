@@ -173,8 +173,8 @@ floor counts and wall material are stable across sources; fine ground-floor deta
 <figure><img src="img/sources.jpg" alt="Charts comparing results across data sources for height, facade attributes, imputation and land cover in Avignon"><figcaption>Avignon source-sensitivity analysis.</figcaption></figure>
 
 <div class="limits"><h2 style="margin-top:18px">Limits, stated plainly</h2><ul>
-<li>Wall material is the VLM's reading of one or two views; it is not checked against human labels at WVU.</li>
-<li>Windows, doors and floor heights are rule defaults, not read from the photos.</li>
+<li>Wall material, storey count and window spacing are the VLM's reading of one or two views; they are not checked against human labels at WVU.</li>
+<li>Storey count and window spacing are read from the photos where the view allows; window shape, doors and trim are rule defaults.</li>
 <li>Structures without an OSM outline (the PRT guideway, some parking decks) are not modelled.</li>
 <li>The river surface is a visual layer at one water level, not a hydraulic model.</li>
 <li>{tri} triangles: the explorer needs a desktop GPU; phones may struggle.</li></ul></div>

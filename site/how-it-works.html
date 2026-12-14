@@ -102,16 +102,17 @@ footer a{color:#fff}
 
 <section class="band" id="pipeline">
 <div class="wrap">
-<h2>Seven steps from public sources to a web scene</h2>
+<h2>Eight steps from public sources to a web scene and an analysis</h2>
 <p class="lead">The AI model never draws geometry. It reads a few parameters from photographs and returns them as JSON. Geometry comes from LiDAR, map data and a rule language of our own, so the same inputs always give the same model, and a change is made by editing a parameter, not by redrawing.</p>
 <div class="pipeline">
 <a href="#sources"><b>1 Sources</b><span>LiDAR, NAIP, OSM, Mapillary</span></a>
 <a href="#landcover"><b>2 Land cover</b><span>10 classes on a 0.5 m grid</span></a>
 <a href="#lidar"><b>3 LiDAR</b><span>roof parts, heights, trees</span></a>
-<a href="#facades"><b>4 Photos → JSON</b><span>wall material and colour</span></a>
+<a href="#facades"><b>4 Photos → JSON</b><span>material, colour, floors, windows</span></a>
 <a href="#rules"><b>5 Rules</b><span>parameters → geometry</span></a>
 <a href="#street"><b>6 Street</b><span>furniture and crossings</span></a>
 <a href="#explorer"><b>7 Explorer</b><span>query, colour, walk</span></a>
+<a href="#walk"><b>8 Analysis</b><span>walking time to bus stops</span></a>
 </div>
 <figure><img src="img/how_workflow.jpg" alt="GeoPro3D workflow diagram" loading="lazy">
 <figcaption>GeoPro3D workflow, drawn on the development site (Rue Thiers, Avignon). Letters A–E mark the inputs each generation step reads; arrows mark the use of another step's product. At WVU, input B is USGS 3DEP LiDAR 2018, NAIP 2022 and OpenStreetMap, and C is Mapillary 2024. The code is the same; only the input adapters and the rule file's style defaults differ.</figcaption></figure>
@@ -129,7 +130,7 @@ footer a{color:#fff}
 <tr><td>USGS 3DEP LiDAR, WV FEMA R3 2018</td><td>ground, roofs and trees as 3D points; the street terrain model</td><td>public domain</td></tr>
 <tr><td>USDA NAIP 2022, colour and colour-infrared, 0.6 m</td><td>vegetation index (NDVI), roof colours, the orthophoto used for checks</td><td>public domain</td></tr>
 <tr><td>OpenStreetMap</td><td>building footprints, road and path centrelines with widths, parking, water and green areas, crossings, lamps, benches, signs</td><td>ODbL 1.0</td></tr>
-<tr><td>Mapillary 2024 panoramas and map features</td><td>wall material and colour per building; triangulated street objects (lights, poles, bins, signs, crosswalk markings)</td><td>CC BY-SA 4.0</td></tr>
+<tr><td>Mapillary 2024 panoramas and map features</td><td>wall material, colour, storey count and window spacing; triangulated street objects (lights, poles, bins, signs, crosswalk markings)</td><td>CC BY-SA 4.0</td></tr>
 <tr><td>Poly Haven, ambientCG, Blend Swap</td><td>brick, stone and paving textures; lamp, bench, bin and US sign models for the realistic look</td><td>CC0</td></tr>
 </tbody></table>
 </div>
@@ -190,15 +191,21 @@ footer a{color:#fff}
 <div class="two wide-left">
 <div>
 <p class="lead">For each building, up to two clear 2024 Mapillary panorama views are cut toward its walls, using the camera pose and the footprint. A vision-language model running locally answers a fixed question with JSON only.</p>
-<p>Of 3,431 panoramas in the area, 348 were used, and walls were read on 195 of 204 buildings. At WVU only wall material and colour are applied; window rhythm, doors and floor heights remain rule defaults. The material then selects a CC0 texture whose colour best matches WVU photos (CIELAB distance).</p>
-<div class="note">Woodburn Hall: the photo shows 4 storeys, the model has 7, because the 3 m default storey is too low for a historic hall. Applying the photo floor count is the next step at WVU. In Avignon, where it is applied, floor counts from two photo sources agree on 69 % of facades (98 % within one floor).</div>
+<p>Of 3,431 panoramas in the area, 348 were used, and walls were read on 195 of 204 buildings. The material selects a CC0 texture whose colour best matches WVU photos (CIELAB distance).</p>
+<p>A second, separate question asks of each of the 386 views whether both wall ends and the roofline are in sight, and how many window columns one upper floor has. Two rules decide what is used:</p>
+<ul>
+<li><b>Storey count</b> only from views that show the roofline (a view that cannot see the top undercounts). Order of trust: OpenStreetMap <code>building:levels</code> (17 buildings, mapped by people) &gt; photo count (168) &gt; height ÷ 4.5 m, the median metres per floor among the photo counts (19). The rule still keeps every storey between 2.5 and 5.5 m; 63 % of photo counts fall inside that range and are built as read.</li>
+<li><b>Window spacing</b> per wall: (wall length − 1 m) ÷ columns, only from views that show both wall ends and only between 1.5 and 9 m. 168 walls on 131 buildings get it; the others keep the 3 m default. The spacing is matched to the wall it was read on, also after LiDAR splits the building into parts (202 of 202 part walls matched).</li>
+</ul>
+<div class="note">Woodburn Hall: neither view shows the roofline or both wall ends, so its photo reading of 4 storeys is not used directly; the height prior gives 4 storeys (it was 7 with the old 3 m default). Floor counts are not checked against human labels at WVU. In Avignon, floor counts from two photo sources agree on 69 % of facades (98 % within one floor).</div>
+<figure><img src="img/how_facade_rhythm.jpg" alt="Photo of Chitwood Hall beside the model wall with the same storeys and window columns" loading="lazy"><figcaption>Chitwood Hall. Left: the Mapillary view the model read (4 storeys, 5 window columns). Right: the generated wall. The VLM returns only the numbers; window size, sills and trim are rule defaults.</figcaption></figure>
 </div>
 <div>
 <figure style="margin-top:0"><img src="img/how_photo_woodburn.jpg" alt="Mapillary view of Woodburn Hall" loading="lazy"><figcaption>Woodburn Hall, Mapillary photo 1787160651758291, 11 Jan 2024, by jdgat (CC BY-SA 4.0).</figcaption></figure>
 <pre class="json">{ "visible": true,
   "wall_material": "brick", "wall_color": "red",
   "trim": "stone", "floors": 4, "confidence": 0.95 }</pre>
-<p class="small muted">The model's whole answer for this view. It becomes rule attributes <code>mat = wall_brick</code>, <code>wall_color = #9a4a3a</code>.</p>
+<p class="small muted">The model's whole answer for this view. It becomes rule attributes <code>mat = wall_brick</code>, <code>wall_color = #9a4a3a</code>. The second question returns, for example, <code>{"ends_visible": true, "roofline_visible": true, "window_columns": 5}</code>.</p>
 </div>
 </div>
 </div>
@@ -227,7 +234,7 @@ footer a{color:#fff}
 <div class="cards">
 <div class="card"><p class="pill">Operations</p><h3>extrude, comp, split</h3><p class="muted small"><code>extrude</code> lifts a footprint to the LiDAR eave. <code>comp(f)</code> splits a solid into its faces and names each by its role: street, side, party wall, roof. <code>split(x|y)</code> divides a face into absolute sizes, or relative sizes marked <code>~</code>; <code>{…}*</code> repeats a pattern as often as it fits.</p></div>
 <div class="card"><p class="pill">Conditions</p><h3>case and engine queries</h3><p class="muted small"><code>case</code> picks a branch. Engine queries measure the real surroundings: <code>clearance()</code> (free space in front of an opening), <code>depth()</code> (room behind it) and <code>ground()</code> (street height under a ground-floor bay on a slope). A window in an acute corner, or a door below the street, becomes plain wall.</p></div>
-<div class="card"><p class="pill">Data in, labels out</p><h3>attributes and labels</h3><p class="muted small">LiDAR sets <code>eave</code>, <code>rise</code> and <code>pitch</code> per part; photos set <code>mat</code>, <code>wall_color</code> and, where used, <code>floors</code>, per facade. Random choices are seeded by the building ID, so a rebuild is identical. <code>label()</code> and <code>report()</code> write the semantics into the exported element table.</p></div>
+<div class="card"><p class="pill">Data in, labels out</p><h3>attributes and labels</h3><p class="muted small">LiDAR sets <code>eave</code>, <code>rise</code> and <code>pitch</code> per part; photos set <code>mat</code>, <code>wall_color</code> and <code>floors</code> per building and <code>bay_w</code> (window spacing) per wall. Random choices are seeded by the building ID, so a rebuild is identical. <code>label()</code> and <code>report()</code> write the semantics into the exported element table.</p></div>
 </div>
 <p class="small muted" style="margin-top:18px">The WVU file differs from Avignon's only in its style defaults: brick and concrete walls, no shutters, grey roofs. The grammar and the engine are unchanged. A storey stays between 2.5 and 4.5 m whatever the floor count says.</p>
 </div>
@@ -300,21 +307,44 @@ footer a{color:#fff}
 </div>
 </section>
 
-<section class="band" id="limits">
+<section class="band" id="walk">
+<div class="wrap">
+<p class="kicker">Step 8</p>
+<h2>Analysis: how long is the walk to a bus stop?</h2>
+<div class="two">
+<div>
+<p class="lead">The model is also an analysis surface. For each building, the explorer gives the walking time to the nearest bus stop and draws the route.</p>
+<ul>
+<li><b>Network:</b> OpenStreetMap footways, paths, steps and streets (streets assumed walkable along their sidewalks), cut at shared nodes into 5 m segments.</li>
+<li><b>Slope:</b> each segment's rise comes from the LiDAR ground model, and walking speed follows Tobler's hiking function, v = 6 exp(−3.5 |slope + 0.05|) km/h (5.0 km/h on the flat). Uphill and downhill differ, which matters in Morgantown.</li>
+<li><b>Stops:</b> the 13 OSM bus stops of the street-furniture layer. One shortest-path run from all stops gives every building its nearest stop.</li>
+<li><b>Doors:</b> not known; a building is reached from the best network point within 60 m of its outline, in a straight line.</li>
+</ul>
+<p>Result: 201 of 204 buildings reach a stop; median 1.8 min, 90th percentile 6.0 min, longest 7.2 min. In the explorer, choose <i>Colour buildings by → Walk to nearest bus stop</i> and click a building.</p>
+<div class="note">Not modelled: waiting at crossings, kerbs, missing sidewalks along streets, real entrances, the PRT stations, and service hours. The result is an access index, not a travel-time forecast.</div>
+</div>
+<div>
+<figure style="margin-top:0"><img src="img/how_walk.jpg" alt="Explorer view with buildings coloured by walking time and a blue route to a bus stop" loading="lazy"><figcaption>Buildings coloured by walking time (green &lt; 2 min to red ≥ 6 min); blue: the route from Woodburn Hall to its nearest stop, 1.8 min, 151 m.</figcaption></figure>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band tint" id="limits">
 <div class="wrap">
 <h2>What the model does not yet know</h2>
 <div class="cards">
-<div class="card"><p class="pill">Facades</p><h3>Defaults above the wall</h3><p class="muted small">Windows, doors and floor heights at WVU are rule defaults. Photo floor counts are read but not yet applied (Woodburn Hall: 7 modelled, 4 seen).</p></div>
+<div class="card"><p class="pill">Facades</p><h3>Counts, not styles</h3><p class="muted small">Storey count and window spacing come from the photos; window shape, arches, doors and trim are rule defaults. Readings are not checked against human labels.</p></div>
 <div class="card"><p class="pill">Street objects</p><h3>Positions, not styles</h3><p class="muted small">Lamps use one CC0 model at real positions, whatever the real lamp looks like. Sign faces carry no text. Crossing dimensions are defaults.</p></div>
 <div class="card"><p class="pill">Coverage</p><h3>What OSM lacks is missing</h3><p class="muted small">Structures without an OSM outline, such as the PRT guideway and some parking decks, are not modelled. Railings are not detected yet.</p></div>
 </div>
-<p class="small muted" style="margin-top:22px">Facade results are reported as agreement between photo sources, not as accuracy against human labels, which we do not have. Next steps: apply photo floor counts at WVU, verify lamps against the panoramas, detect railings in the panoramas, and run sun and shade analysis on the model.</p>
+<p class="small muted" style="margin-top:22px">Facade results are reported as agreement between photo sources, not as accuracy against human labels, which we do not have. Next steps: a human-labelled check of the facade readings, verify lamps against the panoramas, detect railings in the panoramas, and run sun and shade analysis on the model.</p>
 </div>
 </section>
 </main>
 
 <footer><div class="wrap">
-<p><b style="color:#fff">Sources and credits.</b> LiDAR: USGS 3DEP WV FEMA R3 2018 (public domain). Imagery: USDA NAIP 2022 (public domain). Map data © OpenStreetMap contributors (ODbL 1.0). Street photographs and map features © Mapillary contributors (CC BY-SA 4.0). Materials: Poly Haven and ambientCG (CC0); models: Blend Swap uploaders (CC0, uploader-declared). Model generated by GeoPro3D (MIT); the vision-language model supplies wall material and colour only.</p>
+<p><b style="color:#fff">Sources and credits.</b> LiDAR: USGS 3DEP WV FEMA R3 2018 (public domain). Imagery: USDA NAIP 2022 (public domain). Map data © OpenStreetMap contributors (ODbL 1.0). Street photographs and map features © Mapillary contributors (CC BY-SA 4.0). Materials: Poly Haven and ambientCG (CC0); models: Blend Swap uploaders (CC0, uploader-declared). Model generated by GeoPro3D (MIT); the vision-language model supplies wall material, colour, storey count and window spacing as numbers only.</p>
 <p>References: Müller, P., Wonka, P., Haegler, S., Ulmer, A., Van Gool, L. (2006). Procedural modeling of buildings. <i>ACM SIGGRAPH 2006</i>. Krylov, V. A., Kenny, E., Dahyot, R. (2018). Automatic discovery and geotagging of objects from street view imagery. <i>Remote Sensing</i> 10(5), 661. Hosseini, M. et al. (2023). Mapping the walk (Tile2Net). <i>Computers, Environment and Urban Systems</i>.</p>
 <p class="small">Figures: <code>site/make_figures.py</code>, regenerated from the model's own inputs and code.</p>
 </div></footer>

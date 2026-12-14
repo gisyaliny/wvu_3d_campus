@@ -59,6 +59,18 @@ Report, for the wall between the red ticks only:
 - trim: material of window surrounds / bands / cornices if they differ from the wall, else none.
 - floors: number of storeys above ground visible on this wall, null if unsure.
 - confidence: 0-1 for wall_material."""
+# Second, separate question per view (window rhythm): kept apart so the cached material reading above is unchanged.
+RHYTHM_SCHEMA = {"type": "object", "properties": {
+    "ends_visible": {"type": "boolean"},
+    "roofline_visible": {"type": "boolean"},
+    "window_columns": {"type": ["integer", "null"], "minimum": 1, "maximum": 60}},
+    "required": ["ends_visible", "roofline_visible", "window_columns"]}
+RHYTHM_PROMPT = """This image is rendered from a street-level 360-degree panorama. Short red ticks at the top and \
+bottom edges mark the two ends of one building wall. For the wall between the red ticks only, report:
+- ends_visible: true if both ends of the wall (both tick positions) fall on that building and the wall is not cut off.
+- roofline_visible: true if the top of the wall (roof edge or parapet) is visible, so every storey can be counted.
+- window_columns: how many vertical columns of windows one upper floor has across the wall between the ticks \
+(a pair or group of windows set close together counts as one column); null if they cannot be counted."""
 
 
 def fetch():
@@ -188,6 +200,31 @@ def read():
     print(json.dumps(meta, indent=1))
 
 
+def rhythm():
+    """Ask RHYTHM_PROMPT of every view already in facades.json; adds ends_visible, roofline_visible and
+    window_columns to each view (the material reading is not repeated)."""
+    doc = json.loads((DATA / "facades.json").read_text(encoding="utf-8"))
+    fc = json.loads((DATA / "mapillary.json").read_text(encoding="utf-8"))
+    ph = {p.id: p for p in photos_of(fc["features"])}
+    fa = {f.id: f for f in facades(gpd.read_file(DATA / "buildings.json").to_crs(CRS))}
+    vlm = VLM(os.environ.get("GEOPRO3D_VLM_URL", "http://localhost:11438"),
+              os.environ.get("GEOPRO3D_VLM_MODEL", "qwen3.8-flash-next-q6"), DATA / "vlm_cache",
+              api_key=os.environ.get("GEOPRO3D_VLM_KEY", "llama-local"))
+    n = sum(len(b["views"]) for b in doc["buildings"].values())
+    k = 0
+    for b in doc["buildings"].values():
+        for v in b["views"]:
+            k += 1
+            p, f = ph[v["photo"]], fa[v["facade"]]
+            marked, _ = pano_view(Image.open(IMG / f"{p.id}.jpg"), p, f, max_side=768, marks=True)
+            v.update(vlm.ask(RHYTHM_PROMPT, [marked], RHYTHM_SCHEMA))
+            if k % 25 == 0:
+                print(k, "/", n, flush=True)
+    doc["meta"]["rhythm"] = {"calls": vlm.calls, "cache_hits": vlm.hits, "digest": vlm.digest()}
+    (DATA / "facades.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
+    print(json.dumps(doc["meta"]["rhythm"]))
+
+
 def consensus(obs):
     """Majority over visible views weighted by confidence; None where no view saw the wall."""
     ok = [o for o in obs if o["visible"] and o["wall_material"] != "not_visible"]
@@ -202,4 +239,4 @@ def consensus(obs):
 
 
 if __name__ == "__main__":
-    {"fetch": fetch, "read": read}[sys.argv[1]]()
+    {"fetch": fetch, "read": read, "rhythm": rhythm}[sys.argv[1]]()

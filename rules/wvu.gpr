@@ -54,11 +54,11 @@ attr min_depth   = 1.0
 // shape's bottom, engine query). On a sloping street each ground-floor bay is lifted onto the
 // street under it, so no door or shopfront is buried; steps under step_tol are ignored.
 attr step_tol    = 0.15
-// A storey is 2.5-4.5 m high whatever the floor count says (IGN BD TOPO lists 13-20 m buildings
+// A storey is 2.5-max_storey m high whatever the floor count says (IGN BD TOPO lists 13-20 m buildings
 // with 1-2 storeys): the upper-floor count is floors - 1, raised to ceil(height / max_storey) and
 // capped at floor(height / min_storey); an observed facade's floor count still wins within that range.
 attr min_storey  = 2.5
-attr max_storey  = 4.5
+attr max_storey  = 5.5   // WVU: 63 % of street-photo floor counts imply <= 5.5 m upper storeys (2026-12-14)
 
 Lot    --> color(wall_color) extrude(eave) Mass
 Mass   --> comp(f) { street: Facade | side: Facade | party: Blind | top: Roof | bottom: NIL }
