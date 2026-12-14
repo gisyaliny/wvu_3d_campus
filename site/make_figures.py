@@ -247,6 +247,72 @@ def fig_street():
     save(fig, "how_street.jpg")
 
 
+def fig_flood():
+    """FEMA 1 % zone vs the static model at offset 0 (map) and agreement over offsets (curve); flood.py outputs."""
+    import rasterio.features
+    import shapely
+    import flood as FL
+    with rasterio.open(OUT / "flood" / "spill.tif") as r:
+        t, tr = r.read(1), r.transform
+    with rasterio.open(S.street_dtm(B.site())) as r:
+        z = r.read(1).astype(float)
+    z[z == r.nodata] = np.nan
+    bl = gpd.read_file(DATA / "buildings.json").to_crs(CRS)
+    water = shapely.union_all(gpd.read_file(DATA / "water.json").to_crs(CRS).geometry)
+    mask = lambda g: rasterio.features.geometry_mask(g, t.shape, tr, invert=True)
+    bm, wm = mask(bl.geometry), mask([water])
+    zn = FL.fema("zones")
+    ae = mask(zn[zn.FLD_ZONE == "AE"].geometry) & ~bm & ~wm
+    ours = (t <= 0) & ~bm & ~wm
+    cls = np.zeros(t.shape, np.uint8)                       # 0 none, 1 river, 2 both, 3 FEMA only, 4 model only, 5 building
+    cls[wm & ~bm] = 1
+    cls[ae & ours] = 2
+    cls[ae & ~ours] = 3
+    cls[ours & ~ae] = 4
+    cls[bm] = 5
+    gy, gx = np.gradient(np.nan_to_num(z, nan=np.nanmedian(z)), 0.5)
+    shade = np.clip(0.75 - 0.5 * (gx - gy) / np.hypot(1, np.hypot(gx, gy)), 0, 1)
+    rows, cols = np.nonzero(cls[:, :] > 0)
+    rr, cc = np.nonzero((cls == 2) | (cls == 3) | (cls == 4))
+    ext = rasterio.transform.array_bounds(*t.shape, tr)
+    x0, x1 = tr.c + max(cc.min() - 80, 0) * tr.a, tr.c + min(cc.max() + 80, t.shape[1]) * tr.a
+    fig, ax = plt.subplots(1, 2, figsize=(12, 7.5), gridspec_kw={"width_ratios": [0.62, 1]})
+    a = ax[0]
+    a.imshow(shade, cmap="gray", vmin=0, vmax=1, extent=(ext[0], ext[2], ext[1], ext[3]))
+    cols5 = ["#a6cee3", "#1f78b4", "#ff7f00", "#6a3d9a", "#4d4d4d"]
+    rgba = np.zeros((*cls.shape, 4))
+    for k, c in enumerate(cols5, start=1):
+        rgba[cls == k] = matplotlib.colors.to_rgba(c, 0.85)
+    a.imshow(rgba, extent=(ext[0], ext[2], ext[1], ext[3]))
+    fj = json.loads((OUT / "flood" / "flood.json").read_text(encoding="utf-8"))["buildings"]
+    wet = bl[bl.cleabs.map(lambda k: (fj.get(k, {}).get("door") or 99) <= 0)]
+    wet.boundary.plot(ax=a, color="#e31a1c", lw=2)
+    a.set_xlim(x0, x1), a.set_ylim(ext[1], ext[3]), a.set_aspect("equal"), a.set_xticks([]), a.set_yticks([])
+    a.set_xlabel(""), a.set_ylabel("")
+    a.set_title("At the FEMA 1 % level (offset 0)", loc="left")
+    a.legend(handles=[Patch(color=c, label=l) for c, l in zip(cols5, ["river (LiDAR water)", "flooded in both", "FEMA AE only",
+                                                                      "model only", "building"])]
+             + [Patch(facecolor="none", edgecolor="#e31a1c", lw=2, label="building with a door under water")],
+             loc="upper right", fontsize=8, framealpha=0.92)
+    a.plot([x0 + 15, x0 + 115], [ext[1] + 15] * 2, color="k", lw=3)
+    a.text(x0 + 65, ext[1] + 22, "100 m", ha="center", fontsize=8, bbox={"fc": "w", "ec": "none", "alpha": 0.8})
+    c = json.loads((OUT / "flood" / "fema_compare.json").read_text(encoding="utf-8"))
+    sw = c["sweep"]
+    a = ax[1]
+    d = [r["d"] for r in sw]
+    for k, lab, colr in (("csi", "critical success index", "#1f78b4"), ("hit", "hit rate (share of FEMA AE flooded)", "#33a02c"),
+                         ("far", "false-alarm ratio", "#6a3d9a")):
+        a.plot(d, [r[k] for r in sw], label=lab, color=colr, lw=2)
+    a.axvline(0, color="k", lw=1, ls="--")
+    a.axvline(c["best"]["d"], color="#1f78b4", lw=1, ls=":")
+    a.text(0.1, 0.03, "FEMA 1 % level", rotation=90, fontsize=8, va="bottom")
+    a.text(c["best"]["d"] + 0.1, 0.03, f"best CSI {c['best']['csi']:.2f}", rotation=90, fontsize=8, va="bottom", color="#1f78b4")
+    a.set_xlabel("water level relative to the FEMA 1 % surface (m)"), a.set_ylim(0, 1.02), a.grid(alpha=0.3)
+    a.set_title("Agreement with the FEMA 1 % (AE) zone", loc="left"), a.legend(fontsize=8, loc="center right")
+    fig.tight_layout()
+    save(fig, "how_flood.jpg")
+
+
 def main():
     IMG.mkdir(exist_ok=True)
     fig_landcover()
@@ -256,6 +322,7 @@ def main():
     fig_lidar(lots)
     print("rule-stage lots:", fig_rules(lots))
     fig_street()
+    fig_flood()
 
 
 if __name__ == "__main__":

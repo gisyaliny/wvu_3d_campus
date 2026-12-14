@@ -102,7 +102,7 @@ footer a{color:#fff}
 
 <section class="band" id="pipeline">
 <div class="wrap">
-<h2>Eight steps from public sources to a web scene and an analysis</h2>
+<h2>Nine steps from public sources to a web scene and two analyses</h2>
 <p class="lead">The AI model never draws geometry. It reads a few parameters from photographs and returns them as JSON. Geometry comes from LiDAR, map data and a rule language of our own, so the same inputs always give the same model, and a change is made by editing a parameter, not by redrawing.</p>
 <div class="pipeline">
 <a href="#sources"><b>1 Sources</b><span>LiDAR, NAIP, OSM, Mapillary</span></a>
@@ -113,6 +113,7 @@ footer a{color:#fff}
 <a href="#street"><b>6 Street</b><span>furniture and crossings</span></a>
 <a href="#explorer"><b>7 Explorer</b><span>query, colour, walk</span></a>
 <a href="#walk"><b>8 Analysis</b><span>walking time to bus stops</span></a>
+<a href="#flood"><b>9 Flood</b><span>river level vs FEMA flood map</span></a>
 </div>
 <figure><img src="img/how_workflow.jpg" alt="GeoPro3D workflow diagram" loading="lazy">
 <figcaption>GeoPro3D workflow, drawn on the development site (Rue Thiers, Avignon). Letters A–E mark the inputs each generation step reads; arrows mark the use of another step's product. At WVU, input B is USGS 3DEP LiDAR 2018, NAIP 2022 and OpenStreetMap, and C is Mapillary 2024. The code is the same; only the input adapters and the rule file's style defaults differ.</figcaption></figure>
@@ -131,6 +132,7 @@ footer a{color:#fff}
 <tr><td>USDA NAIP 2022, colour and colour-infrared, 0.6 m</td><td>vegetation index (NDVI), roof colours, the orthophoto used for checks</td><td>public domain</td></tr>
 <tr><td>OpenStreetMap</td><td>building footprints, road and path centrelines with widths, parking, water and green areas, crossings, lamps, benches, signs</td><td>ODbL 1.0</td></tr>
 <tr><td>Mapillary 2024 panoramas and map features</td><td>wall material, colour, storey count and window spacing; triangulated street objects (lights, poles, bins, signs, crosswalk markings)</td><td>CC BY-SA 4.0</td></tr>
+<tr><td>FEMA National Flood Hazard Layer (effective map, Monongalia County)</td><td>1 % annual-chance flood water levels at the river cross-sections; flood-zone outlines for comparison</td><td>public domain</td></tr>
 <tr><td>Poly Haven, ambientCG, Blend Swap</td><td>brick, stone and paving textures; lamp, bench, bin and US sign models for the realistic look</td><td>CC0</td></tr>
 </tbody></table>
 </div>
@@ -330,12 +332,36 @@ footer a{color:#fff}
 </div>
 </section>
 
-<section class="band tint" id="limits">
+<section class="band tint" id="flood">
+<div class="wrap">
+<p class="kicker">Step 9</p>
+<h2>Analysis: which ground, walls and doors does a Monongahela flood reach?</h2>
+<div class="two">
+<div>
+<p class="lead">A static ("bathtub") flood model on the LiDAR ground, with the river level set from FEMA's flood study and checked against FEMA's flood map.</p>
+<ul>
+<li><b>Water level:</b> FEMA's 1 % annual-chance ("100-year") flood levels at the two Monongahela cross-sections in the site, 813.7 and 813.3 ft NAVD88 (248.0 and 247.9 m), spread over the site by inverse-distance weighting. The river surface in the LiDAR is at 243.0 m, so this flood is about 5 m above the normal pool. The explorer's slider raises or lowers the whole surface from −6 to +6 m around FEMA's level.</li>
+<li><b>Connectivity:</b> ground below the water floods only if it connects to the river through other flooded ground; buildings block the water. A hollow behind a higher bank stays dry, which a plain contour would not show.</li>
+<li><b>Walls and doors:</b> for each building, the level at which water reaches open ground beside its walls; for each modelled door (1,387), the level at which the water in front rises above its sill.</li>
+</ul>
+<p>Result: at FEMA's level, water reaches the walls of two riverside warehouses on the west bank (three doors under water). Up to 6 m above it, a third building (a greenhouse) is reached. The other 201 buildings stand on ground at least 5 m above the 1 % flood level, 195 of them more than 10 m above it. In the explorer, tick <i>Show flood water</i>, move the slider, and choose <i>Colour buildings by → Ground at walls above FEMA 1 % flood level</i>.</p>
+<p><b>Comparison with FEMA's map</b> (open ground in the site, river and buildings excluded). At FEMA's own level, the model floods 39,100 m² against FEMA's 54,400 m² of 1 % zone; nearly everything it floods is inside FEMA's zone (false-alarm ratio 0.006), but it leaves 28 % of FEMA's zone dry (critical success index 0.71). Along FEMA's zone boundary, the 2018 LiDAR ground lies a median 2.3 m above FEMA's 1 % water level, so FEMA's outline is drawn higher than its own water level meets today's ground. Agreement is best with the water 2.3 m higher (index 0.92). Shifting FEMA's outline sideways does not help (best 0.74), so this is not a registration offset. The likely reasons, not yet checked, are older or coarser terrain data behind the FEMA map and ground changed since; the largest dry patch is a low area on the west bank and along the rail-trail on the east bank.</p>
+<div class="note">Not modelled: flow, velocity and timing, rainfall and storm drains (including backflow), flood defences or openings not in the LiDAR, bridges, basements. FEMA's map is itself a model, so agreement with it is a consistency check, not validation against an observed flood.</div>
+</div>
+<div>
+<figure style="margin-top:0"><img src="img/how_flood.jpg" alt="Map of the Monongahela bank comparing model flooding with the FEMA 1 percent zone, and a chart of agreement against water level" loading="lazy"><figcaption>Left: at FEMA's 1 % level, blue is flooded in both, orange only in FEMA's zone; red outlines are buildings with a door under water. Right: agreement with FEMA's zone as the water level is raised or lowered.</figcaption></figure>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="limits">
 <div class="wrap">
 <h2>What the model does not yet know</h2>
 <div class="cards">
 <div class="card"><p class="pill">Facades</p><h3>Counts, not styles</h3><p class="muted small">Storey count and window spacing come from the photos; window shape, arches, doors and trim are rule defaults. Readings are not checked against human labels.</p></div>
 <div class="card"><p class="pill">Street objects</p><h3>Positions, not styles</h3><p class="muted small">Lamps use one CC0 model at real positions, whatever the real lamp looks like. Sign faces carry no text. Crossing dimensions are defaults.</p></div>
+<div class="card"><p class="pill">Flood</p><h3>A water level, not a flood wave</h3><p class="muted small">The flood layer raises a still water surface; it has no flow, timing, rainfall or drains. FEMA's level comes from the regulatory study, not from a gauge reading.</p></div>
 <div class="card"><p class="pill">Coverage</p><h3>What OSM lacks is missing</h3><p class="muted small">Structures without an OSM outline, such as the PRT guideway and some parking decks, are not modelled. Railings are not detected yet.</p></div>
 </div>
 <p class="small muted" style="margin-top:22px">Facade results are reported as agreement between photo sources, not as accuracy against human labels, which we do not have. Next steps: a human-labelled check of the facade readings, verify lamps against the panoramas, detect railings in the panoramas, and run sun and shade analysis on the model.</p>
@@ -344,7 +370,7 @@ footer a{color:#fff}
 </main>
 
 <footer><div class="wrap">
-<p><b style="color:#fff">Sources and credits.</b> LiDAR: USGS 3DEP WV FEMA R3 2018 (public domain). Imagery: USDA NAIP 2022 (public domain). Map data © OpenStreetMap contributors (ODbL 1.0). Street photographs and map features © Mapillary contributors (CC BY-SA 4.0). Materials: Poly Haven and ambientCG (CC0); models: Blend Swap uploaders (CC0, uploader-declared). Model generated by GeoPro3D (MIT); the vision-language model supplies wall material, colour, storey count and window spacing as numbers only.</p>
+<p><b style="color:#fff">Sources and credits.</b> LiDAR: USGS 3DEP WV FEMA R3 2018 (public domain). Imagery: USDA NAIP 2022 (public domain). Flood levels and zones: FEMA National Flood Hazard Layer (public domain). Map data © OpenStreetMap contributors (ODbL 1.0). Street photographs and map features © Mapillary contributors (CC BY-SA 4.0). Materials: Poly Haven and ambientCG (CC0); models: Blend Swap uploaders (CC0, uploader-declared). Model generated by GeoPro3D (MIT); the vision-language model supplies wall material, colour, storey count and window spacing as numbers only.</p>
 <p>References: Müller, P., Wonka, P., Haegler, S., Ulmer, A., Van Gool, L. (2006). Procedural modeling of buildings. <i>ACM SIGGRAPH 2006</i>. Krylov, V. A., Kenny, E., Dahyot, R. (2018). Automatic discovery and geotagging of objects from street view imagery. <i>Remote Sensing</i> 10(5), 661. Hosseini, M. et al. (2023). Mapping the walk (Tile2Net). <i>Computers, Environment and Urban Systems</i>.</p>
 <p class="small">Figures: <code>site/make_figures.py</code>, regenerated from the model's own inputs and code.</p>
 </div></footer>

@@ -36,7 +36,7 @@ footer{margin-top:64px;padding:22px 0 36px;border-top:1px solid var(--line);font
 <p class="lede">Every one of the 204 buildings can be selected, searched and coloured by height, use, wall material or model error.
 Walls are read from 2024 street-level panoramas; heights come from USGS LiDAR.</p>
 <a class="cta" href="explore.html">Open the 3D explorer</a> <a class="cta" href="how-it-works.html" style="background:transparent;color:var(--acc);border:1.5px solid var(--acc)">How it is built, step by step</a>
-<p class="note">About 44 MB loads on first open. Works in a current desktop browser.</p></div>
+<p class="note">About 45 MB loads on first open. Works in a current desktop browser.</p></div>
 <figure><img src="img/select.jpg" alt="Realistic 3D view of the campus with Woodburn Hall selected and its property card open"><figcaption>Woodburn Hall selected: its properties and the two 2024 street photos its wall was read from.</figcaption></figure>
 </div>
 <div class="in"><div class="kpi">
@@ -52,6 +52,7 @@ Walls are read from 2024 street-level panoramas; heights come from USGS LiDAR.</
 <li><b>Colour by attribute.</b> Use, height, footprint area, wall material from photos, or model-vs-LiDAR error, with a legend and counts.</li>
 <li><b>Two looks.</b> <i>Analysis</i> for measurement; <i>Realistic</i> with CC0 materials matched to WVU photos and an animated river surface.</li>
 <li><b>Walk.</b> Street-level navigation on the LiDAR terrain (W/A/S/D).</li>
+<li><b>Flood.</b> Raise the Monongahela with a slider around FEMA's 1 % flood level and see which ground, walls and doors get wet; FEMA's flood zones as outlines.</li>
 <li><b>Shareable views.</b> <code>explore.html?b=way_154524440</code> opens a building; <code>?cb=height</code> sets the colouring.</li></ul>
 <figure><img src="img/real.jpg" alt="Realistic look of the campus with brick and stone materials"><figcaption>Realistic look: wall maps chosen by matching CC0 textures to the colours of WVU facade photos.</figcaption></figure></div>
 
@@ -88,7 +89,7 @@ floor counts and wall material are stable across sources; fine ground-floor deta
 <li>Wall material, storey count and window spacing are the VLM's reading of one or two views; they are not checked against human labels at WVU.</li>
 <li>Storey count and window spacing are read from the photos where the view allows; window shape, doors and trim are rule defaults.</li>
 <li>Structures without an OSM outline (the PRT guideway, some parking decks) are not modelled.</li>
-<li>The river surface is a visual layer at one water level, not a hydraulic model.</li>
+<li>The flood layer is a still water level connected to the river, with no flow, timing or drains. At FEMA's 1 % level it covers 72 % of FEMA's flood zone (CSI 0.71) and almost nothing outside it.</li>
 <li>1,318,841 triangles: the explorer needs a desktop GPU; phones may struggle.</li></ul></div>
 </main>
 <footer><div class="in">Data: USGS 3DEP LiDAR 2018 and USDA NAIP 2022 (public domain) · footprints and roads © OpenStreetMap contributors (ODbL) ·
