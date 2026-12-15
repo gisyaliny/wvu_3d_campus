@@ -21,9 +21,7 @@ from PIL import Image
 from wvu_site import DATA, HERE, OUT, use_geopro3d
 
 use_geopro3d()
-import geopro3d  # noqa: E402
-
-GP = __import__("pathlib").Path(geopro3d.__file__).parents[1]
+from wvu_site import GEOPRO3D as GP  # noqa: E402  research workspace (scripts/); the library is pip-installed
 sys.path.insert(0, str(GP / "scripts"))
 import assets as A  # noqa: E402   GeoPro3D scripts/assets.py (fetch_polyhaven, md5-checked)
 

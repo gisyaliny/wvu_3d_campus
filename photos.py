@@ -24,13 +24,13 @@ import shapely
 from PIL import Image
 from pyproj import Transformer
 
-from wvu_site import CRS, DATA, OUT, bbox_lonlat, use_geopro3d
+from wvu_site import CRS, DATA, GEOPRO3D, OUT, bbox_lonlat, use_geopro3d
 
 use_geopro3d()                                  # puts GeoPro3D on sys.path
 from geopro3d.perceive import VLM  # noqa: E402
 from geopro3d.photos import Facade, Photo, pano_view, views  # noqa: E402
 
-sys.path.insert(0, str(__import__("pathlib").Path(__import__("geopro3d").__file__).parents[1] / "scripts"))
+sys.path.insert(0, str(GEOPRO3D / "scripts"))   # research workspace scripts; the library is pip-installed
 import fetch_mapillary as fm  # noqa: E402
 
 YEAR = "2024"

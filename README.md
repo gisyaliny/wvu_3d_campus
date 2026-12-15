@@ -19,8 +19,9 @@ Street photos in `site/photos/` © Mapillary contributors, CC BY-SA 4.0, credite
 
 ## Reproduce
 
-Requires the GeoPro3D repository next to this folder (`../GeoPro3D`, or set `GEOPRO3D_ROOT`) and its Python
-environment (`GeoPro3D/.venv-voxcity`).
+Requires the GeoPro3D library (`pip install geopro3d`, https://github.com/gisyaliny/geopro3d) and the GeoPro3D
+research workspace next to this folder (`../GeoPro3D`, or set `GEOPRO3D_ROOT`) for its example and fetch scripts,
+with its Python environment (`GeoPro3D/.venv-voxcity`).
 
 ```bash
 PY=../GeoPro3D/.venv-voxcity/Scripts/python.exe   # Windows; adapt on Linux/macOS
