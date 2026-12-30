@@ -10,6 +10,7 @@ Differences from output/explore.html (the single offline file):
 Each file stays under 32 MiB and the folder under 64 MiB (artifact hosting limits).
 """
 import base64
+import gzip
 import html
 import json
 import shutil
@@ -23,6 +24,13 @@ from wvu_site import HERE
 
 SITE = HERE / "site"
 MiB = 1 << 20
+
+
+def compact_geometry(blob):
+    """Keep the viewer's gzip format, reserving room for the play/ models."""
+    raw = gzip.decompress(blob)
+    packed = gzip.compress(raw, compresslevel=8, mtime=0)
+    return packed if len(packed) < len(blob) else blob
 
 
 def jpg(src, dst, max_side, q=80):
@@ -42,7 +50,7 @@ def main():
     run = json.loads((OUT / "model" / "run.json").read_text(encoding="utf-8"))
     data, blob = build.page_data(np.array(run["glb_origin"]))
     data["geoUrl"] = "geo.txt"                  # base64: artifact hosting serves text, not .bin
-    (SITE / "geo.txt").write_text(base64.b64encode(blob).decode(), encoding="ascii")
+    (SITE / "geo.txt").write_bytes(base64.b64encode(compact_geometry(blob)))
     page = se.PAGE.replace("https://cdn.jsdelivr.net/npm/", "https://unpkg.com/").replace("__GEO__", "")
     (SITE / "explore.html").write_text(page.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",", ":"))),
                                        encoding="utf-8")
@@ -124,7 +132,8 @@ footer{{margin-top:64px;padding:22px 0 36px;border-top:1px solid var(--line);fon
 <p class="lede">Every one of the {nb} buildings can be selected, searched and coloured by height, use, wall material or model error.
 Walls are read from 2024 street-level panoramas; heights come from USGS LiDAR.</p>
 <a class="cta" href="explore.html">Open the 3D explorer</a> <a class="cta" href="how-it-works.html" style="background:transparent;color:var(--acc);border:1.5px solid var(--acc)">How it is built, step by step</a>
-<p class="note">About {load_mb} MB loads on first open. Works in a current desktop browser.</p></div>
+<p class="note">The explorer loads about {load_mb} MB. Works in a current desktop browser.</p>
+<p><a href="play/"><b>Play Almost Heaven</b></a> · Walk, cycle or take the PRT across Downtown, Evansdale and Health Sciences.</p></div>
 <figure><img src="img/select.jpg" alt="Realistic 3D view of the campus with Woodburn Hall selected and its property card open"><figcaption>Woodburn Hall selected: its properties and the two 2024 street photos its wall was read from.</figcaption></figure>
 </div>
 <div class="in"><div class="kpi">
