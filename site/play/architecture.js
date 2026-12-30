@@ -180,6 +180,9 @@ function fabric(scene,shapes,source,library,lots) {
   }:null;
   const styles={
     brick,
+    // Same courses, but the vertex colour sets the brick's own colour, so buff
+    // and orange walls no longer inherit the red of the source photograph.
+    tonedBrick:{...brick},
     slate:cc0('roofTiles','roofTilesNormal','roofTilesRough',.58,.86)||{map:slate},
     plain:{},
     siding:cc0('woodSiding','woodNormal','woodRough',.44,.84)||{map:siding},
@@ -276,12 +279,19 @@ function fabric(scene,shapes,source,library,lots) {
       geo.computeVertexNormals();
       const cc0Means={slate:[.475,1.25],siding:[.289,1.15],stucco:[.83,.85],stone:[.696,1.05],archConcrete:[.723,.95]};
       const hasCC0=key in cc0Means&&!!library?.pictures?.[key==='slate'?'roofTiles':key==='siding'?'woodSiding':key==='stone'?'ashlar':key];
-      const physical=['brick','brooksStone','stucco506','officeStone'].includes(key)||hasCC0;
+      const physical=['brick','tonedBrick','brooksStone','stucco506','officeStone'].includes(key)||hasCC0;
       const Material=physical&&library?T.MeshStandardMaterial:T.MeshLambertMaterial;
       const mat=new Material({vertexColors:true,side:T.DoubleSide,...styles[key]});
       if(key==='pane'||key==='highGlass')mat.onBeforeCompile=reflectSky;
       if(key==='highGlass')reflectWeather(scene,mat);
       if(key==='pane')reflectDaylight(scene,mat);
+      if(key==='tonedBrick')mat.onBeforeCompile=s=>{
+        s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+          float course=dot(texture2D(map,vMapUv).rgb,vec3(.2126,.7152,.0722));
+          diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),diffuseColor.rgb,.74);
+          diffuseColor.rgb*=clamp(.4+.6*course/.112,.5,1.45);
+        `);
+      };
       if(hasCC0){
         const [mean,gain]=cc0Means[key];
         mat.onBeforeCompile=s=>{

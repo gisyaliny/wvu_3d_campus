@@ -7,7 +7,7 @@ import {decodeR32} from './params/r32-inversions.js';
 import {wallGrid,trimRange} from './params/finish20.js';
 import {lod22,throughMiddle,shared} from './params/lod22.js';
 import {halls47,doors47} from './params/halls47.js';
-import {cladding,fittings,towerStep,towerWall} from './halls47.js';
+import {cladding,fittings,panelDoor,portico,rollDoor,towerStep,towerWall} from './halls47.js';
 import {arnoldFront} from './arnold20.js';
 import {arnoldStep} from './params/arnold20.js';
 import * as T from './vendor/three.module.min.js';
@@ -114,7 +114,7 @@ function roofCorners(face){
   });
   return kept.length>=3?kept:face;
 }
-function cover19(k,ring,top,spec,garage,band,tower=()=>false){
+function cover19(k,ring,top,spec,garage,band,tower=()=>false,tile=0xbab9bc){
   if(!spec?.faces.length){
     k.roof(ring,top,garage?0xa4a19c:0x767876);
     return;
@@ -125,7 +125,7 @@ function cover19(k,ring,top,spec,garage,band,tower=()=>false){
     const corners=T.ShapeUtils.triangulateShape(xy,[]);
     for(const [a,b,c] of corners){
       const uv=i=>[face[i][0]/2,face[i][2]/2];
-      k.tri(pitched?'slate':'plain',face[c],face[b],face[a],pitched?0xbab9bc:0x898b88,uv(c),uv(b),uv(a));
+      k.tri(pitched?'slate':'plain',face[c],face[b],face[a],pitched?tile:0x898b88,uv(c),uv(b),uv(a));
     }
   }
   for(const face of spec.faces){
@@ -165,6 +165,9 @@ function pavilion(b,world,k,roof,service){
     }else if(roof>y)f.post(-a,(y+roof)/2,0,.095,roof-y,iron);
   }
 }
+// Wall colours for the relief-only brick. Older records name them, R32 gives hex.
+const bricks={red:0x96503f,brown:0x7b5746,tan:0xb89870,grey:0x8f8d88};
+const brickTone=c=>bricks[c]??(typeof c==='string'&&c[0]==='#'?new T.Color(c).getHex():null);
 const finishes={red:0xfae5db,brown:0xb99d90,tan:0xdec8a6,grey:0xb7b9b7,white:0xe7e5db};
 function resolveTone(c,fallback){
   if(finishes[c])return finishes[c];
@@ -202,13 +205,15 @@ export function campusHall(b,world,k,trim){
   platforms(k,topLevel,caps,band);
   band(shared);
   if(!profile)return false;
-  const [family,baseLevels,basePitch,baseGlass]=profile,silver=metal.has(family);
+  const [readFamily,baseLevels,basePitch,baseGlass]=profile,family=look?.family??readFamily,silver=metal.has(family);
   const pitch=look?.pitch??basePitch,glass=look?.glass??baseGlass;
   // R32 read a glazed ground floor or a stone plinth on some other halls.
   const shop=look?look.shop:r32?.ground==='storefront'&&[iron,0];
   const dress=look??(r32?.ground==='stone_plinth'?{base:[1,'stone',stone]}:null);
   const rawLevels=look?.levels??(inv?.floors&&b.id!==arnoldStep.id&&!['service','shelter','chapel','glasshouse'].includes(family)?inv.floors:baseLevels);
-  const levels=Math.max(1,Math.min(rawLevels,Math.floor((topLevel-b.base)/2.15)));
+  // Some photo reads counted a single storey on halls far too tall for one.
+  const lived=!look?.levels&&b.id!==arnoldStep.id&&['house','heritage','residence'].includes(family);
+  const levels=Math.max(1,Math.min(lived?Math.max(rawLevels,Math.floor((topLevel-b.base)/4.2)):rawLevels,Math.floor((topLevel-b.base)/2.15)));
   if(family==='service'||family==='shelter'){
     pavilion(b,world,k,topLevel,family==='service');return true;
   }
@@ -223,14 +228,14 @@ export function campusHall(b,world,k,trim){
   const vent=family==='utility'||family==='gym';
   band(shared,'roof');
   const tower=s=>!vent&&!garage&&family!=='chapel'&&towerStep(s);
-  cover19(k,ring,topLevel,spec,garage,band,tower);
+  cover19(k,ring,topLevel,spec,garage,band,tower,look?.roof);
   band(shared);
   for(const seam of spec?.seams.filter(tower)??[]){
     const finish=look?.skin??spec.skin??inv?.skin;
     const brick=finish?finish==='brick':masonry.has(family);
     towerWall(seam,{k,faces:spec.faces,floor:spacing,pitch,glass,look,band,
-      skin:brick?'brick':finish==='stone'||finish==='stucco'?finish:finish==='concrete'||finish==='archConcrete'?'archConcrete':finish?'siding':'plain',
-      tone:look?.tone??resolveTone(inv?.color??spec.color,brick?masonryTone:tint[family]??0xcbc9be),pane:look?.pane??0xd2dde0});
+      skin:look?.skin??(brick?(brickTone(inv?.color)===null?'brick':'tonedBrick'):finish==='stone'||finish==='stucco'?finish:finish==='concrete'||finish==='archConcrete'?'archConcrete':finish?'siding':'plain'),
+      tone:look?.tone??(brick?brickTone(inv?.color):null)??resolveTone(inv?.color??spec.color,brick?masonryTone:tint[family]??0xcbc9be),pane:look?.pane??0xd2dde0});
   }
   if(inv?.roofStyle==='gable'&&!spec?.faces?.length&&ring.length===4&&!garage&&!vent){
     band(0,'roof');
@@ -261,14 +266,15 @@ export function campusHall(b,world,k,trim){
     const trimType=invFront?.[3]||rawTrim||inv?.trim;
     const paintedWhite=material==='brick'&&isWhiteOrPale(color);
     const brick=material?material==='brick'&&!paintedWhite:masonry.has(family)||old;
-    const skin=look?.skin?look.skin:paintedWhite?'stucco':brick?'brick':silver||material==='wood'||material==='siding'?'siding':material==='stone'?'stone':material==='stucco'?'stucco':material==='concrete'?'archConcrete':'plain';
-    const tone=look?.tone??resolveTone(color,brick?masonryTone:tint[family]??0xcbc9be);
+    const [faceSkin,faceTone]=look?.faces?.[j]??[];
+    const skin=faceSkin??look?.skin??(paintedWhite?'stucco':brick?(brickTone(color)===null?'brick':'tonedBrick'):silver||material==='wood'||material==='siding'?'siding':material==='stone'?'stone':material==='stucco'?'stucco':material==='concrete'?'archConcrete':'plain');
+    const tone=faceTone??look?.tone??(skin==='tonedBrick'?brickTone(color):null)??resolveTone(color,brick?masonryTone:tint[family]??0xcbc9be);
     const lintel=trimType==='white'?0xe9e5dc:trimType==='concrete'?0xa7a7a0:(typeof trimType==='string'&&trimType[0]==='#'?new T.Color(trimType).getHex():stone);
     const p=f.point,w=f.width,a=w/2,uv=grid(j,offset);
     if(w<.0001)continue;
     if(Math.abs(left-right)>.0001){
       const end=left>right?-a:a;
-      const coords=brick?[uv.vertex(-a,roof),uv.vertex(a,roof),uv.vertex(end,Math.max(left,right))]:
+      const coords=skin.endsWith('rick')?[uv.vertex(-a,roof),uv.vertex(a,roof),uv.vertex(end,Math.max(left,right))]:
         [[0,0],[w/1.45,0],[(end+a)/1.45,Math.abs(left-right)/1.45]];
       k.tri(skin,p(-a,roof),p(a,roof),p(end,Math.max(left,right)),tone,...coords);
     }
@@ -290,11 +296,22 @@ export function campusHall(b,world,k,trim){
         return;
       }
       k.quad(key,p(l,y,d),p(r,y,d),p(r,t,d),p(l,t,d),col,(r-l)/1.45,(t-y)/1.45,
-        key==='brick'?uv.rect(l,r,y,t):null);
+        key.endsWith('rick')?uv.rect(l,r,y,t):null);
     };
     const entries=doors.filter(e=>e[0]===j).map(([idx,u,...meta])=>[idx,u-offset,...meta]);
     const pads=[];
-    for(const [,u,rank] of entries){
+    for(const [,u,rank,wide,shade] of entries){
+      if(rank===4&&wide){
+        const e=grade(u,.5)+.16;
+        panelDoor(f,u,Math.max(grade(u)+.03,Math.min(e,grade(u)+.3)),wide,band);
+        pads.push([u,.75,grade(u)+2.75]);
+        continue;
+      }
+      if(rank===5){
+        rollDoor(f,u,grade(u)+.02,wide,shade,band);
+        pads.push([u,wide/2+.2,grade(u)+2.75]);
+        continue;
+      }
       const width=Math.min(2*(a-Math.abs(u))-.52,home?1.83:2.22);
       if(width<1.28)continue;
       // Project the full threshold, not just its centre, onto the hillside.
@@ -314,6 +331,8 @@ export function campusHall(b,world,k,trim){
       band(shared);
       pads.push([u,width/2+.23,y+3.18]);
     }
+    for(const [edge,u,...form] of look?.porticos??[])if(edge===j&&Math.abs(u-offset)<=a)
+      portico(k,f,u-offset,Math.max(grade(u-offset),grade(u-offset,form[2])),roof,form,band);
     if(spec&&w>3){
       const low=Math.min(grade(-a),grade(a),grade(0));
       flat(-a,a,low-.4,Math.min(roof-.3,low+.36),'plain',0x9e978f,.014);
@@ -334,7 +353,8 @@ export function campusHall(b,world,k,trim){
     }
     const count=Math.max(1,Math.round(columns?columns*w/edges[j].width:w/pitch)),bay=w/count;
     module=bay;
-    const body=Math.min(bay-.27,bay*glass)*.5;
+    // Photographed houses have sashes near a metre wide, not picture windows.
+    const body=Math.min(bay-.27,bay*glass,look?.glass?9:family==='house'||family==='heritage'?1.15:9)*.5;
     // Derive both cheaper mesh levels from the actual apertures of this
     // elevation. Neither a split wing nor a door can invent an extra window.
     const apertures=[];
@@ -348,7 +368,8 @@ export function campusHall(b,world,k,trim){
         if(look?.blind||look?.only==='top'&&m)continue;
         const store=shop&&m===n-1,half=store?bay*.45:body,l=u-half,r=u+half;
         const sill=Math.max(y+floor*(store?.1:look?.tall?.[0]??(garage?.27:research?.188:.24)),g+.38);
-        const top=y+floor*(store?.82:look?.tall?.[1]??(garage?.91:vent?.84:research?.86:family==='chapel'?.93:.795));
+        const reach=store?3.2:family==='house'||family==='heritage'?1.8:lived?2.3:99;
+        const top=Math.min(sill+reach,y+floor*(store?.82:look?.tall?.[1]??(garage?.91:vent?.84:research?.86:family==='chapel'?.93:.795)));
         if(top-sill<.68||pads.some(([x,d,y])=>Math.abs(x-u)<half+d&&sill<y))continue;
         if(vent&&!look&&m>0&&i%3)continue;
         flat(u-bay/2,u+bay/2,last,sill);
@@ -364,6 +385,7 @@ export function campusHall(b,world,k,trim){
         k.quad('plain',q(l,top),q(r,top),p(r,top),p(l,top),iron);
         k.quad('plain',q(l,sill),q(r,sill),p(r,sill),p(l,sill),stone);
         flat(l-.077,r+.077,sill-.084,sill,'plain',old||home?stone:sheet,.012);
+        if(look?.shutters&&!store)for(const s of [l-.4,r+.08])flat(s,s+.32,sill,top,'plain',look.shutters,.02);
         if(look?.ptac&&!store&&bay>half*2+1.1)flat(r+.12,r+.82,sill,Math.min(top,sill+.95),'plain',0x4a4039,.02);
         if(old||trimType&&trimType!=='none')flat(l-.1,r+.1,top,top+.135,'plain',lintel,.018);
         const strip=(x,X,h,H,col)=>detail(p(x,h,-.042),p(X,h,-.042),p(X,H,-.042),p(x,H,-.042),col);

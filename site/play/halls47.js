@@ -28,7 +28,9 @@ export function fittings(d,{f,k,flat,grade,band,w,a,n,bay,count,roof,floor,base}
   if(d.bands)for(let i=1;i<n;i++)flat(-a,a,roof-i*floor-d.bands[1]/2,roof-i*floor+d.bands[1]/2,'plain',d.bands[0],.03);
   if(d.fascia){
     const [h,tone,out]=d.fascia;
-    box(0,roof-h/2,out/2,w+out*2,h,out,tone);
+    band(throughMiddle);box(0,roof-h/2,out/2,w+out*2,h,out,tone);
+    band(2);flat(-a,a,roof-h,roof,'plain',tone,out);
+    band(shared);
   }
   if(d.piers){
     const [space,wide,out,tone,start=0]=d.piers,m=Math.max(1,Math.round(w/space)),top=roof-(d.fascia?.[0]??0);
@@ -88,7 +90,7 @@ export function towerWall([x,z,u,v,low,high],{k,faces,floor,pitch,glass,skin,ton
   if(roof&&roof.reduce((s,q)=>s+q[1],0)/roof.length>(low+high)/2)f=k.edge([[u,v],[x,z]],0);
   const p=f.point,w=f.width,a=w/2,count=Math.max(1,Math.round(w/pitch)),bay=w/count,half=Math.min(bay-.27,bay*glass)/2;
   const rect=(l,r,y,t,key,color,d,uv=null)=>{
-    const [su,sv]=key==='brick'?[1.025,.952]:[1.45,1.45];
+    const [su,sv]=key.endsWith('rick')?[1.025,.952]:[1.45,1.45];
     k.quad(key,p(l,y,d),p(r,y,d),p(r,t,d),p(l,t,d),color,uv?1:(r-l)/su,uv?1:(t-y)/sv,uv);
   };
   band(shared);
@@ -106,5 +108,48 @@ export function towerWall([x,z,u,v,low,high],{k,faces,floor,pitch,glass,skin,ton
     }
     band(2);rect(-a+bay/2-half,a-bay/2+half,sill,head,'plain',0x52626c,.072);
   }
+  band(shared);
+}
+
+// Columns under an entablature. `top` adds a balustrade or a small gable.
+export function portico(k,f,u,ground,roof,[width,height,depth,columns,tone,top],band){
+  const h=Math.min(height,roof-ground-.5),{box,post,point:p}=f;
+  if(h<2.1)return;
+  band(throughMiddle);
+  box(u,ground-.2,depth/2,width+.3,.64,depth+.3,0xb9b2a6);
+  box(u,ground+h+.2,depth/2,width+.3,.4,depth+.3,tone);
+  for(let i=0;i<columns;i++)post(u-width/2+.2+i*(width-.4)/(columns-1),ground+.1+h/2,depth-.2,Math.min(.24,.06+h*.035),h,tone);
+  const y=ground+h+.4;
+  if(top==='rail'){
+    box(u,y+.85,depth,width,.08,.08,tone);
+    for(const s of [-1,1])box(u+s*width/2,y+.85,depth/2,.08,.08,depth,tone);
+    band(0);
+    for(let i=0,n=Math.round(width/.3);i<=n;i++)box(u-width/2+i*width/n,y+.42,depth,.05,.82,.05,tone);
+  }else if(top==='gable'){
+    const a=width/2+.25,D=depth+.2,rise=width*.2;
+    k.tri('plain',p(u-a,y,D),p(u+a,y,D),p(u,y+rise,D),tone);
+    for(const s of [-1,1])k.quad('plain',p(u+s*a,y,D),p(u,y+rise,D),p(u,y+rise,0),p(u+s*a,y,0),0x77706a);
+  }
+  band(shared);
+}
+
+export function rollDoor(f,u,y,width,tone,band){
+  band(throughMiddle);
+  f.box(u,y+1.25,.03,width+.24,2.6,.1,0xd9d6cd);
+  f.box(u,y+1.2,.07,width,2.4,.1,tone);
+  band(0);
+  for(const h of [.6,1.2,1.8])f.box(u,y+h,.125,width,.03,.02,0x55595b);
+  band(shared);
+}
+
+export function panelDoor(f,u,y,tone,band){
+  const {box}=f;
+  band(throughMiddle);
+  box(u,y+1.12,.03,1.3,2.3,.12,0xeeeae0);
+  box(u,y+1.04,.08,1,2.06,.08,tone);
+  box(u,y-.1,.35,1.5,.2,.8,0xaaa59b);
+  band(0);
+  box(u,y+1.62,.125,.6,.5,.02,0x33434c);
+  box(u+.4,y+1,.14,.06,.06,.06,0xb99a5a);
   band(shared);
 }
