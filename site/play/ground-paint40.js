@@ -69,7 +69,7 @@ export function paintSurvey(c,list){
   const path=p=>{c.beginPath();p.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b))};
   const fill=(p,color)=>{path(p);c.fillStyle=color;c.fill()};
   const line=(p,color,w=.125)=>{path(p);c.strokeStyle=color;c.lineWidth=w;c.stroke()};
-  const white='#e3ded0',gold='#d9b264';
+  const white='#e3ded0',gold='#d9b264',blue='#3f78c4';
   for(const [g,k,p] of list)if(k==='bay'){
     fill(p,'#65666b');line(p,'#65666b',.55);
   }
@@ -120,13 +120,13 @@ export function paintSurvey(c,list){
     const col={pond:'#275a96',stripe:'#ede6d5',brick:'#944f43',bed:'#675043',grass:'#598644',lot:'#575b61',road:'#61646a',walk:'#aaa69e'}[k];
     if(col){fill(p,col);continue}
     if(k.startsWith('hatch')){
-      const color=k==='hatchGold'?gold:white;
+      const color=k==='hatchGold'?gold:k==='hatchBlue'?blue:white;
       c.save();path(p);c.closePath();c.clip();c.strokeStyle=color;c.lineWidth=.25;c.stroke();
       const [a,b]=p[0];
       for(let i=-65;i<=65;i+=1.18)line([[a+i-32,b+32],[a+i+32,b-32]],color,.105);
       c.restore();continue
     }
-    line(p,['gold','restored'].includes(k)?gold:k==='estimated'?'#b8b9b5':white,k==='estimated'?.105:.125);
+    line(p,['gold','restored'].includes(k)?gold:k==='estimated'?'#b8b9b5':k==='blue'?blue:white,k==='estimated'?.105:.125);
   }
   c.restore();
 }

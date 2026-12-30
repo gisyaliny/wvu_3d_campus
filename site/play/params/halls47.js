@@ -28,6 +28,7 @@ const park={skin:'tonedBrick',tone:0x96503f,ptac:true,top:[3,'siding',tan],bays:
 const village={skin:'siding',tone:0xe6dcc6,base:[1.5,'tonedBrick',0x99604f],bays:[4,1,'siding',0xd9ab58],
   balconies:[4,2,white,1.35],fascia:[.42,white,.3]};
 export const halls47={
+  way_545331744:{roof:0xb5574a},
   // Caperton: split-face block between deep piers, small high louvres.
   way_106960810:{skin:'archConcrete',tone:0xe3d6b9,blind:true,piers:[7.2,1.7,.95,0xb9b9b5],fascia:[.4,0xdad9d3,.18]},
   // The gyms: ribbed tan block without windows under a dark brown fascia.

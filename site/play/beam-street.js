@@ -5,6 +5,7 @@ import {shadeVerge} from './finish.js';
 import {groundTexture} from './landscape.js';
 import {beamStreet as B,brooks} from './params/beam-street.js';
 import {reynolds} from './params/reynolds.js';
+import {wallStations,wallSpan} from './params/lots48.js';
 const iron=0x292b2c,wire=0x242324,wood=0x695045,pale=0xd0c6b2,warm=0xffe3a1;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),up=([x,z,h],d)=>[x,z,h+d];
 export function buildBeamStreet(scene,world,{box,post,leaf},low,textures){
@@ -92,6 +93,18 @@ export function buildBeamStreet(scene,world,{box,post,leaf},low,textures){
       line(start,end,.104,pale,.47);
     }
     rail(a,b,.54);
+  }
+  // Wall between the Hall Street lot and Beechurst, wide enough to cover the
+  // step of the 1 m ground, with pavement on top and the fence along its edge.
+  {
+    const [front,back]=wallSpan,mid=(p,q,y)=>[(p[0]+q[0])/2,(p[1]+q[1])/2,y];
+    const run=wallStations([front,back,front-.5,back+.3]).map(([a,b,toe,top])=>({a,b,low:g(...toe),h:g(...top)+.07}));
+    for(let i=1;i<run.length;i++){
+      const p=run[i-1],q=run[i],t=(p.h+q.h)/2-Math.min(p.low,q.low)+.4;
+      line(mid(p.a,p.b,p.h-t/2-.05),mid(q.a,q.b,q.h-t/2-.05),t,i>>1&1?0x978e81:0x9b9285,back-front);
+      line(mid(p.a,p.b,p.h-.03),mid(q.a,q.b,q.h-.03),.06,0xb9b0a3,back-front+.06);
+      rail([...p.a,p.h],[...q.a,q.h],1.2);
+    }
   }
   function light(x,z,wall){
     const y=g(x,z),h=wall?6.6:4.65;

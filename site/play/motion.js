@@ -5,6 +5,7 @@ import {bridgeLayers} from './params/bridges.js';
 import {brooksLayers} from './params/brooks-walk.js';
 import {bankSurface} from './params/brooks-court.js';
 import {serviceSurface} from './params/brooks-north22.js';
+import {wallSurface} from './params/lots48.js';
 import {rampSurface} from './params/brooks-ramp22.js';
 import {courtSurfaces} from './params/courts20.js';
 import {arnoldFloor} from './arnold-walk20.js';
@@ -23,7 +24,7 @@ const planting = [
 ];
 const lamps = [[-8,-63],[1,-90],[18,-52],[30,-83],[-9,-86],[31,-54],[43,-76],[41,-55]];
 
-function terrainSampler({ width, depth, x0=-width/2, z0=-depth/2, terrain: { cols, rows, heights } }) {
+export function terrainSampler({ width, depth, x0=-width/2, z0=-depth/2, terrain: { cols, rows, heights } }) {
   return (x, z) => {
     const u = clamp((x-x0) / width * (cols - 1), 0, cols - 1);
     const v = clamp((z-z0) / depth * (rows - 1), 0, rows - 1);
@@ -38,6 +39,17 @@ function terrainSampler({ width, depth, x0=-width/2, z0=-depth/2, terrain: { col
     return heights[i + 1 + cols] * (a + b - 1)
       + heights[i + 1] * (1 - b) + heights[i + cols] * (1 - a);
   };
+}
+
+// A finer grid of offsets in cm, on the same triangles as the ground mesh.
+// It is zero along its border, so the two surfaces meet without a step.
+export function fineSampler(fine,sample){
+  if(!fine)return sample;
+  const {x0,z0,cols,rows}=fine,width=cols-1,depth=rows-1;
+  const raw=atob(fine.cm),view=new DataView(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer);
+  const heights=Float32Array.from({length:cols*rows},(_,i)=>view.getInt16(2*i,true)/100);
+  const offset=terrainSampler({width,depth,x0,z0,terrain:{cols,rows,heights}});
+  return (x,z)=>x<x0||z<z0||x>x0+width||z>z0+depth?sample(x,z):sample(x,z)+offset(x,z);
 }
 
 // Return the vector from the nearest obstacle edge on contact. A single point
@@ -199,7 +211,7 @@ export function createWorld(data) {
   const downtown = data.buildings.some(b => b.id === 'way_154524440');
   const garden = downtown ? planting : [], poles = downtown ? lamps : [];
   const fixtures = downtown ? displays.map(displayFootprint) : [];
-  const groundAt=serviceSurface(data,bankSurface(data,terrainSampler(data))), obstacles=obstacleIndex(data,garden,poles,fixtures);
+  const groundAt=serviceSurface(data,bankSurface(data,data.fine?wallSurface(fineSampler(data.fine,terrainSampler(data))):terrainSampler(data))), obstacles=obstacleIndex(data,garden,poles,fixtures);
   const outer=data.bridges?.length?bridgeLayers(groundAt,obstacles,data.creekBridges):
     {heightAt:groundAt,obstacleAt:(x,z)=>obstacles(x,z)};
   const surface=data.concourse?concourseLayers(outer,groundAt):outer;

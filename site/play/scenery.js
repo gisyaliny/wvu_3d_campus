@@ -27,6 +27,8 @@ import {buildEdges19} from './edges19.js';
 import {buildEntryYard} from './entry-yard.js';
 import {buildStreetObjects} from './street-objects.js';
 import {cityPlaces} from './city-places.js';
+import {lots48,bank48} from './params/lots48.js';
+import {paintSurvey} from './ground-paint40.js';
 import {vista} from './params/vistas.js';
 import {districts} from './city.js';
 import {createArenas} from './arenas.js';
@@ -59,6 +61,9 @@ function surface({width,depth,roads,buildings,trees},image,low) {
     c.beginPath();
     for(const point of compass25.lawn)c.lineTo(...point);
     c.closePath();c.fill();
+    c.beginPath();
+    for(const point of bank48)c.lineTo(...point);
+    c.closePath();c.fill();
     for(const [x,z,r] of bank23.mulch){
       const root=c.createRadialGradient(x,z,r*.48,x,z,r);
       root.addColorStop(0,'#634538');root.addColorStop(.78,'#745544');
@@ -80,6 +85,7 @@ function surface({width,depth,roads,buildings,trees},image,low) {
     c.setLineDash([2.7,3.8]);
     lines(r=>!path(r)&&r.width>=6,'#f5d281',0,.23);
     c.setLineDash([]);
+    for(const {lines} of lots48)paintSurvey(c,lines);
     for(const {ring} of buildings) {
       c.beginPath();
       for(const point of ring) c.lineTo(...point);

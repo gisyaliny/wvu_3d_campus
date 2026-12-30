@@ -1,3 +1,4 @@
+import {realign48} from './params/lots48.js';
 // Metre-based polylines. The bus route definitions identify the start of each
 // OSM segment by coordinates rather than by its array position in the export.
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -54,13 +55,13 @@ const university = [57.66, -31.63], junction = [13.93, 105.49];
 const lines = [
   {
     via: [university,[122.87,-221.82],[86.79,-258.31],[69.47,-254.87],
-      [14.18,-271.34],[-63.45,-234.16],[-150.76,-221.85],[-221.34,-233.28],
+      [14.18,-271.34],[-63.45,-234.16],[-155,-218.8],[-221.34,-233.28],
       [-172.16,-151.37],[-132.05,129.21],[-12.92,171.51],[53.82,-9.35],[56.87,-27.01]],
     stops: [
       [63,-66,'Woodburn Circle','伍德伯恩广场',-1],
       [99,-180,'University North','大学大道北'],
       [-30,-250,'Life Sciences','生命科学楼'],
-      [-178,-239,'Campus Drive','校园路'],
+      [-178,-226.5,'Campus Drive','校园路'],
       [-152,-75,'Brooks Hall','布鲁克斯楼'],
       [-130,47,'Reynolds Hall','雷诺兹楼'],
       [-82,148,'Hough Street','霍夫街'],
@@ -81,11 +82,11 @@ const lines = [
 ];
 
 function streetLoop(data, via) {
-  const nodes = [];
+  const nodes = [], roads = data.roads.map(realign48);
   for (let i = 0; i < via.length; i++) {
     const key = ([x,z]) => x+','+z;
     const start = key(via[i]), end = key(via[(i+1)%via.length]);
-    const road = data.roads.find(r => r.width >= 6 &&
+    const road = roads.find(r => r.width >= 6 &&
       r.points.some(pt=>key(pt)===start) && r.points.some(pt=>key(pt)===end));
     if (!road) throw Error('Shuttle road missing at '+start);
     const a = road.points.findIndex(pt=>key(pt)===start);
@@ -113,11 +114,10 @@ function streetLoop(data, via) {
   function sample(d) {
     const pos = t => {
       const p = loop.sample((t+loop.length)%loop.length);
-      // Trees intrude on the centre of Campus Drive and Maiden Lane. Ease
-      // sideways within each carriageway over the approach and departure.
-      const west = Math.max(0, 1 - Math.hypot(p.x+168,p.z+233)/15);
+      // Trees intrude on the centre of Maiden Lane. Ease sideways within
+      // the carriageway over the approach and departure.
       const east = Math.max(0, 1 - Math.hypot(p.x-150,p.z+41)/18);
-      return {x:p.x+.45*west-.92*east, z:p.z-.79*west+.47*east};
+      return {x:p.x-.92*east, z:p.z+.47*east};
     };
     const p = pos(d), yaw = facing(pos(d-2),pos(d+2));
     return {...p,yaw};

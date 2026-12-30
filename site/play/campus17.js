@@ -7,7 +7,8 @@ import {decodeR32} from './params/r32-inversions.js';
 import {wallGrid,trimRange} from './params/finish20.js';
 import {lod22,throughMiddle,shared} from './params/lod22.js';
 import {halls47,doors47} from './params/halls47.js';
-import {cladding,fittings,panelDoor,portico,rollDoor,towerStep,towerWall} from './halls47.js';
+import {roofs47} from './params/roofs47.js';
+import {chimney,cladding,dormer,fittings,panelDoor,portico,rollDoor,towerStep,towerWall} from './halls47.js';
 import {arnoldFront} from './arnold20.js';
 import {arnoldStep} from './params/arnold20.js';
 import * as T from './vendor/three.module.min.js';
@@ -122,10 +123,11 @@ function cover19(k,ring,top,spec,garage,band,tower=()=>false,tile=0xbab9bc){
   const pitched=spec.style!=='tiers';
   function emit(face){
     const xy=face.map(([x,,z])=>new T.Vector2(x,z));
+    const slope=pitched&&(spec.style!=='wings'||face.some(v=>Math.abs(v[1]-face[0][1])>.01));
     const corners=T.ShapeUtils.triangulateShape(xy,[]);
     for(const [a,b,c] of corners){
       const uv=i=>[face[i][0]/2,face[i][2]/2];
-      k.tri(pitched?'slate':'plain',face[c],face[b],face[a],pitched?tile:0x898b88,uv(c),uv(b),uv(a));
+      k.tri(slope?'slate':'plain',face[c],face[b],face[a],slope?tile:0x898b88,uv(c),uv(b),uv(a));
     }
   }
   for(const face of spec.faces){
@@ -142,11 +144,11 @@ function* elevations(edges,spec,top){
   for(const [j,f] of edges.entries()){
     if(!spec?.cuts.length){yield [j,f,0,top,top];continue}
     let start=0;
-    for(const [end,y,t] of spec.cuts[j]){
+    for(const [end,y,t,flat] of spec.cuts[j]){
       const offset=(start+end-1)*f.width/2;
       const width=(end-start)*f.width;
       const sub={...f.sub(offset,0,0),width};
-      yield [j,sub,offset,y,t];
+      yield [j,sub,offset,y,t,flat];
       start=end;
     }
   }
@@ -195,9 +197,9 @@ export function campusHall(b,world,k,trim){
     hasCanopy:r32.canopy,
     front:r32.front,
   }:r31;
-  const [profile,topLevel,mapped,extra]=record,look=halls47[b.id];
+  const [profile,fittedTop,mapped,extra]=record,look=halls47[b.id],pitched=roofs47[b.id],topLevel=pitched?.top??fittedTop;
   const doors=doors47[b.id]?[...mapped,...doors47[b.id]]:mapped;
-  const spec=envelope19[b.id]?.[3];
+  const spec=pitched?{...envelope19[b.id][3],...pitched,style:'wings',reuse:false}:envelope19[b.id]?.[3];
   const caps=spec?(spec.reuse?halls17[b.id][3]:[]):extra;
   const band=spec&&k.band?k.band:()=>{};
   if(spec&&profile)k.whole?.('envelope');
@@ -213,7 +215,8 @@ export function campusHall(b,world,k,trim){
   const rawLevels=look?.levels??(inv?.floors&&b.id!==arnoldStep.id&&!['service','shelter','chapel','glasshouse'].includes(family)?inv.floors:baseLevels);
   // Some photo reads counted a single storey on halls far too tall for one.
   const lived=!look?.levels&&b.id!==arnoldStep.id&&['house','heritage','residence'].includes(family);
-  const levels=Math.max(1,Math.min(lived?Math.max(rawLevels,Math.floor((topLevel-b.base)/4.2)):rawLevels,Math.floor((topLevel-b.base)/2.15)));
+  // Photo reads counted a row of dormers as a storey. Measured eaves leave no room for it.
+  const levels=Math.max(1,Math.min(lived?Math.max(rawLevels,Math.floor((topLevel-b.base)/4.2)):rawLevels,Math.floor((topLevel-b.base)/(pitched?2.6:2.15))));
   if(family==='service'||family==='shelter'){
     pavilion(b,world,k,topLevel,family==='service');return true;
   }
@@ -228,14 +231,29 @@ export function campusHall(b,world,k,trim){
   const vent=family==='utility'||family==='gym';
   band(shared,'roof');
   const tower=s=>!vent&&!garage&&family!=='chapel'&&towerStep(s);
-  cover19(k,ring,topLevel,spec,garage,band,tower,look?.roof);
+  // Aerial colour first, then the street photograph unless it only caught the glare.
+  const glimpse=pitched&&inv?.roofColor?.[0]==='#'?new T.Color(inv.roofColor).lerp(new T.Color('#ffffff'),.3):null;
+  const tile=look?.roof??pitched?.tile??(glimpse&&Math.max(glimpse.r,glimpse.g,glimpse.b)<.7?glimpse.getHex():0xbab9bc);
+  cover19(k,ring,topLevel,spec,garage,band,tower,tile);
   band(shared);
-  for(const seam of spec?.seams.filter(tower)??[]){
+  // Finish of walls that no photograph describes one by one: towers, gables between roofs, dormers.
+  const upper=()=>{
     const finish=look?.skin??spec.skin??inv?.skin;
     const brick=finish?finish==='brick':masonry.has(family);
-    towerWall(seam,{k,faces:spec.faces,floor:spacing,pitch,glass,look,band,
+    return {pane:look?.pane??0xd2dde0,
       skin:look?.skin??(brick?(brickTone(inv?.color)===null?'brick':'tonedBrick'):finish==='stone'||finish==='stucco'?finish:finish==='concrete'||finish==='archConcrete'?'archConcrete':finish?'siding':'plain'),
-      tone:look?.tone??(brick?brickTone(inv?.color):null)??resolveTone(inv?.color??spec.color,brick?masonryTone:tint[family]??0xcbc9be),pane:look?.pane??0xd2dde0});
+      tone:look?.tone??(brick?brickTone(inv?.color):null)??resolveTone(inv?.color??spec.color,brick?masonryTone:tint[family]??0xcbc9be)};
+  };
+  for(const seam of spec?.seams.filter(tower)??[])
+    towerWall(seam,{k,faces:spec.faces,floor:spacing,pitch,glass,look,band,...upper()});
+  if(pitched){
+    const {skin,tone,pane}=upper();
+    band(throughMiddle,'roof');
+    for(const [a,b,c,d] of pitched.steps)k.quad(skin,a,b,c,d,tone,Math.hypot(b[0]-a[0],b[2]-a[2])/1.45,Math.max(d[1]-a[1],c[1]-b[1])/1.45);
+    const siding=skin.endsWith('rick')||skin==='stone';
+    for(const d of pitched.dormers)dormer(k,d,{skin:siding?'siding':skin,tone:siding?0xe9e5dc:tone,tile,pane,band});
+    for(const c of pitched.stacks)chimney(k,c,skin.endsWith('rick')?tone:0x8d5b4a,band);
+    band(shared);
   }
   if(inv?.roofStyle==='gable'&&!spec?.faces?.length&&ring.length===4&&!garage&&!vent){
     band(0,'roof');
@@ -254,9 +272,9 @@ export function campusHall(b,world,k,trim){
     k.tri('plain',p2,p1,q1,gCol);
   }
   band(shared);
-  for(const [j,f,offset,left,right] of elevations(edges,spec,topLevel)){
+  for(const [j,f,offset,left,right,deck] of elevations(edges,spec,topLevel)){
     const roof=Math.min(left,right),stair=roof-bottom;
-    const n=spec?.style==='tiers'?Math.max(1,Math.round((roof-b.base)/spacing)):levels;
+    const n=spec?.style==='tiers'||pitched?Math.max(1,Math.round((roof-b.base)/spacing)):levels;
     const floor=(roof-b.base)/n;
     const invFront=inv?.front?.[j];
     const [rawCols,rawFin,rawCol,rawTrim]=spec?.front[j]??[];
@@ -335,7 +353,9 @@ export function campusHall(b,world,k,trim){
       portico(k,f,u-offset,Math.max(grade(u-offset),grade(u-offset,form[2])),roof,form,band);
     if(spec&&w>3){
       const low=Math.min(grade(-a),grade(a),grade(0));
+      band(throughMiddle);
       flat(-a,a,low-.4,Math.min(roof-.3,low+.36),'plain',0x9e978f,.014);
+      band(shared);
       if(home&&w>7&&left===right){
         const u=-a+.23,y=grade(u),h=roof-y-.28;
         if(h>.5){
@@ -442,6 +462,13 @@ export function campusHall(b,world,k,trim){
       fittings(look,{f,k,flat,grade,band:step,w,a,n,bay,count,roof,floor,base:b.base});
     }else if(research||garage)for(let i=1;i<n;i++)flat(-a,a,roof-i*floor-.15,roof-i*floor+.06,'plain',garage?stone:sheet,.014);
     band(throughMiddle,'roof');
+    if(pitched&&!deck){
+      // The slope carries on past the wall. Extend it round the corners of the footprint only.
+      const out=left===right?.45:.28,fall=left===right?.2:0,e=edges[j].width/2;
+      const l=offset-a<.01-e?-a-out:-a,r=offset+a>e-.01?a+out:a;
+      k.quad('slate',p(l,left+.02),p(r,right+.02),p(r,right-fall,out),p(l,left-fall,out),tile,(r-l)/2,.3);
+      k.quad('plain',p(l,left-.16),p(r,right-.16),p(r,right-fall-.02,out),p(l,left-fall-.02,out),look?.fascia?.[1]??0xddd8cc);
+    }
     if(left===right){
       flat(-a,a,roof-.32,roof-.12,'plain',brick?lintel:iron,.027);
       band(0,'roof');

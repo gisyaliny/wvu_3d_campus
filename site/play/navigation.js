@@ -187,6 +187,8 @@ function simplify(world, trail, clearCell) {
 
 function makeRouter(data, world, bounds) {
   const {point, index, cols, count, weight, height, clearCell} = buildGrid(data, world, bounds);
+  // Ground with a one-metre pitch can hide a steep step between two lattice points.
+  const f=data.fine,dense=(x,z)=>f&&x>=f.x0-STEP&&x<=f.x0+f.cols&&z>=f.z0-STEP&&z<=f.z0+f.rows;
   const cost = new Float32Array(count), score = new Float32Array(count);
   const parent = new Int32Array(count), position = new Int32Array(count);
   const heap = new Int32Array(count);
@@ -270,7 +272,7 @@ function makeRouter(data, world, bounds) {
         const rise = Math.abs(height[next] - height[cur]);
         if (rise > span * 0.74) continue;
         if(world.groundAt&&
-           (Math.abs(world.groundAt(x,z)-height[cur])>.003||
+           (dense(x,z)||Math.abs(world.groundAt(x,z)-height[cur])>.003||
             Math.abs(world.groundAt(x+dx*STEP,z+dz*STEP)-height[next])>.003)&&
            !approachClear(world,x,z,dx*STEP,dz*STEP,span,height[cur]))continue;
         // SE/NW moves may cross a triangle diagonal midway through a step.

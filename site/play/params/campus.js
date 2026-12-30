@@ -2,6 +2,7 @@ import {registeredHall} from './circle.js';
 import {fitWesley,wesley,chemistry,fitChemistry} from './wesley.js';
 import {fitNorthHigh} from './north-high.js';
 import {calibratedWiseRing,wiseId,wiseParameters} from './wise-library.js';
+import {realign48} from './lots48.js';
 import {calibratedMountainlairRing,mountainlairId,mountainlairParams} from './mountainlair.js';
 
 // Model branches within 17 m of the surveyed entrance clusters instead
@@ -26,6 +27,7 @@ export function registerBuilding(b){
 }
 
 export function registerPath(road){
+  road=realign48(road);
   if(road.kind!=='footway')return road;
   const p=road.points.at(-1);
   if(p[0]===84.33&&p[1]===29.62)

@@ -30,6 +30,8 @@ import {residenceBlocks,grantRails} from './params/residence18.js';
 import {colsonRails} from './params/downtown18.js';
 import {courtBlocks,courtOutline,fitCourt} from './params/brooks-court.js';
 import {fitService} from './params/brooks-north22.js';
+import {wallBlocks} from './params/lots48.js';
+import {ground48} from './params/ground48.js';
 import {prepareBrooksRamp} from './params/brooks-ramp22.js';
 import {compass25} from './params/brooks-compass25.js';
 import {brooksFrame} from './params/brooks.js';
@@ -226,7 +228,7 @@ export function mergeRegion(core,region,cityWide=false){
   if(!region.inset)data.streetObjects=[...health19Blocks];
   if(region.inset){
     prepareDowntown17(data);
-    data.streetObjects=[...entryBlocks,...ledges,...beamBlocks,...streetBlocks,...health17Blocks,...health18Blocks,...residenceBlocks,...health19Blocks];
+    data.streetObjects=[...entryBlocks,...ledges,...beamBlocks,...wallBlocks,...streetBlocks,...health17Blocks,...health18Blocks,...residenceBlocks,...health19Blocks];
     data.streetObjects.push(...benchBlocks);
     for(const b of outside)if(b.postsOnly)for(const [x,z] of b.ring)data.streetObjects.push([x,z,.095]);
     data.stairRails=[...colsonRails,...grantRails];
@@ -264,6 +266,7 @@ export function mergeRegion(core,region,cityWide=false){
         data.streetObjects.push([x+d*Math.sin(a),z-d*Math.cos(a),.27,node]);
     }
   }
+  if(region.inset)data.fine=ground48;
   const world=createWorld(data);
   return {data,world,prt};
 }

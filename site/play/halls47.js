@@ -133,6 +133,33 @@ export function portico(k,f,u,ground,roof,[width,height,depth,columns,tone,top],
   band(shared);
 }
 
+// Gabled dormer on a slope. [x, z] is the foot of its front, (ux, uz) points uphill.
+export function dormer(k,[x,z,ux,uz,width,foot,eave,ridge,depth],{skin,tone,tile,pane,band}){
+  const a=width/2,back=depth*(eave-foot)/(ridge-foot),p=(u,y,d)=>[x-uz*u+ux*d,y,z+ux*u+uz*d];
+  band(throughMiddle,'roof');
+  k.quad(skin,p(-a,foot-.1,0),p(a,foot-.1,0),p(a,eave,0),p(-a,eave,0),tone,width/1.45,(eave-foot)/1.45);
+  k.tri(skin,p(-a,eave,0),p(a,eave,0),p(0,ridge,0),tone,[0,0],[width/1.45,0],[a/1.45,(ridge-eave)/1.45]);
+  const A=a+.14,drop=eave-.14*(ridge-eave)/a,reach=depth*(drop-foot)/(ridge-foot);
+  for(const s of [-1,1]){
+    k.tri(skin,p(s*a,foot,0),p(s*a,eave,back),p(s*a,eave,0),tone,[0,0],[back/1.45,(eave-foot)/1.45],[0,(eave-foot)/1.45]);
+    k.quad('slate',p(s*A,drop,-.2),p(0,ridge,-.2),p(0,ridge,depth),p(s*A,drop,reach),tile,1,depth/2);
+  }
+  const w=Math.min(.95,width-.5)/2,sill=foot+.35,head=Math.min(sill+1.5,eave+(ridge-eave)*.35);
+  if(head-sill>.4){
+    k.quad('plain',p(-w-.1,sill-.1,-.03),p(w+.1,sill-.1,-.03),p(w+.1,head+.1,-.03),p(-w-.1,head+.1,-.03),0xe9e5dc);
+    k.quad('pane',p(-w,sill,-.05),p(w,sill,-.05),p(w,head,-.05),p(-w,head,-.05),pane,1,1,k.windowUV(1));
+  }
+  band(shared);
+}
+
+export function chimney(k,[x,z,angle,wide,deep,foot,top],tone,band){
+  const c=Math.cos(angle),s=Math.sin(angle),{box}=k.edge([[x-c,z-s],[x+c,z+s]],0);
+  band(throughMiddle,'roof');
+  box(0,(foot+top)/2,0,wide,top-foot,deep,tone);
+  box(0,top,0,wide+.16,.16,deep+.16,0xb5aea2);
+  band(shared);
+}
+
 export function rollDoor(f,u,y,width,tone,band){
   band(throughMiddle);
   f.box(u,y+1.25,.03,width+.24,2.6,.1,0xd9d6cd);

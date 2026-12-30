@@ -10,10 +10,12 @@ import {paint} from './architecture.js';
 import {finishPaving} from './street-surface.js';
 import {patches} from './params/ground41.js';
 import {campusPatches as detail43} from './params/ground43.js';
-const surveyPatches=[...patches,...campusPatches,...detail43];
+const surveyPatches=[...patches,...campusPatches,...detail43,...lots48];
 import {paintSurvey} from './ground-paint40.js';
 import {leafAtlas} from './landscape.js';
 import {cutTerrain} from './underpasses.js';
+import {lots48} from './params/lots48.js';
+import {fineSampler,terrainSampler} from './motion.js';
 import {paintRubyApron} from './params/ruby-plaza.js';
 import {buildEmoryDistricts} from './emory-city.js';
 
@@ -211,12 +213,54 @@ export function localStreets(data,low){
   return {texture,center,update,span};
 }
 
+// One-metre ground where data.fine has it. The coarse patches leave out each
+// 4 m cell that this mesh replaces.
+function finePatch(scene,data,mat){
+  if(!data.fine)return null;
+  const {fine,width,depth,x0,z0}=data,{cols,rows}=fine;
+  const zero=fineSampler(fine,()=>0),ground=fineSampler(fine,terrainSampler(data));
+  const nx=(cols-1)/4,nz=(rows-1)/4,active=new Uint8Array(nx*nz);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)if(zero(fine.x0+i,fine.z0+j))
+    for(const a of [Math.floor(i/4),Math.ceil(i/4)-1])for(const b of [Math.floor(j/4),Math.ceil(j/4)-1])
+      if(a>=0&&b>=0&&a<nx&&b<nz)active[b*nx+a]=1;
+  const pos=[],norm=[],uv=[],ids=[];
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const x=fine.x0+i,z=fine.z0+j;
+    const dx=ground(x-1,z)-ground(x+1,z),dz=ground(x,z-1)-ground(x,z+1),inv=1/Math.hypot(dx,2,dz);
+    pos.push(x,ground(x,z),z);norm.push(dx*inv,2*inv,dz*inv);uv.push((x-x0)/width,1-(z-z0)/depth);
+    if(i<cols-1&&j<rows-1&&active[(j>>2)*nx+(i>>2)]){
+      const a=j*cols+i,b=a+cols;
+      ids.push(a,b,a+1,b,b+1,a+1);
+    }
+  }
+  const geo=new T.BufferGeometry();
+  for(const [key,list,size] of [['position',pos,3],['normal',norm,3],['uv',uv,2]])
+    geo.setAttribute(key,new T.Float32BufferAttribute(list,size));
+  geo.setIndex(ids);
+  cutTerrain(T,geo,data.cuts);
+  const mesh=new T.Mesh(geo,mat);
+  mesh.name='Fine ground';mesh.receiveShadow=true;scene.add(mesh);
+  const i0=(fine.x0-x0)/4,j0=(fine.z0-z0)/4;
+  return {
+    over:(i,j,w,h)=>i<i0+nx&&i+w>i0&&j<j0+nz&&j+h>j0,
+    keep(geo){
+      const p=geo.attributes.position,ids=geo.index.array,out=[];
+      for(let k=0;k<ids.length;k+=3){
+        const t=[ids[k],ids[k+1],ids[k+2]];
+        const a=Math.round((Math.min(...t.map(n=>p.getX(n)))-fine.x0)/4),b=Math.round((Math.min(...t.map(n=>p.getZ(n)))-fine.z0)/4);
+        if(!(a>=0&&b>=0&&a<nx&&b<nz&&active[b*nx+a]))out.push(...t);
+      }
+      return out;
+    }
+  };
+}
+
 // Larger patches cost fewer draw calls in the long desktop view.
 export function terrainPatches(scene,data,mat,step=56){
   const {terrain:{cols,rows,heights},width,depth,x0,z0}=data;
   // Identical patches share the SW–NE index buffer. Tunnel cuts replace
   // only their local index, leaving the common grid untouched.
-  const grids=new Map();
+  const grids=new Map(),fine=finePatch(scene,data,mat);
   for(let j=0;j<rows-1;j+=step)for(let i=0;i<cols-1;i+=step){
     const core=data.region?.inset;
     const stride=core&&(i+step<core.left-8||j+step<core.top-8||
@@ -248,6 +292,7 @@ export function terrainPatches(scene,data,mat,step=56){
       const inv=1/Math.sqrt(dx*dx+64+dz*dz);
       normal.setXYZ(k,dx*inv,8*inv,dz*inv);
     }
+    if(fine?.over(i,j,nx*stride,nz*stride))geo.setIndex(fine.keep(geo));
     cutTerrain(T,geo,data.cuts);
     const mesh=new T.Mesh(geo,mat);
     mesh.receiveShadow=true;
