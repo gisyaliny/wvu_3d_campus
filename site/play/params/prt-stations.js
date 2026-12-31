@@ -42,12 +42,6 @@ export const stationPaths={
     {width:2.20,line:[[10.808,22.154],[27.51,-28.146]]},
     {width:2.52,line:[[13.28,.5],[19.31,.5]],apron:true},
   ],
-  'prt-towers':[
-    // Pass outside the canopy piers to entrance 3428067343, the last
-    // vertex of the concrete footway 335698278.
-    {width:2.38,line:[[-13.28,-3],[-19.25,-3],[-19.25,-20.55],
-      [-18.2,-22.94],[-16,-23.83],[2.56415,-23.82627]]},
-  ],
 };
 export function corners(r){
   const {angle,x0,x1,z0,z1}=r,c=Math.cos(angle),s=Math.sin(angle);

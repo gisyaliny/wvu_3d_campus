@@ -25,6 +25,7 @@ import {envelope19} from './params/campus19.js';
 import {health19Sites} from './params/health19.js';
 import {buildEdges19} from './edges19.js';
 import {buildEntryYard} from './entry-yard.js';
+import {buildRecSite} from './rec-site54.js';
 import {buildStreetObjects} from './street-objects.js';
 import {cityPlaces} from './city-places.js';
 import {lots48,bank48} from './params/lots48.js';
@@ -277,6 +278,7 @@ export function createScene(renderer,data,world,image,low,textures) {
     buildBrooksRamp(scene,world,shapes);
   }
   const entryYard=data.region.inset?buildEntryYard(scene,world,shapes,low,library):null;
+  if(data.region.inset)buildRecSite(scene,world,shapes,low,library);
   const fixtures=data.region.inset?buildStreetObjects(scene,world,shapes,low):null;
   const crossing=data.outside.find(b=>b.id==='way_468562625');
   detailed.delete(crossing.id);

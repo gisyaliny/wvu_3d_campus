@@ -1,6 +1,7 @@
 import {correctApproach} from './params/prt-branches.js';
 import {bee} from './params/prt-beechurst.js';
 import {through51} from './params/beechurst51.js';
+import {profile54} from './params/towers54.js';
 // WVU Morgantown PRT. Distances are metres, positive from Walnut towards
 // Health Sciences. See docs/game/prt-routing.md for sources and approximations.
 const NORTH = [
@@ -199,6 +200,13 @@ function grade(line, stops, world, region, pilot) {
     const i=Math.max(1,rows.findIndex(r=>r[0]>=p.z));
     return lerp(rows[i-1][1],rows[i][1],(p.z-rows[i-1][0])/(rows[i][0]-rows[i-1][0]));
   };
+  // At grade past Towers station: params/towers54.js.
+  const beside=d=>{
+    const i=profile54.findIndex(r=>r[0]>=d);
+    if(i<1)return null;
+    const [a,b]=[profile54[i-1],profile54[i]];
+    return lerp(a[1],b[1],(d-a[0])/(b[0]-a[0]))+.12;
+  };
   const heights = line.map((p, i) => {
     const a = line[Math.max(0, i - 1)], b = line[Math.min(end, i + 1)];
     p.yaw = Math.atan2(b.x - a.x, a.z - b.z);
@@ -208,7 +216,7 @@ function grade(line, stops, world, region, pilot) {
     const j = Math.max(1, PROFILE.findIndex(([c]) => c <= chainage));
     const [from, y0] = PROFILE[j - 1], [to, y1] = PROFILE[j];
     const profile = 0.3048 * lerp(y0, y1, (chainage - from) / (to - from));
-    const surveyed=cut(p);
+    const surveyed=cut(p)??(pilot?beside(p.d-stops[3].d):null);
     if(surveyed!==null)return surveyed;
     // Protect both decks from hillside cuts and clear road crossings.
     const ground = Math.max(...[-3.3, 0, 3.3].map(r =>
@@ -221,7 +229,7 @@ function grade(line, stops, world, region, pilot) {
   });
   // Propagate each local clearance requirement backward and forward at a
   // bounded gradient, with extra level length for smoothing near stations.
-  const delta = line.map((p, i) => i && !stops.some(s => !(pilot&&s===stops[1]) &&
+  const delta = line.map((p, i) => i && !stops.some(s => !(pilot&&(s===stops[1]||s===stops[3])) &&
     Math.abs(p.d - s.d) < 36)
     ? 0.095 * (p.d - line[i - 1].d) : 0);
   for (let i = 1; i <= end; i++) heights[i] = Math.max(heights[i], heights[i - 1] - delta[i]);

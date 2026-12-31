@@ -194,7 +194,13 @@ export function buildBeechurst({route,world,low,add,geometry,mats,car}){
   }
   finish();
   station({hall,low,geometry,mats,ground,mainAt});
-  const parked=standing(car,C,add,s,low);
+  const poses=parked51.map(([name,x,z])=>{
+    const line=C[name],far=p=>z===undefined?Math.abs(p[0]-x):Math.hypot(p[0]-x,p[1]-z);
+    const i=Math.min(line.length-2,Math.max(1,line.reduce((k,p,j)=>far(p)<far(line[k])?j:k,0)));
+    const a=line[i-1],b=line[i+1],p=line[i];
+    return {p:new T.Vector3(p[0],p[2],p[1]),yaw:Math.atan2(b[0]-a[0],a[1]-b[1])};
+  });
+  const parked=standing(car,poses,add,s,'PRT / Beechurst vehicles',low);
   return {entry:{...entry51},parked};
 }
 
@@ -344,14 +350,8 @@ function station({hall,low,geometry,mats,ground,mainAt}){
 }
 
 /** Vehicles at the other berths, one draw call for each material. */
-function standing(car,centres,add,s,low){
-  const group=add('PRT / Beechurst vehicles',s,low?160:330),up=new T.Vector3(0,1,0),m=new T.Matrix4();
-  const poses=parked51.map(([name,x,z])=>{
-    const line=centres[name],far=p=>z===undefined?Math.abs(p[0]-x):Math.hypot(p[0]-x,p[1]-z);
-    const i=Math.min(line.length-2,Math.max(1,line.reduce((k,p,j)=>far(p)<far(line[k])?j:k,0)));
-    const a=line[i-1],b=line[i+1],p=line[i];
-    return {p:new T.Vector3(p[0],p[2],p[1]),yaw:Math.atan2(b[0]-a[0],a[1]-b[1])};
-  });
+export function standing(car,poses,add,s,name,low){
+  const group=add(name,s,low?160:330),up=new T.Vector3(0,1,0),m=new T.Matrix4();
   for(const part of car.children){
     const mesh=new T.InstancedMesh(part.geometry,part.material,poses.length);
     poses.forEach(({p,yaw},i)=>mesh.setMatrixAt(i,m.compose(p,new T.Quaternion().setFromAxisAngle(up,-yaw),new T.Vector3(1,1,1))));

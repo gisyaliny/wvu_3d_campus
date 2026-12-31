@@ -1,4 +1,5 @@
 import {canady,rec,museum,survey17} from './params/evansdale17.js';
+import {recCenter} from './rec54.js';
 
 const concrete=0xddd7c8,trim=0x595954,metal=0x8d918c,teal=0x30535b,brick=0xffe1cf;
 export function evansdale17(b,world,k,paint){
@@ -6,6 +7,7 @@ export function evansdale17(b,world,k,paint){
   if(!spec)return false;
   const r=b.ring,p=survey17(spec);
   if(!r?.length||[r.length,...r[0],...r.at(-1)].some((a,i)=>Math.abs(a-spec.check[i])>.03))return false;
+  if(spec===rec){recCenter(b,world,k,paint);return true;}
   const low=Math.min(b.base,...r.map(q=>world.heightAt(...q)))-1.5;
   const local=k.edge([p(-1,0),p(1,0)],0),pt=(u,v,y)=>local.point(u,y,-v);
   const rect=([a,b,c,d])=>[p(a,c),p(b,c),p(b,d),p(a,d)];
@@ -119,92 +121,6 @@ export function evansdale17(b,world,k,paint){
     for(const i of [0,1,3])ribbons(annex[i],a.studio,2.2);
     for(const s of a.plant)for(const f of block(s,0xb4b2a9,'plain',{},337.35)){
       for(let j=0;j<4;j++)f.box(f.width/2,337.79+j*.3,.028,f.width,.097,.1,trim);
-    }
-  }
-
-  // Sections run from station a to b. Close the two ends, both curved
-  // flanks and the continuous metal sheet against the lower building.
-  function vault([a,b,peak,y,c,left,right],base,rotate,pool=false){
-    const n=24;
-    function section(i){
-      const s=a+(b-a)*i/n;
-      return [left,pool?Math.min(right,.5*(s+73)-.7):right].map(t=>{
-        const h=y-c*(s-peak+(pool?.12*(t+10):0))**2;
-        return rotate?pt(t,s,h):pt(s,t,h);
-      });
-    }
-    const at=([x,,z],h)=>[x,h,z];
-    function flank(A,B){
-      const w=Math.hypot(A[0]-B[0],A[2]-B[2]);
-      k.quad('brick',at(A,base),at(B,base),at(B,B[1]-.25),at(A,A[1]-.25),brick,w/1.42,(A[1]-base)/1.42);
-      k.quad('plain',at(A,A[1]-.25),at(B,B[1]-.25),B,A,teal);
-    }
-    for(let i=0;i<n;i++){
-      const [W,E]=section(i),[X,F]=section(i+1);
-      k.quad('plain',W,E,F,X,i%2?0x9ca19f:0x979e9d);
-      flank(W,X);flank(E,F);
-      if(!i)flank(W,E);if(i===n-1)flank(F,X);
-    }
-  }
-  if(spec===rec){
-    const a=rec;
-    // Lower OSM shell remains continuous beneath the intersecting court roofs.
-    const footprint=r.slice();
-    for(const i of a.doors){
-      const e=k.edge(r,i);
-      for(let j=0;j<2;j++){
-        const [x,,z]=e.point((j-.5)*e.width,0,-.44);
-        footprint[i+j]=[x,z];
-      }
-    }
-    const base=shell(footprint,a.base,brick,'brick',{},low,0);
-    for(const f of base){
-      f.box(f.width/2,a.plinth-.95,0,f.width+.04,3.13,.15,0xb7a68d);
-    }
-    block(a.lobby,brick,'brick',{},a.base-.05);
-    const E=a.east;
-    const east=shell([p(E[0],E[2]),r[21],r[22],r[23],r[24],p(E[0],E[3])],
-      E[4],brick,'brick',{2:[[.32,8.35,319.36,329.65,6,true,324.04]]},low);
-    const W=a.west;
-    block(W,brick,'brick',{},a.base-.07);
-    const west=shell([r[39],p(-20,17.6),p(-20,22.51),r[38]],329.62,
-      brick,'brick',{3:[[.15,4.81,320.31,328.93,4,true,324.51]]});
-    for(const f of [east[2],west[3]]){
-      f.box(f.width/2,324.03,.82,f.width+.35,.26,1.93,teal);
-      for(const i of [.15,f.width-.17])f.box(i,324.5,.2,.32,9.97,.55,metal);
-    }
-    ribbons(east[3],[[324.94,329.04]],1.75);
-    ribbons(west[2],[[324.97,328.91]],1.78);
-    const north=shell([r[12],...r.slice(13,19),p(50,1),p(23,1)],327.77,brick,'brick',{},a.base-.05);
-    for(let i=0;i<6;i++)ribbons(north[i],[[324.02,327.22]],1.66);
-    for(const roof of [a.southCourt,a.northCourt,a.pool])
-      vault(roof,a.base-.02,roof===a.southCourt,roof===a.pool);
-    const [,v,peak,y,c,left,right]=a.southCourt,top=y-c*(v-peak)**2;
-    const f=k.edge([p(1,v),p(-1,v)],0),box=f.box;
-    const [sill,head,n]=a.clerestory,step=(right-left)/n;
-    box(-(left+right)/2,top-.28,.21,right-left+.67,.51,.83,teal);
-    box(-(left+right)/2,top-.013,.22,right-left+.79,.095,.98,0x678687);
-    for(let j=0;j<n;j++){
-      const x=-left-(j+.5)*step,w=step*.595;
-      box(x,(head+sill)/2,.048,w,head-sill,.125,j%3?0xd7d6c3:0xc9c8b6);
-      for(let i=0;i<=4;i++)box(x+w*(i/4-.5),(sill+head)/2,.123,.038,head-sill,.046,0x787d72);
-      for(let i=0;i<=5;i++)box(x,sill+i*(head-sill)/5,.12,w,.048,.046,0x868a7e);
-      const d=x+step*.5;
-      if(j%2===0||j===n-1)box(d,325.77,.24,.115,10.34,.22,0x465d5d);
-    }
-    for(const [l,h,q]of a.hoods){
-      const [t,u]=a.hoodRoof;
-      const A=pt(l,v,t),B=pt(h,v,t),C=pt(h,q,u),D=pt(l,q,u);
-      k.quad('plain',A,B,C,D,metal);
-      const end=(m,n)=>k.quad('plain',m,n,[n[0],323.46,n[2]],[m[0],323.46,m[2]],teal);
-      end(A,D);end(C,B);end(D,C);
-      box(-(l+h)/2,u-.36,q-v,h-l+.44,.72,.38,teal);
-      box(-(l+h)/2,t-.045,.065,h-l+.2,.21,.21,teal);
-      for(let i=0;i<=10;i++){
-        const x=l+(h-l)*i/10;
-        k.quad('plain',pt(x,v,t+.021),pt(x,q,u+.021),pt(x+.046,q,u+.021),pt(x+.046,v,t+.021),trim);
-      }
-      for(const x of [l,h])box(-x,322.78,q-v+.11,.135,2.91,.16,teal);
     }
   }
 

@@ -23,8 +23,8 @@ function checkedRing(b,expected) {
   return ring.every(([u,v],i)=>Math.hypot(u-expected[i][0],v-expected[i][1])<.12)?ring:null;
 }
 const porches=[
-  {id:'way_335698113',top:326.23,sign:4,ring:[[-.4,-8.7],[0,0],[-17.24,.68],[-17.58,-7.94]]},
-  {id:'way_587080690',top:330.02,sign:5,ring:[[21.48,-125.86],[21.9,-114.8],[.64,-113.98],[.28,-124.96]]}
+  {id:'way_335698113',top:326.23,ring:[[-.4,-8.7],[0,0],[-17.24,.68],[-17.58,-7.94]]},
+  {id:'way_587080690',top:330.02,ring:[[21.48,-125.86],[21.9,-114.8],[.64,-113.98],[.28,-124.96]]}
 ];
 export const dormWindows={
   rows:9, bays:7, firstSill:330.10, storey:3.048, pitch:3.73,
@@ -34,15 +34,20 @@ export const dormWindows={
 export const entry={
   leaves:4,leafWidth:1.05,leafHeight:2.18,transom:.49,canopy:3.12,
   // Distance along the original wall; underPorch entries already have cover.
-  doors:[{side:0,along:47.7,sign:4},{side:1,along:4.35,sign:4,underPorch:true},
-    {side:6,along:29.1,sign:5},{side:8,along:2.72,sign:5,underPorch:true}]
+  doors:[{side:0,along:47.7},{side:1,along:4.35,underPorch:true},
+    {side:6,along:29.1},{side:8,along:2.72,underPorch:true}]
 };
 // Plan split inside the outer low-rise footprint. Higher areas are clipped
 // against this same outline. The north connector has its own roof level.
+// Side numbers follow the outline. Lobed: ends that run on round a convex corner.
 export const podium={
-  baseRoof:327.78,
+  baseRoof:327.78, canopy:327.68, pier:5.5, vaults:7,
+  arched:{6:8,16:3},                      // glazed bays under vaults, depth over the roof
+  stone:[0,1,2,3,10,11,12,19,20],         // fieldstone below the windows
+  lobed:{0:[1,1],1:[1,0],2:[0,1],3:[1,0],10:[0,1],11:[1,1],12:[1,0],19:[0,1],20:[1,1]},
+  terrace:{side:2,from:8.55,floor:324.55,deep:4.4},
   zones:[
-    {bounds:[20,-107,72,-57],top:328.66},
+    {bounds:[20,-107,72,-57],top:328.66,wall:0xc9c2b4},
     {bounds:[-1,-32.2,97,1],top:329.65},
     {bounds:[30,-107,60,-32.2],top:329.65},
     {bounds:[20,-168,62,-107],top:330.04}

@@ -283,7 +283,7 @@ function fabric(scene,shapes,source,library,lots) {
       const physical=['brick','tonedBrick','brooksStone','stucco506','officeStone'].includes(key)||hasCC0;
       const Material=physical&&library?T.MeshStandardMaterial:T.MeshLambertMaterial;
       const mat=new Material({vertexColors:true,side:T.DoubleSide,...styles[key]});
-      if(key==='pane'||key==='highGlass')mat.onBeforeCompile=reflectSky;
+      if(key==='pane'||key==='highGlass'||key==='recGlass')mat.onBeforeCompile=reflectSky;
       if(key==='highGlass')reflectWeather(scene,mat);
       if(key==='pane')reflectDaylight(scene,mat);
       if(key==='tonedBrick')mat.onBeforeCompile=s=>{
@@ -325,7 +325,7 @@ function fabric(scene,shapes,source,library,lots) {
       // The kit outlives the build, and these source arrays held about 110 MB.
       b.p=b.uv=b.c=b.index=null;
       mesh.name='Architecture / '+key;
-      mesh.castShadow=key!=='pane'&&key!=='reyGlass';
+      mesh.castShadow=key!=='pane'&&key!=='reyGlass'&&key!=='recGlass';
       mesh.receiveShadow=true;
       scene.add(mesh);
       if(key==='brooksTube')courtTubes=mat;

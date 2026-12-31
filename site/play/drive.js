@@ -3,6 +3,7 @@
 import * as T from './vendor/three.module.min.js';
 import {aspect,laneLayout} from './params/streets.js';
 import {cars48} from './params/lots48.js';
+import {cars54} from './params/rec-site54.js';
 import {info53,night53,shape,vehiclePaint} from './vehicles53.js';
 
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
@@ -66,7 +67,7 @@ const stood=['csuv','sedan','lsuv','hatch','csuv','sedan','ev','minivan','csuv',
 // of the viewer sorts them again into near and far models.
 function standCars(scene,world,low){
   const groups=new Map(),pose=new T.Object3D(),paint=vehiclePaint();pose.rotation.order='YXZ';
-  cars48.forEach(([x,z,yaw],i)=>{
+  [...cars48,...cars54].forEach(([x,z,yaw],i)=>{
     const kind=stood[(i*5+(i>>3))%stood.length],info=info53(kind);
     if(!info)return;
     const [front,rear]=info.axles,s=Math.sin(yaw),c=Math.cos(yaw);

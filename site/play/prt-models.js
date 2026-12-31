@@ -7,6 +7,7 @@ import {bee} from './params/prt-beechurst.js';
 import {projectConcrete} from './scenery-assets.js';
 import {beamSpan,beamBay,beamPier} from './beechurst-span.js';
 import {buildBeechurst} from './beechurst-station.js';
+import {buildTowersStation} from './towers-station.js';
 import {flyingWV} from './banner23.js';
 
 // Metres. Local -Z follows the route, +X is the right-hand side.
@@ -103,6 +104,7 @@ function materials(stations) {
 // A flat quad shares its corners but adjacent faces retain their hard normals.
 function geometry(parent,mats,name) {
   const layers={};
+  // `row` is a line of the sign atlas, or [u0,v0,u1,v1] on a station's own plate.
   function quad(a,b,c,d,color,key='shell',row=0) {
     const g=layers[key]||={p:[],i:[],c:[],uv:[]};
     const i=g.p.length/3, tint=rgb(color);
@@ -113,6 +115,7 @@ function geometry(parent,mats,name) {
       const v=1-(row+.024)/16,w=v-.0595;
       g.uv.push(.004,w,.996,w,.996,v,.004,v);
     }else if(key==='mark')g.uv.push(0,0,1,0,1,1,0,1);
+    else if(key==='plate'){const [p,q,r,s]=row;g.uv.push(p,q,r,q,r,s,p,s);}
   }
   function box(x,y,z,w,h,l,color,key) {
     const a=x-w/2,b=x+w/2,p=y-h/2,q=y+h/2,u=z-l/2,v=z+l/2;
@@ -156,7 +159,7 @@ function geometry(parent,mats,name) {
       const mesh=new T.Mesh(g,mats[key]);
       mesh.name=name+' / '+key;
       mesh.castShadow=key==='shell'||key==='pier';
-      mesh.receiveShadow=key==='pier'||(key!=='pane'&&key!=='lamp'&&name!=='PRT guideway');
+      mesh.receiveShadow=key==='pier'||(key!=='pane'&&key!=='lamp'&&key!=='tar'&&name!=='PRT guideway');
       parent.add(mesh);
     }
   }
@@ -295,6 +298,8 @@ function guideway(route,world,low,add,mats) {
     const {quad,box,tube,finish}=geometry(group,mats,group.name);
     for(let i=base+1;i<=base+count;i++){
       const d=i===rows?end:start+i*run, p=section(d);
+      // Past Towers each lane has its own deck: towers-guideway.js.
+      if(route.towers?.apart(d-run/2)){prev=p;continue;}
       const strip=(u,y,x,h,color)=>quad(prev(u,y),p(u,y),p(x,h),prev(x,h),color);
       strip(-3.11,0,3.11,0,concrete);
       const rel=d-route.stations[1]?.d;
@@ -508,12 +513,14 @@ export function createPrtModels(scene,route,world,low=false,library) {
   drawUnderpasses(route,world,add,geometry,mats);
   const updateBypass=route.towers&&buildTowersGuideway(scene,route.towers,world,low);
   const yard=route.beechurst&&buildBeechurst({route,world,low,add,geometry,mats,car});
-  const entries=route.stations.map((s,i)=>i===1&&yard?yard.entry:station(s,i,world,low,add,mats));
-  // The berths are cleared while a trip starts or ends at Beechurst.
-  function update(eye,night=0,berths=true) {
+  const towers=route.towers&&buildTowersStation({route,world,low,add,geometry,mats,car});
+  const entries=route.stations.map((s,i)=>i===1&&yard?yard.entry:i===3&&towers?towers.entry:station(s,i,world,low,add,mats));
+  // The berths are cleared while a trip starts or ends at that station.
+  function update(eye,night=0,trip=[]) {
     updateBypass?.(eye);
     for(const r of ranges)r.group.visible=(eye.x-r.x)**2+(eye.z-r.z)**2<r.radiusSq;
-    if(yard&&!berths)yard.parked.visible=false;
+    if(yard&&trip.includes(1))yard.parked.visible=false;
+    if(towers&&trip.includes(3))towers.parked.visible=false;
     const n=T.MathUtils.clamp(night,0,1);
     mats.lamp.emissiveIntensity=.38+1.24*n;
     mats.board.emissiveIntensity=.24+.71*n;

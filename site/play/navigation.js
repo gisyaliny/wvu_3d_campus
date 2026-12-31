@@ -188,7 +188,7 @@ function simplify(world, trail, clearCell) {
 function makeRouter(data, world, bounds) {
   const {point, index, cols, count, weight, height, clearCell} = buildGrid(data, world, bounds);
   // Ground with a one-metre pitch can hide a steep step between two lattice points.
-  const f=data.fine,dense=(x,z)=>f&&x>=f.x0-STEP&&x<=f.x0+f.cols&&z>=f.z0-STEP&&z<=f.z0+f.rows;
+  const dense=(x,z)=>!!data.fine?.some(f=>x>=f.x0-STEP&&x<=f.x0+f.cols&&z>=f.z0-STEP&&z<=f.z0+f.rows);
   const cost = new Float32Array(count), score = new Float32Array(count);
   const parent = new Int32Array(count), position = new Int32Array(count);
   const heap = new Int32Array(count);

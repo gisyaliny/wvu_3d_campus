@@ -12,7 +12,7 @@ import {prepareShelters} from './params/streets.js';
 import {prepareBridges} from './params/bridges.js';
 import {stationObstacles} from './params/prt-stations.js';
 import {beechurstBlocks} from './beechurst-span.js';
-import {createWorld} from './motion.js';
+import {createWorld,fineSampler} from './motion.js';
 import {entryBlocks,approachTrees,ledges,settleCrossingRoad} from './params/entry-yard.js';
 import {beamBlocks} from './params/beam-street.js';
 import {concourse,walkwayRuns} from './params/reynolds-walk.js';
@@ -33,6 +33,10 @@ import {fitService} from './params/brooks-north22.js';
 import {wallBlocks,carBlocks} from './params/lots48.js';
 import {footprint,blocks49,clear49,bank49,trees49} from './params/reynolds49.js';
 import {ground48} from './params/ground48.js';
+import {ground54} from './params/ground54.js';
+import {towersBlocks} from './params/towers-station.js';
+import {blocks54,planted54} from './params/rec54.js';
+import {rec,survey17} from './params/evansdale17.js';
 import {prepareBrooksRamp} from './params/brooks-ramp22.js';
 import {compass25} from './params/brooks-compass25.js';
 import {brooksFrame} from './params/brooks.js';
@@ -266,7 +270,7 @@ export function mergeRegion(core,region,cityWide=false){
   if (waterForData !== region.water) gradePonds(data,ponds);
   data.channels=(region.creeks??[]).flatMap(r=>r.banks??[]);
   data.cuts=cuts.holes;
-  data.blockers=arenaObstacles().concat(cuts.barriers,canopySupports(outside),plaza.blocks,stationObstacles(prt.stations.filter(s=>s!==prt.stations[1]),bare));
+  data.blockers=arenaObstacles().concat(cuts.barriers,canopySupports(outside),plaza.blocks,stationObstacles(prt.stations.filter((s,i)=>i!==1&&i!==3),bare));
   data.blockers.push(salonBlock);
   fitCampusLink(survey,data.blockers);
   data.blockers.push(...beechurstBlocks(prt),...cutBlocks51(prt,bare.groundAt));
@@ -296,7 +300,8 @@ export function mergeRegion(core,region,cityWide=false){
     const [deck]=walkwayRuns(bare.groundAt);
     for(const [x,z] of concourse.piers.map(u=>deck.at(u)))data.streetObjects.push([x,z,.522]);
     for(const {p:[x,z],wide} of supports51(prt,bare.groundAt))data.streetObjects.push([x,z,wide?.72:.5]);
-    data.streetObjects.push(...blocks51,...carBlocks);
+    data.streetObjects.push(...blocks51,...carBlocks,...blocks54(survey17(rec)));
+    data.trees=planted54(data.trees);
     const store=outside.find(b=>b.id===pharmacy.id);
     const west=central.buildings.find(b=>b.id===high485.id);
     if(west){
@@ -318,7 +323,10 @@ export function mergeRegion(core,region,cityWide=false){
         data.streetObjects.push([x+d*Math.sin(a),z-d*Math.cos(a),.27,node]);
     }
   }
-  if(region.inset)data.fine=ground48;
+  if(region.inset){
+    data.fine=[ground48,...ground54];
+    data.streetObjects.push(...towersBlocks(prt,data.fine.reduce((at,f)=>fineSampler(f,at),bare.groundAt)));
+  }
   data.trees=data.trees.map(crowns(data.buildings,clearTrack));
   const world=createWorld(data);
   return {data,world,prt};

@@ -101,6 +101,7 @@ export function paintSurvey(c,list){
       }
       c.restore();continue;
     }
+    if(k==='kerb'){line(p,'#d6b45c',.2);continue}
     if(k==='edge'){line(p,'#c6bba8',.22);continue}
     if(k==='access'){fill(p,'#788b94');line([p[0],p[2]],white,.14);continue}
     if(k==='court'){
@@ -117,7 +118,7 @@ export function paintSurvey(c,list){
       }
       c.restore();continue
     }
-    const col={pond:'#275a96',stripe:'#ede6d5',brick:'#944f43',bed:'#675043',grass:'#598644',lot:'#575b61',road:'#61646a',walk:'#aaa69e',pave:'#c9c4b8'}[k];
+    const col={pond:'#275a96',stripe:'#ede6d5',brick:'#944f43',bed:'#675043',grass:'#598644',lot:'#575b61',road:'#61646a',walk:'#aaa69e',pave:'#c9c4b8',pale:'#dcd8ce',paver:'#b8a088',gravel:'#a39787',pad:'#33638f',sand:'#c8b48f',clay:'#47604f',play:'#51667a',turf:'#447d40'}[k];
     if(col){fill(p,col);continue}
     if(k.startsWith('hatch')){
       const color=k==='hatchGold'?gold:k==='hatchBlue'?blue:white;

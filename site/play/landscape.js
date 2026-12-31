@@ -9,6 +9,7 @@ import {groundFinish} from './finish.js';
 import {entranceTrees} from './params/campus.js';
 import {paint} from './architecture.js';
 import {buildWater} from './water.js';
+import {surface54} from './params/rec54.js';
 import {terrainPatches,regionalSurface,localStreets} from './city.js';
 
 function randomStream(initial) {
@@ -179,6 +180,7 @@ function grass(scene,world,map,low,surface,area){
         const x=i+random(),z=j+random();
         const core=Math.abs(x)<449&&Math.abs(z)<349;
         if(!(core?downtown:regional)(x,z))continue;
+        if(!core&&(surface54(x,z)??'grass')!=='grass')continue;
         if(!core&&!world.canStand(x,z))continue;
         if(x< -310&&x> -555&&z>395&&z<600){
           const {u,v}=bridgeCoordinates(x,z);

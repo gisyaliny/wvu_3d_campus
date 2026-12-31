@@ -33,6 +33,37 @@ export function joined(...parts){
 }
 const atX=(line,x)=>line.reduce((k,p,i)=>Math.abs(p[0]-x)<Math.abs(line[k][0]-x)?i:k,0);
 
+/** Track between a berth and the common line. `side` is the direction of travel along the route. */
+export function stoppingLeg(route,stop,points,side,ahead,reach=[30,170]){
+  const arc=[0];
+  for(let i=1;i<points.length;i++)arc.push(arc[i-1]+Math.hypot(...points[i].map((v,k)=>v-points[i-1][k])));
+  const length=arc.at(-1),[ex,ez]=points.at(-1),way=ahead?1:-1;
+  // Distance on the common line where the wheels of both tracks coincide.
+  let span=0,best=Infinity;
+  for(let d=reach[0];d<reach[1];d+=.25){
+    const p=route.sample(stop.d+way*d);
+    const e=Math.hypot(p.x+side*lane*Math.cos(p.yaw)-ex,p.z+side*lane*Math.sin(p.yaw)-ez);
+    if(e<best){best=e;span=d;}
+  }
+  const line=points.map(([x,z,y],i)=>{
+    const back=length-arc[i],mix=smooth(back/24);
+    if(mix===1)return [x,z,y];
+    const p=route.sample(stop.d+way*(span-back));
+    return [lerp(p.x+side*lane*Math.cos(p.yaw),x,mix),lerp(p.z+side*lane*Math.sin(p.yaw),z,mix),lerp(p.y,y,mix)];
+  });
+  function sample(d){
+    // Same speed as the common line at the switch, at rest at the berth.
+    const t=d/span,s=Math.min(length-1e-6,d+(length-span)*t*(2-t));
+    let lo=0,hi=arc.length-1;while(hi>lo+1){const m=lo+hi>>1;if(arc[m]<=s)lo=m;else hi=m;}
+    const f=(s-arc[lo])/(arc[hi]-arc[lo]),q=line[lo].map((v,k)=>lerp(v,line[hi][k],f));
+    const tangent=i=>{const a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)];
+      return [Math.atan2(b[0]-a[0],a[1]-b[1]),Math.atan2(b[2]-a[2],Math.hypot(b[0]-a[0],b[1]-a[1]))];};
+    const [ya,pa]=tangent(lo),[yb,pb]=tangent(hi);
+    return {x:q[0],z:q[1],y:q[2],yaw:ya+wrap(yb-ya)*f,pitch:lerp(pa,pb,f)};
+  }
+  return {line,length,span,sample,ahead};
+}
+
 export function createBeechurstRoute(route){
   const stop=route.stations[1],C=centre51;
   const cut=(line,x,after)=>{const i=atX(line,x);return after?line.slice(i):line.slice(0,i+1);};
@@ -43,35 +74,7 @@ export function createBeechurstRoute(route){
     'in-1':joined(C.west.slice(0,near(C.west,C.n8[0])+1),cut(C.n8,berths51.north)).reverse(),
     'out-1':joined(cut(C.s45,berths51.south,true),C.west.slice(near(C.west,C.s45.at(-1))+1)),
   };
-  function leg(points,side,ahead){
-    const arc=[0];
-    for(let i=1;i<points.length;i++)arc.push(arc[i-1]+Math.hypot(...points[i].map((v,k)=>v-points[i-1][k])));
-    const length=arc.at(-1),[ex,ez]=points.at(-1),way=ahead?1:-1;
-    // Distance on the common line where the wheels of both tracks coincide.
-    let span=0,best=Infinity;
-    for(let d=30;d<170;d+=.25){
-      const p=route.sample(stop.d+way*d);
-      const e=Math.hypot(p.x+side*lane*Math.cos(p.yaw)-ex,p.z+side*lane*Math.sin(p.yaw)-ez);
-      if(e<best){best=e;span=d;}
-    }
-    const line=points.map(([x,z,y],i)=>{
-      const back=length-arc[i],mix=smooth(back/24);
-      if(mix===1)return [x,z,y];
-      const p=route.sample(stop.d+way*(span-back));
-      return [lerp(p.x+side*lane*Math.cos(p.yaw),x,mix),lerp(p.z+side*lane*Math.sin(p.yaw),z,mix),lerp(p.y,y,mix)];
-    });
-    function sample(d){
-      // Same speed as the common line at the switch, at rest at the berth.
-      const t=d/span,s=Math.min(length-1e-6,d+(length-span)*t*(2-t));
-      let lo=0,hi=arc.length-1;while(hi>lo+1){const m=lo+hi>>1;if(arc[m]<=s)lo=m;else hi=m;}
-      const f=(s-arc[lo])/(arc[hi]-arc[lo]),q=line[lo].map((v,k)=>lerp(v,line[hi][k],f));
-      const tangent=i=>{const a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)];
-        return [Math.atan2(b[0]-a[0],a[1]-b[1]),Math.atan2(b[2]-a[2],Math.hypot(b[0]-a[0],b[1]-a[1]))];};
-      const [ya,pa]=tangent(lo),[yb,pb]=tangent(hi);
-      return {x:q[0],z:q[1],y:q[2],yaw:ya+wrap(yb-ya)*f,pitch:lerp(pa,pb,f)};
-    }
-    return {line,length,span,sample,ahead};
-  }
+  const leg=(...a)=>stoppingLeg(route,stop,...a);
   const made={in1:leg(legs.in1,1,false),out1:leg(legs.out1,1,true),'in-1':leg(legs['in-1'],-1,true),'out-1':leg(legs['out-1'],-1,false)};
   /** Centreline pose of a trip, moved to the loops when it stops here. */
   function pose(p,from,to){

@@ -10,11 +10,12 @@ import {paint} from './architecture.js';
 import {finishPaving} from './street-surface.js';
 import {patches} from './params/ground41.js';
 import {campusPatches as detail43} from './params/ground43.js';
-const surveyPatches=[...patches,...campusPatches,...detail43,...lots48];
+const surveyPatches=[...patches,...campusPatches,...detail43,...lots48,site54];
 import {paintSurvey} from './ground-paint40.js';
 import {leafAtlas} from './landscape.js';
 import {cutTerrain} from './underpasses.js';
 import {lots48} from './params/lots48.js';
+import {site54} from './params/rec54.js';
 import {fineSampler,terrainSampler} from './motion.js';
 import {paintRubyApron} from './params/ruby-plaza.js';
 import {buildEmoryDistricts} from './emory-city.js';
@@ -56,6 +57,7 @@ export function regionalSurface(data) {
         ctx.stroke();
       }
     }
+    if(r.inset)paintSurvey(ctx,site54.lines);
     // Keep lane markings in the street-level atlas where they can be resolved.
     for(const {ring} of data.outside){
       line(ring);ctx.closePath();ctx.strokeStyle='#20202a33';ctx.lineWidth=3.5;ctx.stroke();
@@ -215,9 +217,8 @@ export function localStreets(data,low){
 
 // One-metre ground where data.fine has it. The coarse patches leave out each
 // 4 m cell that this mesh replaces.
-function finePatch(scene,data,mat){
-  if(!data.fine)return null;
-  const {fine,width,depth,x0,z0}=data,{cols,rows}=fine;
+function finePatch(scene,data,mat,fine){
+  const {width,depth,x0,z0}=data,{cols,rows}=fine;
   const zero=fineSampler(fine,()=>0),ground=fineSampler(fine,terrainSampler(data));
   const nx=(cols-1)/4,nz=(rows-1)/4,active=new Uint8Array(nx*nz);
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)if(zero(fine.x0+i,fine.z0+j))
@@ -260,7 +261,7 @@ export function terrainPatches(scene,data,mat,step=56){
   const {terrain:{cols,rows,heights},width,depth,x0,z0}=data;
   // Identical patches share the SW–NE index buffer. Tunnel cuts replace
   // only their local index, leaving the common grid untouched.
-  const grids=new Map(),fine=finePatch(scene,data,mat);
+  const grids=new Map(),fines=(data.fine||[]).map(fine=>finePatch(scene,data,mat,fine));
   for(let j=0;j<rows-1;j+=step)for(let i=0;i<cols-1;i+=step){
     const core=data.region?.inset;
     const stride=core&&(i+step<core.left-8||j+step<core.top-8||
@@ -292,7 +293,7 @@ export function terrainPatches(scene,data,mat,step=56){
       const inv=1/Math.sqrt(dx*dx+64+dz*dz);
       normal.setXYZ(k,dx*inv,8*inv,dz*inv);
     }
-    if(fine?.over(i,j,nx*stride,nz*stride))geo.setIndex(fine.keep(geo));
+    for(const fine of fines)if(fine.over(i,j,nx*stride,nz*stride))geo.setIndex(fine.keep(geo));
     cutTerrain(T,geo,data.cuts);
     const mesh=new T.Mesh(geo,mat);
     mesh.receiveShadow=true;

@@ -211,7 +211,7 @@ export function createWorld(data) {
   const downtown = data.buildings.some(b => b.id === 'way_154524440');
   const garden = downtown ? planting : [], poles = downtown ? lamps : [];
   const fixtures = downtown ? displays.map(displayFootprint) : [];
-  const groundAt=serviceSurface(data,bankSurface(data,data.fine?wallSurface(fineSampler(data.fine,terrainSampler(data))):terrainSampler(data))), obstacles=obstacleIndex(data,garden,poles,fixtures);
+  const groundAt=serviceSurface(data,bankSurface(data,data.fine?wallSurface(data.fine.reduce((sample,fine)=>fineSampler(fine,sample),terrainSampler(data))):terrainSampler(data))), obstacles=obstacleIndex(data,garden,poles,fixtures);
   const outer=data.bridges?.length?bridgeLayers(groundAt,obstacles,data.creekBridges):
     {heightAt:groundAt,obstacleAt:(x,z)=>obstacles(x,z)};
   const surface=data.concourse?concourseLayers(outer,groundAt):outer;

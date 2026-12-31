@@ -32,7 +32,7 @@ export function createRail({scene,route,world,player,low,library,ui,camera,warp,
   let traffic=0;
   const end=route.line.at(-1).d;
   function update(dt,night){
-    models.update(camera.position,night,!trip||from!==1&&to!==1);
+    models.update(camera.position,night,trip?[from,to]:[]);
     if(!trip||!trip.paused)traffic+=dt*8.7*(trip?rates[rate]:1);
     const opposing=!trip||from<to;
     const phase=(traffic+1200)%end;
@@ -154,7 +154,7 @@ export function createRail({scene,route,world,player,low,library,ui,camera,warp,
       else trip.sec+=dt*rates[rate];
     }
     const common=route.towers.pose(route.ride(from,to,trip.sec),from!==3&&to!==3);
-    const p=route.beechurst?.pose(common,from,to)??common;
+    const p=route.towers.stopping(route.beechurst?.pose(common,from,to)??common,from,to);
     if(p.arrived){arrive();return;}
     position(car,p);
     locality(p);
