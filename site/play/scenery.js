@@ -128,7 +128,7 @@ export function forest(scene,data,world,library) {
   const post=(x,y,z,r,h,color)=>column(x,y,z,r,h,r,color);
   const shrub=new T.MeshLambertMaterial({map:library?library.texture('leaf-sprays.png',true):leafAtlas(),side:T.DoubleSide,alphaTest:.34});
   if(library){
-    shrub.color.setRGB(3.4,2.5,3.4);
+    shrub.color.setRGB(2.9,2.05,3.2);
     foliageLight(shrub);
   }
   const sprays=Array.from({length:library?4:1},(_,tile)=>{
@@ -301,6 +301,7 @@ export function createScene(renderer,data,world,image,low,textures) {
   if(data.region.inset)buildRoofPatches(data,shapes,low,new Set([...Object.keys(halls17),...Object.keys(envelope19),
     'way_154927002','way_277481567','way_586724413','way_278023377']));
   shapes.finish();
+  scene.userData.still=new Set(scene.children);
   const start={hour:9.75,season:2,weather:1,quality:'auto'};
   return {scene,present,places:places.concat(arenas.places,cities), light(camera,p,dt=0,setting=start) {
     const night=lighting(camera,dt,setting);

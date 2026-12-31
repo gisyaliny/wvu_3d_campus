@@ -1,14 +1,16 @@
 import * as T from './vendor/three.module.min.js';
 import {paint} from './architecture.js';
+import {installCascades,snapLight,leaveOut} from './film55.js';
 
+// Zenith, lower sky, horizon, cloud, share of sunlight, fog. The fair-weather colours are those of the UCA campus.
 const skies=[
-  ['#5d9ed5','#e4ebee',.04,1,.0034],
-  ['#69a4d4','#dde6eb',.52,.98,.0039],
-  ['#8a9aad','#c9d3dd',.95,.31,.0053],
-  ['#8190a4','#bbc6d0',1,.18,.008],
-  ['#3c4b63','#78889d',1,.09,.011],
-  ['#c0cccf','#d6dcd9',.85,.31,.027],
-  ['#9baec4','#e0e6eb',.91,.52,.012],
+  ['#2a63b4','#86b4e6','#e1e9ed',0,1,.0034],
+  ['#3167b3','#8ab5e2','#dfe8ed',.12,.98,.0039],
+  ['#687b8e','#b8c6d3','#d9e1e5',.91,.31,.0053],
+  ['#5f7082','#a6b5c3','#b1c2cd',1,.18,.008],
+  ['#36445a','#61718a','#78889d',1,.09,.011],
+  ['#becad3','#cbd5d8','#d6dcd9',.85,.31,.027],
+  ['#7d93ae','#bccada','#e0e6eb',.91,.52,.012],
 ];
 // Haze for the long desktop view: the next campus stays visible in fair weather.
 const haze=[.00028,.00034,.0008,.002,.0034,.027,.0042];
@@ -20,27 +22,29 @@ float noise(vec2 p){
 }
 float fractal(vec2 p){
  float s=.0,f=.51;
- for(int i=0;i<6;i++){s+=f*noise(p);p=mat2(1.67,1.23,-1.23,1.67)*p;f*=.49;}
+ for(int i=0;i<5;i++){s+=f*noise(p);p=mat2(1.65,1.24,-1.24,1.65)*p+2.2;f*=.51;}
  return s;
 }`;
 const skiesByScene=new WeakMap();
 export const skyFunction=noise+`
-    uniform vec3 sky,horizon,sunDir;
+    uniform vec3 sky,lowSky,horizon,sunDir;
     uniform float cloud,day,shift;
+    // The sky of the UCA campus (src/scene.ts): haze that warms towards the sun and
+    // cumulus on a shallow shell, so that low clouds do not collapse into bands.
     vec3 skyRadiance(vec3 d){
-      float y=max(0.,d.y);
-      vec2 p=d.xz/(y+.065)*2.5+shift;
-      float n=fractal(p+fractal(p*.83));
-      float cover=smoothstep(.66-cloud*.43,.8-cloud*.49,n)*smoothstep(0.,.16,y);
-      float a=max(0.,dot(sunDir,d));
-      vec3 base=mix(horizon,sky,smoothstep(.0,.63,pow(y,.62)));
-      vec3 white=mix(horizon,vec3(1.,.985,.965),day);
-      vec3 cloudInk=white*(.72+.33*smoothstep(.3,.68,n))*(1.-.24*cloud);
-      base+=vec3(1.,.75,.42)*(.34*pow(a,12.)+pow(a,370.)+step(.99985,a))*(1.-cloud)*day;
-      base=mix(base,cloudInk,cover);
-      float star=step(.9987,hash(floor(d.xz/(y+.5)*420.)))*.63;
-      base+=star*(1.-day)*(1.-cover)*smoothstep(.07,.34,y);
-      return base;
+      float h=max(0.,d.y),k=clamp(dot(sunDir,d),0.,1.),high=day*smoothstep(.12,.58,sunDir.y);
+      vec3 c=mix(horizon,lowSky,mix(smoothstep(-.02,.23,h),min(1.,1.52*h/(.23+h)),high));
+      c=mix(c,sky,smoothstep(.06,.85,h));
+      float scatter=pow(k,7.);
+      c+=high*vec3(.28,.20,.105)*scatter*(1.-.57*h);
+      vec2 p=vec2(4.9,5.7)*d.xz/(h+sqrt(h*h+.089))+vec2(37.3,76.)-shift*vec2(.86,.32);
+      float n=fractal(p),depth=smoothstep(.56,.81,n);
+      float cover=smoothstep(.535,.655,n+.096*cloud)*smoothstep(.023,.19,h)*(.03+.97*day);
+      c=mix(c,mix(vec3(1.21,1.20,1.17),horizon*vec3(.72,.77,.88),depth*(1.-.44*h)),cover);
+      c+=vec3(1.,.85,.65)*(.23*scatter+.76*pow(k,300.)+3.*smoothstep(.99997,.999994,k))*day*(1.-.93*depth);
+      float star=step(.9987,hash(floor(d.xz/(h+.5)*420.)))*.63;
+      c+=star*(1.-day)*(1.-cover)*smoothstep(.07,.34,h);
+      return mix(c,mix(horizon,sky,smoothstep(0.,.7,h))*(.86+.36*n),cloud);
     }
 `;
 
@@ -108,7 +112,7 @@ export function reflectWeather(scene,material){
 function dome(scene) {
   const material=new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
-    uniforms:{sky:{value:new T.Color()},horizon:{value:new T.Color()},sunDir:{value:new T.Vector3()},
+    uniforms:{sky:{value:new T.Color()},lowSky:{value:new T.Color()},horizon:{value:new T.Color()},sunDir:{value:new T.Vector3()},
       cloud:{value:0},day:{value:1},shift:{value:0}},
     vertexShader:`varying vec3 ray;
     void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -116,6 +120,7 @@ function dome(scene) {
     varying vec3 ray;
     void main(){
       gl_FragColor=vec4(skyRadiance(normalize(ray)),1.);
+      #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`
   });
@@ -171,10 +176,21 @@ export function atmosphere(scene,world,low) {
   const sun=new T.DirectionalLight('#fff0db',2.47);
   scene.add(hemi,sun,sun.target);
   sun.castShadow=true;
-  sun.shadow.mapSize.setScalar(low?1024:2048);
+  sun.shadow.mapSize.setScalar(low?1024:3072);
   Object.assign(sun.shadow.camera,{left:-48,right:48,bottom:-48,top:48,near:1,far:290});
   sun.shadow.normalBias=.029;
   sun.shadow.bias=-.00016;
+  installCascades();
+  // Shadows beyond the near map. Drawn again after 38 m or when the sun has moved.
+  const wide=low?null:new T.DirectionalLight('#ffffff',.001);
+  if(wide){
+    wide.castShadow=true;wide.shadow.autoUpdate=false;wide.shadow.mapSize.setScalar(2048);
+    Object.assign(wide.shadow.camera,{left:-180,right:180,bottom:-180,top:180,near:1,far:640});
+    wide.shadow.bias=-.00017;wide.shadow.normalBias=.08;
+    scene.add(wide,wide.target);
+  }
+  const focus=new T.Vector3(),drawn=new T.Vector3(Infinity,0,0),drawnRay=new T.Vector3();
+  let drawnSeason=-1;
   const lights=new T.Group();
   scene.add(lights);
   const glow=paint(64,64,c=>{
@@ -197,7 +213,7 @@ export function atmosphere(scene,world,low) {
   let time=0;
   return (camera,dt,setting)=>{
     const {hour,weather,season}=setting;
-    const [skyTint,fogTint,cloud,strength,density]=skies[weather];
+    const [skyTint,lowTint,fogTint,cloud,strength,density]=skies[weather];
     time+=dt;
     const theta=(hour-6)*Math.PI/12;
     const elevation=Math.sin(theta)+[.03,.16,0,-.16][season];
@@ -210,15 +226,25 @@ export function atmosphere(scene,world,low) {
     u.sunDir.value.set(Math.cos(theta),elevation,[.59,.36,.68,.97][season]).normalize();
     u.day.value=day;
     u.sky.value.copy(dark).lerp(new T.Color(skyTint),day);
+    u.lowSky.value.copy(dark).lerp(navy,.6).lerp(new T.Color(lowTint),day).lerp(warm,dusk*.4*day);
     u.horizon.value.copy(navy).lerp(new T.Color(fogTint),day).lerp(warm,dusk*.6);
     u.cloud.value=cloud; u.shift.value=reduce?0:time*.009;
     scene.fog.color.copy(u.horizon.value);
     scene.fog.density=low?density:haze[weather];
-    sun.target.position.copy(camera.position).divideScalar(5).floor().multiplyScalar(5);
-    sun.position.copy(sun.target.position).addScaledVector(u.sunDir.value,128);
+    // High above the ground the shadows are wanted on the campus below.
+    focus.copy(camera.position);
+    focus.y=Math.min(focus.y,world.heightAt(focus.x,focus.z)+3);
+    snapLight(sun,focus,u.sunDir.value,128);
+    if(wide&&(focus.distanceToSquared(drawn)>38*38||u.sunDir.value.distanceToSquared(drawnRay)>1e-4||season!==drawnSeason)){
+      drawn.copy(focus);drawnRay.copy(u.sunDir.value);drawnSeason=season;
+      const still=scene.userData.still;
+      if(still)for(const o of scene.children)if(!still.has(o)&&!o.name.startsWith('PRT'))leaveOut(o,wide.shadow.camera);
+      snapLight(wide,focus,u.sunDir.value,320);
+      wide.shadow.needsUpdate=true;
+    }
     sun.color.copy(white).lerp(warm,dusk);
-    sun.intensity=(2.82-.65*dusk)*strength*T.MathUtils.smoothstep(elevation,-.04,.42);
-    hemi.intensity=.44+day*(1.04+(1-strength)*.51)+flash;
+    sun.intensity=(4.05-1.*dusk)*strength*T.MathUtils.smoothstep(elevation,-.04,.42);
+    hemi.intensity=1.+day*(.24+(1-strength)*1.05)+flash;
     hemi.color.copy(cloudy).lerp(white,.17*day).lerp(warm,dusk*.22);
     hemi.groundColor.set(day<.4?'#537396':'#cfbba3');
     lights.visible=day<.84;shine.opacity=1-day;

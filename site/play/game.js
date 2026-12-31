@@ -325,6 +325,8 @@ export async function start() {
   $('startRide').onclick=()=>enter(true);
   $('startRail').onclick=()=>{enter(false,false);rail.enter(1);};
   $('railBtn').onclick=()=>rail.open();
+  const shuttles=()=>{menu('map');journey.open(2);};
+  $('busBtn').onclick=shuttles;
   $('startWalk').onclick=()=>enter(false);
   $('startFly').onclick=flyover;
   $('trial').onclick=trial;
@@ -362,7 +364,7 @@ export async function start() {
     const r=panel.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();
   });
-  const shortcuts={KeyL:()=>rail.open(),KeyJ:guideFromStation,KeyF:useCar,KeyK:()=>{if(!drive.on)bridge.enter();},KeyB:changeMode,KeyV:view,KeyR:home,KeyM:()=>menu('map'),Escape:()=>menu('help'),
+  const shortcuts={KeyL:()=>rail.open(),KeyU:shuttles,KeyJ:guideFromStation,KeyF:useCar,KeyK:()=>{if(!drive.on)bridge.enter();},KeyB:changeMode,KeyV:view,KeyR:home,KeyM:()=>menu('map'),Escape:()=>menu('help'),
     KeyH:()=>menu('help'),KeyP:startPhoto,KeyT:()=>menu('weather'),KeyE:interact,KeyQ:()=>gesture(0),KeyG:leave,Space:jump};
   addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return;

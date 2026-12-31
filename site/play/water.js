@@ -152,6 +152,7 @@ export function buildWater(scene,data,world,low){
         c+=vec3(1.,.86,.62)*glint*1.6;
         c=mix(mist,c,exp(-haze*haze*range*range));
         gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`});
   const {x0,z0,width,depth}=data,edge=CELL*2;

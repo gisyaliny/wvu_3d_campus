@@ -8,7 +8,7 @@ const bindings=[
   ['Stroll / auto-run','慢走 / 自动向前','C / W W'],
   ['Jump','跳跃','Space'],['Walk or ride','步行或骑车','B'],['Interact','互动','E'],
   ['End activity','结束活动','G'],['Wave','挥手','Q'],['Show names','显示地名','N'],
-  ['Map & walks','地图与路线','M'],['Time & weather','时间和天气','T'],
+  ['Map & walks','地图与路线','M'],['Shuttle','校车','U'],['Time & weather','时间和天气','T'],
   ['PRT stations','PRT 车站','L'],['PRT camera / speed','乘车镜头 / 倍速','V / F'],
   ['Photo mode','自由拍照','P'],['Camera','切换视角','V'],['Return to start','返回起点','R'],
   ['Help / pause','帮助与暂停','H / Esc']
@@ -74,7 +74,7 @@ export function settings(ui,actions) {
     $('quality').replaceChildren(...(ui.zh?['自动','高','中','低']:['Auto','High','Medium','Low']).map((s,i)=>new Option(s,modes[i])));
     $('quality').value=ui.quality;
     options('gestures',ui.zh?['挥手','鼓掌','欢呼','指路','坐下']:['Wave','Clap','Cheer','Point','Sit down'],i=>actions.gesture(i));
-    for(const [id,en,zh,key] of [['mapBtn','Map','地图','M'],['skyBtn','Time and weather','时间和天气','T'],
+    for(const [id,en,zh,key] of [['mapBtn','Map','地图','M'],['busBtn','Shuttle','校车','U'],['skyBtn','Time and weather','时间和天气','T'],
       ['viewBtn','Camera','切换视角','V'],['pauseBtn','Pause','暂停','Esc'],['photoBtn','Photo','拍照','P'],
       ['close','Close','关闭','Esc'],['dial','Walk / ride','切换步骑','B'],['radar','Map','地图','M']]){
       $(id).title=t(en,zh)+' ('+key+')';$(id).setAttribute('aria-label',t(en,zh));

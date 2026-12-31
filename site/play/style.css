@@ -304,7 +304,8 @@ option{background:var(--ink)}
 #arrival h2{font-size:clamp(50px,min(7vw,10vh),104px)}
 #startRail{background:#0c3c62;border-color:#a8d7f5}
 #startRail svg{color:var(--gold)}
-#railBtn{width:74px;border-radius:24px;display:flex;justify-content:center;gap:4px;color:var(--gold);font-size:13px}
+#railBtn,#busBtn{width:74px;border-radius:24px;display:flex;justify-content:center;gap:4px;color:var(--gold);font-size:13px}
+#busBtn{width:98px}
 #panel.rail{width:min(94vw,715px);background:#0b2039f7;padding:24px}
 #panel.rail::backdrop{background:#04183245;backdrop-filter:none}
 body:has(#panel.rail[open]) #hud{visibility:hidden}
@@ -375,7 +376,11 @@ body:has(#panel.rail[open]) #hud{visibility:hidden}
   #arrival h2{font-size:clamp(30px,10vw,45px)}
   #arrival .entry button{padding:13px 7px;font-size:13px}
   #railBtn{width:33px;height:33px;font-size:11px}
-  #railBtn svg{display:none}
+  #busBtn{width:33px;height:33px}
+  #railBtn svg,#busBtn b,header h1{display:none}
+  /* Seven buttons fill the first row on a phone; the place name goes under them. */
+  header{top:calc(max(var(--edge),env(safe-area-inset-top)) + 36px)}
+  header b{max-width:60vw}
   #panel.rail{padding:14px}
   #panel.rail h2{font-size:17px}
   #railPage{display:block;margin-top:12px}
@@ -392,6 +397,6 @@ body:has(#panel.rail[open]) #hud{visibility:hidden}
   #categories{gap:3px}
 }
 @media(max-width:370px){
-  nav{gap:3px}nav .icon,#railBtn{width:29px;height:29px}
+  nav{gap:3px}nav .icon,#railBtn,#busBtn{width:29px;height:29px}
   #arrival .entry button{font-size:12px;padding-inline:4px}
 }

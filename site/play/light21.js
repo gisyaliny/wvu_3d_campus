@@ -1,15 +1,17 @@
 import * as T from './vendor/three.module.min.js';
 import {finish21} from './params/look21.js';
+import {installFilm} from './film55.js';
 
 // A depth neighbourhood is evaluated in camera metres, including when the
 // chase camera shifts the projection. Empty sky, distant pixels and glass
 // with no nearby opaque receiver do not acquire arbitrary contact shadows.
 export function campusExposure(renderer,low){
+  installFilm(renderer);
   const size=new T.Vector2(),proj=new T.Vector4();
   const target=new T.WebGLRenderTarget(1,1,{
     depthBuffer:true,stencilBuffer:false,
     type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
-    minFilter:T.LinearFilter,magFilter:T.LinearFilter
+    minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true,samples:low?0:4
   });
   target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
   const scene=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,1);
@@ -59,23 +61,29 @@ export function campusExposure(renderer,low){
       }
       void main(){
         vec2 t=sampleUV;
-        vec3 p=positionAt(t),c=texture2D(colour,t).rgb;
-        // An edge-directed blend leaves mortar and surface grain intact.
+        vec3 p=positionAt(t),c=textureLod(colour,t,0.).rgb;
         vec2 x=vec2(pixel.x,0.),y=vec2(0.,pixel.y);
-        vec3 l=texture2D(colour,t-x).rgb,r=texture2D(colour,t+x).rgb;
-        vec3 a=texture2D(colour,t+y).rgb,b=texture2D(colour,t-y).rgb;
+        vec3 l=textureLod(colour,t-x,0.).rgb,r=textureLod(colour,t+x,0.).rgb;
+        vec3 a=textureLod(colour,t+y,0.).rgb,b=textureLod(colour,t-y,0.).rgb;
+        ${low?`// An edge-directed blend leaves mortar and surface grain intact.
         vec2 grad=vec2(luma(a)-luma(b),luma(l)-luma(r));
         float edge=length(grad);
         vec2 duv=.6*pixel*grad/max(.001,edge);
         vec3 blend=.5*(texture2D(colour,t+duv).rgb+texture2D(colour,t-duv).rgb);
-        c=mix(c,blend,smoothstep(.06,.24,edge)*.74);
+        c=mix(c,blend,smoothstep(.06,.24,edge)*.74);`:
+        `// A light unsharp mask that never leaves the range of the neighbours.
+        c=clamp(c+.14*(4.*c-l-r-a-b),min(c,min(min(l,r),min(a,b))),max(c,max(max(l,r),max(a,b))));`}
         c*=1.-occlusion(p);
-        // Retain colour in shadow, soften overbright highlights in linear light.
-        c=max(vec3(0.),c*1.085-.0035);
-        vec3 h=max(vec3(0.),c-.69);
-        c=c-h+.31*h/(h+.31);
-        c=mix(vec3(luma(c)),c,.924);
-        gl_FragColor=vec4(c,1.);
+        // Bright things spread a little, as they do in a lens.
+        vec3 veil=vec3(0.);
+        for(int i=0;i<6;i++){
+          float turn=1.0472*float(i)+.3;
+          veil+=min(textureLod(colour,t+pixel*(i%2==0?18.:40.)*vec2(cos(turn),sin(turn)),4.5).rgb,vec3(6.));
+        }
+        gl_FragColor=vec4(mix(c,veil/6.,.03),1.);
+        #include <tonemapping_fragment>
+        vec2 off=t-.5;
+        gl_FragColor.rgb*=1.-.13*smoothstep(.12,.75,1.6*dot(off,off));
         #include <colorspace_fragment>
       }`
   });

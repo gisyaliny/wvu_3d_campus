@@ -9,6 +9,7 @@ import {groundFinish} from './finish.js';
 import {entranceTrees} from './params/campus.js';
 import {paint} from './architecture.js';
 import {buildWater} from './water.js';
+import {lawn} from './lawn55.js';
 import {surface54} from './params/rec54.js';
 import {terrainPatches,regionalSurface,localStreets} from './city.js';
 
@@ -36,12 +37,12 @@ export function landscape(scene,data,world,mosaic,textures,low) {
     bounds:{value:new T.Vector4(data.x0,data.z0+depth,width,depth)},
     streetDetail:{value:streets.texture},streetCenter:{value:streets.center},streetSpan:{value:streets.span},
     downtown:{value:mosaic},
-    turf:{value:groundTexture(textures.ground_green)},
+    turf:{value:groundTexture(textures.ground_bank)},
     paving:{value:groundTexture(textures.ground_sidewalk)},
     road:{value:groundTexture(textures.ground_roadway)},
     pavementHeight:{value:textures.library?.texture('sidewalk',false,true)},
     asphaltHeight:{value:textures.library?.texture('roadway',false,true)},
-    snow:{value:0}, wet:{value:0}, meadow:{value:new T.Color('#729449')},
+    snow:{value:0}, wet:{value:0}, meadow:{value:new T.Color('#729449')}, nap:{value:0},
   };
   const mat=new T.MeshLambertMaterial({map:surface});
   // The coarse survey chooses a material. Close up, tile diffuse maps in metric space.
@@ -53,6 +54,7 @@ export function landscape(scene,data,world,mosaic,textures,low) {
       uniform vec4 bounds;
       uniform float snow,wet;
       uniform vec3 meadow;
+      uniform float nap;
     `+s.fragmentShader.replace('#include <map_fragment>',`
       vec3 land=texture2D(map,vMapUv).rgb;
       vec2 location=bounds.xy+vMapUv*vec2(bounds.z,-bounds.w);
@@ -68,9 +70,11 @@ export function landscape(scene,data,world,mosaic,textures,low) {
       float light=clamp(land.g*1.97,.4,1.);
       float t=texture2D(turf,p*.32).g;
       float t2=texture2D(turf,mat2(.8,.6,-.6,.8)*p*.046).g;
-      vec3 lawn=meadow*max(.22,(-.32+t*1.82+t2*.76))*light;
+      vec3 lawn=meadow*max(.2,(-.09+t*1.82+t2*.76))*light;
       // Blend dry tips with cooler low patches using the second scan's scale.
-      lawn*=mix(vec3(.78,.89,.96),vec3(1.21,1.03,.79),smoothstep(.31,.62,t2));
+      lawn*=mix(vec3(.78,.89,.96),vec3(1.21,1.03,.79),smoothstep(.22,.53,t2));
+      // Between the blades one looks down into their shade.
+      lawn*=1.-nap*.55*(1.-smoothstep(2.,11.,length(vViewPosition)));
       vec3 dirt=(land*vec3(.75,.79,.87))*(.43+texture2D(paving,p*.42).rgb*1.06);
       vec3 street=land*(.46+texture2D(road,p*.3).rgb*1.45);
       vec3 albedo=mix(street,dirt,smoothstep(.15,.28,land.r));
@@ -104,20 +108,22 @@ export function landscape(scene,data,world,mosaic,textures,low) {
   };
   terrainPatches(scene,data,mat,low?56:112);
   const water=buildWater(scene,data,world,low);
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const blades=grass(scene,world,mosaic,low,surface,data);
   return (eye,season,snow,wet,quality)=>{
     streets.update(eye);
     uniforms.snow.value=snow;
     uniforms.wet.value=wet;
     water(season,wet);
-    const tint=['#67a040','#548337','#708a37','#a29269'][season];
+    const tint=['#6f8c46','#637f42','#758a47','#a29269'][season];
     uniforms.meadow.value.set(tint);
-    blades(eye,tint,snow,quality);
+    const shown=quality!=='low'&&snow<.65;
+    uniforms.nap.value=shown?1:0;
+    blades(eye,tint,season,shown,still?0:performance.now()/1000);
   };
 }
 
-// Reuse one patch of lawn around the viewer. Sampling the same classified surface
-// keeps the tufts out of the pavement, even when the camera leaves the quad.
+// Where blades may stand. Sampling the same classified surface keeps them out of the pavement, even when the camera leaves the quad.
 function grass(scene,world,map,low,surface,area){
   // Read back only the current neighbourhood. A 256 m window spans many
   // patch shifts, and the regional mask is first needed at the Downtown edge.
@@ -142,68 +148,26 @@ function grass(scene,world,map,low,surface,area){
   }
   const downtown=sampler(map.image,-450,-350,2,900);
   const regional=sampler(surface.image,area.x0,area.z0,.5,area.width);
-  const rng=randomStream(349);
-  const pos=[],colors=[],normals=[];
-  for(let j=0;j<(low?18:38);j++){
-    const x=rng()-.5, z=rng()-.5, a=rng()*Math.PI;
-    const w=.012+.012*rng(),dx=w*Math.cos(a),dz=w*Math.sin(a),h=.47+.77*rng();
-    const lit=.75+.93*rng();
-    pos.push(x-dx,-.55,z-dz,x+dx,-.55,z+dz,x+(rng()-.5)*.13,h-.35,z+.03);
-    colors.push(.37,.42,.29, .47,.59,.35, lit*1.5,lit*1.28,lit*.83);
-    normals.push(0,1,0,0,1,0,0,1,0);
-  }
-  const tuft=new T.BufferGeometry();
-  tuft.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-  tuft.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
-  tuft.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  const count=low?2500:11500;
-  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',
-    '#include <normal_fragment_begin>\n normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));');};
-  const patch=new T.InstancedMesh(tuft,mat,count);
-  patch.receiveShadow=true;patch.frustumCulled=false;
-  scene.add(patch);
-  const o=new T.Object3D(), color=new T.Color();
-  let cx,cz;
-  return (eye,tint,snow,quality)=>{
-    patch.visible=quality!=='low' && snow<.65;
-    if(!patch.visible)return;
-    mat.color.set(tint).multiplyScalar(1.09);
-    const x0=Math.round(eye.x/4)*4,z0=Math.round(eye.z/4)*4;
-    if(x0===cx&&z0===cz)return;
-    cx=x0;cz=z0;
-    const r=low?10:18;
-    let n=0;
-    for(let i=cx-r;i<cx+r;i++)for(let j=cz-r;j<cz+r;j++) {
-      const random=randomStream((Math.abs(i*73817+j*196613)%213000000)+1);
-      for(let k=0;k<(low?6:8);k++){
-        const x=i+random(),z=j+random();
-        const core=Math.abs(x)<449&&Math.abs(z)<349;
-        if(!(core?downtown:regional)(x,z))continue;
-        if(!core&&(surface54(x,z)??'grass')!=='grass')continue;
-        if(!core&&!world.canStand(x,z))continue;
-        if(x< -310&&x> -555&&z>395&&z<600){
-          const {u,v}=bridgeCoordinates(x,z);
-          if(u>=westover.approach[0]&&u<=westover.approach[1]&&v>=-8.4&&v<=10)continue;
-        }
-        if(creekLayer(area.creekBridges,x,z))continue;
-        if(area.courtBank&&courtLawn(area,x,z))continue;
-        if(area.brooksWalk&&(x-seatBank.x)**2+(z-seatBank.z)**2<3.44**2)continue;
-        if(area.brooksWalk&&x>-98&&x<-42&&z>-75&&z<-26){
-          const [u,v]=south.local(x,z),[a,b]=east.local(x,z);
-          if(onJunction(a,b)||(u>-7.3&&u<.45&&v>0&&v<10.5))continue;
-          if((u>1&&u<25&&v>-.3&&v<6.84)||(a>-2.2&&a<13&&Math.abs(b)<2.45))continue;
-        }
-        const height=.078+.084*random();
-        o.position.set(x,world.heightAt(x,z)+height*.39,z);
-        o.rotation.y=random()*Math.PI; o.scale.set(.5+random()*.23,height,.57);
-        o.updateMatrix(); patch.setMatrixAt(n,o.matrix);
-        patch.setColorAt(n++,color.setRGB(.51+random(),.56+random()*.73,.49+random()*.55));
-      }
+  const grows=(x,z)=>{
+    const core=Math.abs(x)<449&&Math.abs(z)<349;
+    if(!(core?downtown:regional)(x,z))return false;
+    if(!core&&(surface54(x,z)??'grass')!=='grass')return false;
+    if(!core&&!world.canStand(x,z))return false;
+    if(x< -310&&x> -555&&z>395&&z<600){
+      const {u,v}=bridgeCoordinates(x,z);
+      if(u>=westover.approach[0]&&u<=westover.approach[1]&&v>=-8.4&&v<=10)return false;
     }
-    patch.count=n;patch.instanceMatrix.needsUpdate=true;
-    if(patch.instanceColor)patch.instanceColor.needsUpdate=true;
+    if(creekLayer(area.creekBridges,x,z))return false;
+    if(area.courtBank&&courtLawn(area,x,z))return false;
+    if(area.brooksWalk&&(x-seatBank.x)**2+(z-seatBank.z)**2<3.44**2)return false;
+    if(area.brooksWalk&&x>-98&&x<-42&&z>-75&&z<-26){
+      const [u,v]=south.local(x,z),[a,b]=east.local(x,z);
+      if(onJunction(a,b)||(u>-7.3&&u<.45&&v>0&&v<10.5))return false;
+      if((u>1&&u<25&&v>-.3&&v<6.84)||(a>-2.2&&a<13&&Math.abs(b)<2.45))return false;
+    }
+    return true;
   };
+  return lawn(scene,{grows,heightAt:world.heightAt,low});
 }
 
 export function leafAtlas() {

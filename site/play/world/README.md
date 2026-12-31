@@ -145,7 +145,10 @@ The exported JPEGs correspond to the colour maps for
 [Leafy Grass](https://polyhaven.com/a/leafy_grass),
 [Granite Tile 04](https://polyhaven.com/a/granite_tile_04),
 [Asphalt 02](https://polyhaven.com/a/asphalt_02) and
-[Red Brick 03](https://polyhaven.com/a/red_brick_03). These are separate from the
+[Red Brick 03](https://polyhaven.com/a/red_brick_03). `tools/ground55.py`
+rearranges patches of Asphalt 02 into the road surface and lays joints over
+[Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) for the
+sidewalks; both sources are CC0. These are separate from the
 survey exporter. The four WebP images are renders of the game. Recreate them
 with `python tools/capture_ride.py` while `python tools/serve_ride.py` is running.
 
@@ -174,6 +177,9 @@ terrain, tree locations, models of UCA buildings or campus photographs are inclu
   from the local GeoPro3D material library. These only affect lighting and colour.
 
 Game logic and the custom campus architecture were written for this project.
+The sky colours and the near and far sun shadows follow the author's UCA campus
+game. The film curve in `film55.js` is Hajime Uchimura's published
+Gran Turismo tone curve (CEDEC 2017).
 [WVU's Woodburn photo essay](https://stories.wvu.edu/icon) informed the lawn
 displays and seasonal lighting. The Mountainlair, Downtown and Wise libraries,
 Health Sciences Center and Ruby Memorial models use the project survey and
