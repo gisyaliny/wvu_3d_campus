@@ -61,11 +61,11 @@ function drawMountainMark(c, x, y, scale) {
   c.lineTo(168, 26);
   c.stroke();
   c.font = '900 30px Georgia, serif';
-  c.fillText('MOUNTAIN', 18, 52);
+  c.fillText('MOUNTAIN', 18, 50);
+  c.font = '700 10.5px sans-serif';
+  c.fillText('TRANSIT AUTHORITY', 18, 66);
   c.font = '700 28px Georgia, serif';
-  c.fillText('LINE', 62, 82);
-  c.font = '700 11px sans-serif';
-  c.fillText('TRANSIT AUTHORITY', 18, 64);
+  c.fillText('LINE', 62, 92);
   c.restore();
 }
 
@@ -215,10 +215,10 @@ function makeHeadsignUpdater(frontCtx, sideCtx, rearCtx, textures, spec) {
     ctx.fillStyle = spec.accent;
     ctx.fillRect(8, 8, badgeW, h - 16);
     ctx.fillStyle = '#0b181c';
-    ctx.font = `900 ${small ? 34 : 50}px monospace`;
+    ctx.font = `900 ${small ? 32 : 48}px monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(lineNum).padStart(2, '0'), 8 + badgeW / 2, h / 2 + 2);
+    ctx.fillText(String(lineNum).padStart(2, '0'), 8 + badgeW / 2, h / 2 - 1);
 
     // Amber-orange LED destination text
     ctx.shadowColor = '#ff9818';
@@ -671,10 +671,10 @@ export function buildGilligShuttle(scene, line = 0, customSpec = null) {
     rLed.position.set(0, 2.47, 2.874);
     root.add(rLed);
 
-    // Curb-side passenger window amber LED route badge (cleanly inside bay 0 behind door pillar)
+    // Curb-side passenger window amber LED route badge (centered cleanly inside bay 1: z=-1.24..-0.44)
     const sLed = new T.Mesh(new T.PlaneGeometry(0.70, 0.14), new T.MeshBasicMaterial({ map: sD.tex }));
     sLed.rotation.y = Math.PI / 2;
-    sLed.position.set(1.066, 1.54, -1.52);
+    sLed.position.set(1.066, 1.54, -0.84);
     root.add(sLed);
 
     setDestination = makeHeadsignUpdater(

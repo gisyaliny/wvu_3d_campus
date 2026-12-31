@@ -86,8 +86,8 @@ function animateStudent(a,p,world,dt,time) {
 
 function updateSign(bus, stopRequested = false) {
   const nextName = bus.next ? bus.next.name : 'MOUNTAIN LINE';
-  const dest = stopRequested ? 'STOP REQUESTED' : (bus.station?.destination || nextName);
-  const sub = stopRequested ? ('NEXT · ' + nextName) : bus.routeLabel;
+  const dest = stopRequested ? 'STOP REQUESTED' : (bus.fixedDest || bus.station?.destination || nextName);
+  const sub = stopRequested ? ('NEXT · ' + nextName) : (bus.station?.destination || bus.fixedDest ? ('NEXT · ' + nextName) : bus.routeLabel);
   bus.model.userData?.setDestination?.(bus.lineNumber, dest, sub);
 }
 
@@ -163,7 +163,7 @@ export function createLife(scene,data,world,nav,low=false,library) {
     const spec=ROUTE_SPECS[i+2];
     const route=primary.route;
     const stopIdx=Math.floor(route.stops.length/2);
-    const coach={line:i+2,isPrimary:false,...spec,route,model:shuttle(service,i+2,spec)};
+    const coach={line:i+2,isPrimary:false,fixedDest:i?'TOWERS / VALLEY VIEW':'BEECHURST / HSC',...spec,route,model:shuttle(service,i+2,spec)};
     dock(coach,route.stops[stopIdx],world);
     return coach;
   })];
