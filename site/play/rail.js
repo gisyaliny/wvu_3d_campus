@@ -32,7 +32,7 @@ export function createRail({scene,route,world,player,low,library,ui,camera,warp,
   let traffic=0;
   const end=route.line.at(-1).d;
   function update(dt,night){
-    models.update(camera.position,night);
+    models.update(camera.position,night,!trip||from!==1&&to!==1);
     if(!trip||!trip.paused)traffic+=dt*8.7*(trip?rates[rate]:1);
     const opposing=!trip||from<to;
     const phase=(traffic+1200)%end;
@@ -153,7 +153,8 @@ export function createRail({scene,route,world,player,low,library,ui,camera,warp,
       if(trip.staged>0)trip.staged=Math.max(0,trip.staged-dt);
       else trip.sec+=dt*rates[rate];
     }
-    const p=route.towers.pose(route.ride(from,to,trip.sec),from!==3&&to!==3);
+    const common=route.towers.pose(route.ride(from,to,trip.sec),from!==3&&to!==3);
+    const p=route.beechurst?.pose(common,from,to)??common;
     if(p.arrived){arrive();return;}
     position(car,p);
     locality(p);
@@ -170,12 +171,13 @@ export function createRail({scene,route,world,player,low,library,ui,camera,warp,
       // A fixed chase boom would otherwise push the eye through the road deck.
       const direction=Math.sign(to-from);
       eyeD=p.d-direction*8.1;
-      const cut=route.tunnels.find(t=>eyeD>t.from-26&&eyeD<t.to+26);
+      const passing=route.beechurst&&from!==1&&to!==1?[route.beechurst.low]:[];
+      const cut=[...route.tunnels,...passing].find(t=>eyeD>t.from-26&&eyeD<t.to+26);
       if(cut){
         const mix=T.MathUtils.smoothstep(Math.min(eyeD-cut.from,cut.to-eyeD),-26,0);
         const a=route.sample(eyeD),b=route.sample(p.d+direction*4);
-        eye.lerp(head.set(a.x,a.y+3.03,a.z),mix);
-        aim.lerp(head.set(b.x,b.y+1.88,b.z),mix);
+        eye.lerp(head.set(a.x,a.y+(cut.height??3.03),a.z),mix);
+        aim.lerp(head.set(b.x,b.y+(cut.height?1.5:1.88),b.z),mix);
       }
       camera.position.copy(eye);
       camera.lookAt(aim);

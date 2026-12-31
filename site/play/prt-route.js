@@ -1,5 +1,6 @@
 import {correctApproach} from './params/prt-branches.js';
 import {bee} from './params/prt-beechurst.js';
+import {through51} from './params/beechurst51.js';
 // WVU Morgantown PRT. Distances are metres, positive from Walnut towards
 // Health Sciences. See docs/game/prt-routing.md for sources and approximations.
 const NORTH = [
@@ -111,8 +112,10 @@ function centerline({ tracks, trackIds }) {
 
 // Fit straight boarding faces to the curved bypasses. Transition into the
 // survey with tangents matched at both ends of each cubic Hermite curve.
-function platforms(line, indices,alignBranches) {
+function platforms(line, indices,alignBranches,pilot) {
   for (const [station, k] of indices.entries()) {
+    // The boarding channels at Beechurst are separate tracks: beechurst-route.js.
+    if (pilot && station === 1) continue;
     const center = line[k], length = [14, 18, 18, 16, 18][station];
     const a = segment(line, Math.max(0, center.d - length));
     const b = segment(line, Math.min(line.at(-1).d, center.d + length));
@@ -139,7 +142,7 @@ function platforms(line, indices,alignBranches) {
       }
     }
   }
-  if(alignBranches)for(const [i,k] of indices.entries())correctApproach(line,k,i);
+  if(alignBranches)for(const [i,k] of indices.entries())if(!pilot||i!==1)correctApproach(line,k,i);
   measure(line);
 }
 
@@ -189,6 +192,13 @@ function portals(region,line,world){
 function grade(line, stops, world, region, pilot) {
   const end = line.length - 1;
   const offset=p=>pilot?p.d-stops[1].d:Infinity;
+  // Surveyed level of the through tracks in the cut below Beechurst station.
+  const cut=p=>{
+    const [a,b]=through51.z,rows=through51.rows;
+    if(Math.abs(offset(p))>95||p.z<a||p.z>b)return null;
+    const i=Math.max(1,rows.findIndex(r=>r[0]>=p.z));
+    return lerp(rows[i-1][1],rows[i][1],(p.z-rows[i-1][0])/(rows[i][0]-rows[i-1][0]));
+  };
   const heights = line.map((p, i) => {
     const a = line[Math.max(0, i - 1)], b = line[Math.min(end, i + 1)];
     p.yaw = Math.atan2(b.x - a.x, a.z - b.z);
@@ -198,6 +208,8 @@ function grade(line, stops, world, region, pilot) {
     const j = Math.max(1, PROFILE.findIndex(([c]) => c <= chainage));
     const [from, y0] = PROFILE[j - 1], [to, y1] = PROFILE[j];
     const profile = 0.3048 * lerp(y0, y1, (chainage - from) / (to - from));
+    const surveyed=cut(p);
+    if(surveyed!==null)return surveyed;
     // Protect both decks from hillside cuts and clear road crossings.
     const ground = Math.max(...[-3.3, 0, 3.3].map(r =>
       world.heightAt(p.x + r * Math.cos(p.yaw), p.z + r * Math.sin(p.yaw))));
@@ -209,8 +221,8 @@ function grade(line, stops, world, region, pilot) {
   });
   // Propagate each local clearance requirement backward and forward at a
   // bounded gradient, with extra level length for smoothing near stations.
-  const delta = line.map((p, i) => i && !stops.some(s =>
-    Math.abs(p.d - s.d) < (s===stops[1]&&offset(p)<0?bee.flat:36))
+  const delta = line.map((p, i) => i && !stops.some(s => !(pilot&&s===stops[1]) &&
+    Math.abs(p.d - s.d) < 36)
     ? 0.095 * (p.d - line[i - 1].d) : 0);
   for (let i = 1; i <= end; i++) heights[i] = Math.max(heights[i], heights[i - 1] - delta[i]);
   for (let i = end; i > 0; i--) heights[i - 1] = Math.max(heights[i - 1], heights[i] - delta[i]);
@@ -281,7 +293,7 @@ export function createPrtRoute(region, world, {alignBranches=true,pilot=true}={}
   });
   if (indices.some((k, i) => i && k <= indices[i - 1])) throw new Error('Invalid PRT station order');
   line.length = indices.at(-1) + 1;
-  platforms(line, indices,alignBranches);
+  platforms(line, indices,alignBranches,pilot);
   const tunnels=grade(line, indices.map(i => line[i]), world,region,pilot);
   const stations = indices.map((k, i) => ({
     ...line[k], id: 'prt-' + NAMES[i].toLowerCase().replace(' ', '-'), name: NAMES[i], zh: ZH[i],

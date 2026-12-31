@@ -4,7 +4,7 @@ import {concourse as P,walkwayRuns} from './params/reynolds-walk.js';
 // The walkway and truss share one surveyed frame. Keep all opaque objects
 // in the street batches, with a single double-sided pair of lettering planes.
 export function buildConcourse(scene,world,{box,post},low){
-  const [bridge,...paths]=walkwayRuns(world.groundAt);
+  const [bridge,...paths]=walkwayRuns(world.groundAt).slice(0,5);
   const {length:L,at:p,w}=bridge;
   const dark=0x393938,rim=0x696867,metal=0x555456,edge=0x9c9996,light=0xc7bcac,iron=0x24262a;
   const lift=([x,z,h],d)=>[x,z,h+d];
@@ -70,13 +70,6 @@ export function buildConcourse(scene,world,{box,post},low){
       scene.add(mesh);
     }
   }
-  // Glazed west landing. At the far end the building collision is retained.
-  for(const s of [-1,1]){
-    band(p,.17,.52,s*.815,1.245,2.49,1.563,0x364752);
-    for(const v of [.132,1.566])band(p,.38,.60,s*v,1.24,2.48,.067,iron);
-    band(p,.56,.69,s*.245,1.07,.789,.036,edge);
-  }
-  band(p,.11,1.17,0,2.603,.18,3.96,metal);
   // Walk beside the station. The northern turn follows the descending
   // slope beneath the guideway and turns east toward the Brooks stairs.
   for(const [i,{at:f,w:r,length:d}] of paths.entries()){
@@ -97,30 +90,4 @@ export function buildConcourse(scene,world,{box,post},low){
     if(i===0)for(const u of [6.31,15.72,24.77,33.22])foot(f(u,0,-.24),.314,0x958e85);
     if(!low)for(let j=1.73;j<d;j+=1.73)line(f(j,-r),f(j,r),.009,.022,0x7e7874);
   }
-  // The outer stopping track is independent of the centreline used by
-  // ride mode. A separate beam leaves an open slot above the short bridge.
-  for(let i=1;i<P.guide.length;i++){
-    const a=P.guide[i-1],b=P.guide[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    const f=(u,v,h)=>[a[0]+((b[0]-a[0])*u-(b[1]-a[1])*v)/l,
-      a[1]+((b[1]-a[1])*u+(b[0]-a[0])*v)/l,a[2]+h+(b[2]-a[2])*u/l];
-    band(f,-.09,l+.09,0,-.174,.369,3.56,0x655c51);
-    for(const s of [-1,1]){
-      band(f,0,l,s*.98,-.526,.469,.198,0x423734);
-      band(f,0,l,s*.98,-.78,.072,.421,0x4b3d39);
-      band(f,0,l,s*.765,.017,.066,.535,0x908475);
-      band(f,0,l,s*1.715,.125,.364,.163,0x62574c);
-      if(!low)band(f,0,l,s*1.519,-.408,.117,.134,dark);
-      for(const h of [.46,.761])band(f,0,l,s*1.72,h,.055,.052,iron);
-      const count=Math.ceil(l/2.24);
-      for(let j=0;j<count;j++){
-        const [x,z,y]=f(j*l/count,1.72*s,0);
-        post(x,y+.418,z,.037,.713,iron);
-      }
-    }
-    if(i===6||i===7||i===8){
-      band(f,0,l,-3.59,-.29,.397,3.71,0x534d47);
-      for(let j=1;j<l;j+=3.46)band(f,j,j+.53,-3.44,-.507,.06,.413,0xfff1ce);
-    }
-  }
-  for(const [x,z] of P.columns)pier((u,v,h)=>[x+v,z-.11*v,270.39+h],0,-.906,1.94);
 }

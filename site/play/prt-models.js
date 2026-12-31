@@ -6,10 +6,13 @@ import {buildTowersGuideway} from './towers-route.js';
 import {bee} from './params/prt-beechurst.js';
 import {projectConcrete} from './scenery-assets.js';
 import {beamSpan,beamBay,beamPier} from './beechurst-span.js';
+import {buildBeechurst} from './beechurst-station.js';
+import {flyingWV} from './banner23.js';
 
 // Metres. Local -Z follows the route, +X is the right-hand side.
 // Sources and the limits of this visual reconstruction are in docs/game/prt-models.md.
 const navy=0x092758, blue=0x0a3473, gold=0xffbd0b, yellow=0xffd03e;
+const royal=0x2347c0, amber=0xf3b513;
 const tyre=0x161c25, rubber=0x283241, steel=0xa6afae, ivory=0xeee7d7;
 const concrete=0xa69f94, slate=0x596575, pale=0xd3cfc1, iron=0x3c4651;
 const both=[-1,1], pi=Math.PI;
@@ -59,7 +62,8 @@ function signs(stations) {
       c.fillStyle='#12131156';
       for(let i=0;i<128;i+=5)c.fillRect(0,i,1024,1);
     } else {
-      c.fillStyle=row===6?'#092758':'#ffcd29';
+      if(row===7){c.fillStyle='#1b3796';c.fillRect(0,0,1024,128);}
+      c.fillStyle=row===6?'#092758':'#f4f6ff';
       c.font=row===6?'bold 85px Georgia':'bold 84px Arial';
       c.fillText(row===6?'West Virginia University':'Personal Rapid Transit',20,68,983);
     }
@@ -71,6 +75,17 @@ function signs(stations) {
   return tex;
 }
 
+/** Yellow Flying WV on the blue of the body panel. */
+function wordmark(){
+  if(typeof document==='undefined')return null;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const c=canvas.getContext('2d');c.fillStyle='#2347c0';c.fillRect(0,0,256,256);
+  c.fillStyle='#ffd21f';c.translate(6,16);c.scale(.985,.985);
+  if(typeof Path2D!=='undefined')c.fill(new Path2D(flyingWV));
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  return map;
+}
+
 function materials(stations) {
   const solid=options=>new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,...options});
   const map=signs(stations);
@@ -79,6 +94,7 @@ function materials(stations) {
     cabin:solid({emissive:0xffebbd,emissiveIntensity:0}),
     lamp:solid({emissive:0xffe6ae,emissiveIntensity:.35}),
     board:solid({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.3}),
+    mark:solid({map:wordmark()}),
     pane:new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,opacity:.16,depthWrite:false}),
   };
 }
@@ -96,7 +112,7 @@ function geometry(parent,mats,name) {
     if(key==='board'){
       const v=1-(row+.024)/16,w=v-.0595;
       g.uv.push(.004,w,.996,w,.996,v,.004,v);
-    }
+    }else if(key==='mark')g.uv.push(0,0,1,0,1,1,0,1);
   }
   function box(x,y,z,w,h,l,color,key) {
     const a=x-w/2,b=x+w/2,p=y-h/2,q=y+h/2,u=z-l/2,v=z+l/2;
@@ -173,7 +189,7 @@ function vehicle(mats,low) {
   box(0,.389,0,1.68,.303,4.235,rubber);
   box(0,.566,0,1.925,.093,4.445,slate);
   box(0,.621,0,1.857,.035,4.337,0x47494b,cabin);
-  box(0,2.50,0,1.95,.156,4.445,gold);
+  box(0,2.50,0,1.95,.156,4.445,amber);
   box(0,2.413,0,1.87,.046,4.25,ivory,cabin);
   box(0,2.604,0,1.671,.102,4.163,yellow);
   // Sloping rain gutters and recessed strips above the seats.
@@ -186,11 +202,22 @@ function vehicle(mats,low) {
     const x=side*.981;
     box(.53*side,2.375,0,.25,.038,3.678,0xfff5de,lamp);
     box(.53*side,2.351,0,.209,.014,3.488,ivory,lamp);
-    box(side*.953,1.024,0,.076,.822,4.409,navy);
-    box(x,1.295,0,.036,.055,4.411,yellow);
-    box(x,2.412,0,.05,.139,4.399,blue);
-    box(x,2.523,0,.062,.086,4.421,gold);
-    box(x,.585,0,.049,.155,4.345,gold);
+    // Blue panel in a yellow frame: lower band, sill, header and roof edge.
+    box(side*.953,1.18,0,.076,.51,4.13,royal);
+    box(side*.955,.735,0,.078,.38,4.409,amber);
+    box(x,2.4,0,.05,.1,4.13,royal);
+    box(x,2.5,0,.062,.13,4.421,gold);
+    // Windows from the rear: pane, emblem panel, door, pane. Both sides are mirrored.
+    const pane=(z,w)=>window((a,b)=>[side*.978,1.883+b,z-a*side],w,.935,.1,royal);
+    pane(1.6,.86);pane(-.385,.92);pane(-1.5,1.04);
+    const fill=(a,b)=>box(side*.972,1.883,(a+b)/2,.05,.94,b-a,royal);
+    fill(.075,1.17);fill(-.98,-.845);fill(2.03,2.065);fill(-2.065,-2.02);
+    // Door leaves with rubber edges and a joint in the glass.
+    for(const z of [.1,-.385,-.87])box(side*1.0,1.5,z,.02,1.72,z===-.385?.045:.028,tyre);
+    box(side*1.0,2.37,-.385,.02,.03,1,steel);
+    rectangle((a,b)=>[side*1.004,1.9+b,.61-a*side],0,0,.78,.78,0xffffff,'mark');
+    rectangle((a,b)=>[side*1.0,1.115+b,1.02-a*side],0,0,1.72,.215,0xffffff,'board',7);
+    box(side*.996,1.1,-1.46,.012,.062,1.1,gold);
     box(side*.926,1.025,0,.04,.785,4.219,0xd5bd81,cabin);
     for(const end of both) {
       const z=end*1.493;
@@ -200,13 +227,6 @@ function vehicle(mats,low) {
       box(side*.926,.45,z-end*.42,.169,.101,.332,rubber);
       tube([side*.926,.35,z-end*.42],[side*.926,.437,z-end*.42],.092,steel,10);
       box(side*.976,1.955,end*2.119,.071,1.047,.182,gold);
-      box(side*.975,1.899,end*.665,.085,1.075,.139,blue);
-      const sideWindow=(a,b)=>[side*.974,1.883+b,end*1.39-a*side];
-      window(sideWindow,1.315,.935,.101,blue);
-      window((a,b)=>[side*.982,1.883+b,end*.301-a*side],.544,.935,.069,navy);
-      box(side*.983,1.472,end*.596,.063,1.815,.039,tyre);
-      box(side*.984,1.472,end*.017,.055,1.81,.027,tyre);
-      box(side*1.002,1.112,end*.303,.023,.064,.162,steel);
       // Inward-facing molded seats in both end bays and four standing poles.
       const base=end*1.451;
       box(side*.702,.856,base,.45,.423,1.20,0xb39b69,cabin);
@@ -218,18 +238,7 @@ function vehicle(mats,low) {
       }
       tube([side*.525,.637,end*.693],[side*.525,2.394,end*.693],.021,steel,8,cabin);
       for(const h of [.662,2.36])box(side*.525,h,end*.693,.09,.032,.09,iron,cabin);
-      const emblem=(a,b)=>[side*1.007,.979+b,end*1.412-a*side];
-      if(end===side)rectangle(emblem,0,0,1.238,.152,0xffffff,'board',7);
-      else {
-        // Pair of gold peaks, the same motif used on the player's pack.
-        for(const u of [-.138,.138])for(const s of both) {
-          quad(emblem(u,.172),emblem(u+s*.26,-.135),emblem(u+s*.164,-.135),emblem(u,.054),yellow);
-        }
-      }
     }
-    box(side*.977,1.434,0,.079,.071,4.245,blue);
-    box(side*.975,2.345,0,.068,.045,4.288,navy);
-    box(side*.983,.516,0,.053,.091,2.235,gold);
     box(side*.895,1.002,0,.041,.706,.043,rubber,cabin);
     for(const end of both) {
       box(side*.895,1.002,end*.614,.048,.776,.046,steel,cabin);
@@ -290,14 +299,14 @@ function guideway(route,world,low,add,mats) {
       strip(-3.11,0,3.11,0,concrete);
       const rel=d-route.stations[1]?.d;
       const span=route.pilot&&beamSpan(rel-run/2);
-      if(span)beamBay(span,rel,run,prev,p,quad,tube,low);
+      if(span)beamBay(span,rel,run,prev,p,quad,tube,low,route.beechurst&&(s=>route.beechurst.open(d-run/2,s)));
       else strip(-2.47,-.91,2.47,-.91,slate);
       if(route.pilot&&rel>=-95&&rel<156)for(const pier of bee.steel.piers)
         if(pier[0]<=rel&&pier[0]>rel-run)beamPier(route,world,pier,mats.pier?
           (a,b,c,d,t)=>quad(a,b,c,d,t,'pier'):quad);
       for(const s of both) {
         if(!span)strip(3.22*s,-.45,2.47*s,-.91,0x878378);
-        const open=route.towers?.open(d-run/2,s);
+        const open=route.towers?.open(d-run/2,s)||route.beechurst?.open(d-run/2,s);
         if(!span)strip(3.22*s,0,3.22*s,-.45,0xb8b3a7);
         if(!open&&!span){
           strip(3.22*s,.57,3.22*s,0,0xb8b3a7);
@@ -485,10 +494,13 @@ export function createPrtModels(scene,route,world,low=false,library) {
   guideway(route,world,low,add,mats);
   drawUnderpasses(route,world,add,geometry,mats);
   const updateBypass=route.towers&&buildTowersGuideway(scene,route.towers,world,low);
-  const entries=route.stations.map((s,i)=>station(s,i,world,low,add,mats));
-  function update(eye,night=0) {
+  const yard=route.beechurst&&buildBeechurst({route,world,low,add,geometry,mats,car});
+  const entries=route.stations.map((s,i)=>i===1&&yard?yard.entry:station(s,i,world,low,add,mats));
+  // The berths are cleared while a trip starts or ends at Beechurst.
+  function update(eye,night=0,berths=true) {
     updateBypass?.(eye);
     for(const r of ranges)r.group.visible=(eye.x-r.x)**2+(eye.z-r.z)**2<r.radiusSq;
+    if(yard&&!berths)yard.parked.visible=false;
     const n=T.MathUtils.clamp(night,0,1);
     mats.lamp.emissiveIntensity=.38+1.24*n;
     mats.board.emissiveIntensity=.24+.71*n;

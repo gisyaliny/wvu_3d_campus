@@ -1,3 +1,5 @@
+import {plaza49,lawns,beds49,slope49} from './reynolds49.js';
+
 // Parking round Brooks Hall, metres (x east, z south). Outlines and bay lines
 // read off the 0.6 m aerial. Where trees or the PRT hide the paint, the rows
 // follow the street-view panoramas and the survey ground: see docs/game/lots48.md.
@@ -104,11 +106,13 @@ export const asphalt48=[
 // Lawn over the trace that the misplaced Campus Drive leaves in the base map.
 export const bank48=[[-206,-240.3],[-198.4,-238.7],[-187.7,-235],[-173.4,-229.9],[-153.5,-223.4],[-140,-218.6],[-137,-218],
   [-150.5,-226],[-165,-235.5],[-180,-244.5],[-192.3,-249],[-203.5,-248.4],[-211.5,-245]];
+const trail49=[[-207.2,-36.4],[-203.9,-36.4],[-191.9,33],[-190.3,86],[-190.3,98],[-193.1,98],[-193.1,86],[-194.8,33]];
 export const lots48=[
   {bounds:[-210,-237,-133,-211],lines:[['campus','double',[[-209.5,-235.8],[-199.3,-234],[-189.3,-230.6],[-175,-225.4],[-155,-218.8],[-134,-211.6]]]]},
   {bounds:[-242,-194,-168,-97],lines:[['hall','lot',asphalt48[0]],...riverside]},
   {bounds:[-161,-213,-118,-132],lines:[['brooks','lot',asphalt48[1]],...campusDrive]},
-  {bounds:[-180,-69,-152,-22],lines:[['reynolds','walk',asphalt48[2]],...reynolds]},
+  {bounds:[-180,-69,-152,-22],lines:[['reynolds','pave',asphalt48[2]],...reynolds]},
+  {bounds:[-217,-46,-150,99],lines:[['bank49','grass',slope49],['bank49','walk',trail49],['terrace49','pave',plaza49],...lines('terrace49','grass',lawns),...lines('terrace49','bed',beds49)]},
 ];
 
 // The map draws Campus Drive 8 m up the bank beside it, its pavement in the

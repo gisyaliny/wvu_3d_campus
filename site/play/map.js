@@ -537,6 +537,11 @@ export function createMap(data, world, mini, full, { busStops=[], buses=[], stan
         stroke(map,WHITE,5);
         stroke(map,PRT,3);
       }
+      if(resolution>.36)for(const line of Object.values(data.prt.beechurst?.centres||{})){
+        trace(map,line.map(([x,z])=>project({x,z})));
+        stroke(map,WHITE,4);
+        stroke(map,PRT,2.4);
+      }
       trace(map,prtLine.map(project));
       stroke(map,WHITE,7.4);
       stroke(map,PRT,5);

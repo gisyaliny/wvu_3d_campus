@@ -117,7 +117,7 @@ export function paintSurvey(c,list){
       }
       c.restore();continue
     }
-    const col={pond:'#275a96',stripe:'#ede6d5',brick:'#944f43',bed:'#675043',grass:'#598644',lot:'#575b61',road:'#61646a',walk:'#aaa69e'}[k];
+    const col={pond:'#275a96',stripe:'#ede6d5',brick:'#944f43',bed:'#675043',grass:'#598644',lot:'#575b61',road:'#61646a',walk:'#aaa69e',pave:'#c9c4b8'}[k];
     if(col){fill(p,col);continue}
     if(k.startsWith('hatch')){
       const color=k==='hatchGold'?gold:k==='hatchBlue'?blue:white;

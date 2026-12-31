@@ -10,6 +10,15 @@ export const buildings17={
       [47,17.43],[0,17.43]],
     roof:287.31,low:279.95,west:284.12,
     floors:[272.07,275.97,279.86,283.75],
+    // West front read off a posed 2022 aerial photograph: docs/game/reynolds49.md.
+    // Wall planes [from u, to u, v, kind], window rows [sill, height], window centres.
+    front:{
+      planes:[[6,16,-3.28,'end'],[16,28,-2.75,'bays'],[28,47,-4.1,'stone'],[47,58.5,-2.75,'bays'],[58.5,68,-3.28,'end']],
+      rows:[[273.35,2.1],[277,2.1],[280.55,2.15]],
+      bays:[17.35,20.2,23.1,26,48.55,51.45,54.35,57.2],
+      slots:[29.95,32.4,35.1,37.85,40.7,43.7],portals:[11.35,62.95],
+      attic:[16.1,19.1,22.1,25.1,28.7,31.7,34.7,37.6,40.5,43.4,47.1,50,52.9,55.8],small:[10.9,62.4]
+    },
     // Centre on each wall, sill and width, in local metres.
     doors:[[51.42,276.32,2.35],[8.64,271.76,2.52],[62.27,276.6,2.21]],
     caps:[[13.1,26.1,6.33,10.04,290.85],[33.54,39.86,3.67,10.47,290.98],

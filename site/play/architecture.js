@@ -27,7 +27,7 @@ import {evansdale19} from './evansdale19.js';
 import {summitHall} from './summit19.js';
 import {campusRoofs} from './params/campus-roofs.js';
 import {buildNorthHigh} from './north-high.js';
-import {reynoldsWing} from './reynolds.js';
+import {reynoldsHall} from './reynolds.js';
 import {high485} from './params/front-yard.js';
 import {highStreetFront} from './high485.js';
 
@@ -324,7 +324,7 @@ function fabric(scene,shapes,source,library,lots) {
       // The kit outlives the build, and these source arrays held about 110 MB.
       b.p=b.uv=b.c=b.index=null;
       mesh.name='Architecture / '+key;
-      mesh.castShadow=key!=='pane';
+      mesh.castShadow=key!=='pane'&&key!=='reyGlass';
       mesh.receiveShadow=true;
       scene.add(mesh);
       if(key==='brooksTube')courtTubes=mat;
@@ -360,7 +360,6 @@ function gable(k,ring,front,eave,rise,tone) {
 // Named secondary landmarks get distinct rhythms based on the local photo
 // survey. A bay here is only a rendering unit. It does not mark a real room.
 const profiles={
-  way_1204559522:{front:9,rows:4,sash:4,pitch:2.98,glass:.68,mode:'reynolds'},
   way_154926873:{front:0,rows:3,sash:3,pitch:4.09,glass:.92,mode:'lair'},
   way_118545858:{front:8,rows:5,sash:5,pitch:2.99,glass:.55,mode:'wise'},
   way_154927057:{front:4,rows:6,sash:4,pitch:2.69,glass:.63,mode:'white'},
@@ -504,10 +503,8 @@ function district(b,world,k) {
   const longest=edges.reduce((a,f)=>a.width>f.width?a:f);
   const principal=edges[profile.front]||longest;
   const grid=wallGrid(edges,base);
-  const accent=mode==='knapp'?'#918a7d':mode==='reynolds'?'#c69475':limestone;
-  if(mode==='reynolds')reynoldsWing(k,ring,low,end,roofColor);
+  const accent=mode==='knapp'?'#918a7d':limestone;
   for(let face=0;face<edges.length;face++) {
-    if(mode==='reynolds'&&face<10)continue;
     if(landmark?.faces.includes(face))continue;
     const f=edges[face], w=f.width, p=f.point, a=w/2;
     if(b.id===high485.id&&face===high485.face){
@@ -552,8 +549,8 @@ function district(b,world,k) {
         f.box(0,y,.045,w,.083,.127,0x814b43);
       continue;
     }
-    const curtain=atrium||mode==='reynolds'&&face===16;
-    const recess=w>=1.5&&!curtain&&!round&&!panel&&mode!=='reynolds';
+    const curtain=atrium;
+    const recess=w>=1.5&&!curtain&&!round&&!panel;
     const fill=(l,r,b,t,d=0)=>{
       if(r-l<.0001||t-b<.0001)return;
       quad(masonry,p(l,b,d),p(r,b,d),p(r,t,d),p(l,t,d),round?'#eee6d7':tone,
@@ -573,10 +570,6 @@ function district(b,world,k) {
     const width=Math.min(bay-.204,bay*coverage);
     const entry=!landmark&&f===principal&&w>4;
     const doorIndex=Math.floor(count/2);
-    if(mode==='reynolds'&&!curtain) {
-      strip(-a,a,low,end-fh*3-low,.019,'#c0b29d');
-      f.box(0,end-fh*3,.18,w,.332,.481,flashing);
-    }
     // Thin vertical piers and a dark spandrel behind the glass define the
     // modern facades without a separate 3D frame for every ordinary window.
     if(curtain)strip(-a,a,low,end-low-.18,.022,'#272e37');
@@ -601,8 +594,7 @@ function district(b,world,k) {
       if(curtain||mode==='knapp'||mode==='field'&&i%2===0) {
         const over=atrium? .363:.17;
         const tall=end-ground+.59;
-        if(tall>0)f.box(x-bay/2+.067,ground-.59+tall/2,over*.5,atrium? .348:.193,tall,over,
-          mode==='reynolds'?flashing:accent);
+        if(tall>0)f.box(x-bay/2+.067,ground-.59+tall/2,over*.5,atrium? .348:.193,tall,over,accent);
       }
       // The brick end wall of the Mountainlair is largely unperforated.
       if(mode==='lair' && face===2 && i>0 && i<count-1){
@@ -611,14 +603,13 @@ function district(b,world,k) {
       }
       let remaining=end;
       for(let j=0;j<levels;j++) {
-        if(mode==='reynolds'&&!curtain&&j===levels-1)break;
         const y=end-(j+1)*fh;
         const ribbon=curtain||round&&j===0;
-        const topGap=ribbon? .075:mode==='reynolds'? .16:.19;
+        const topGap=ribbon? .075:.19;
         const upper=y+(1-topGap)*fh;
         if(upper<ground+.502||door&&upper<ground+3.316)break;
         const paneW=ribbon?bay-.321:width;
-        const bottom=Math.max(ground+(door?2.994:.398),y+fh*(ribbon? .075:home? .31:mode==='reynolds'? .103:.214));
+        const bottom=Math.max(ground+(door?2.994:.398),y+fh*(ribbon? .075:home? .31:.214));
         if(upper-bottom<.49)continue;
         const l=x-paneW/2,r=x+paneW/2;
         const uv=windowUV(ribbon?3:style);
@@ -661,8 +652,8 @@ function district(b,world,k) {
         k.band(throughMiddle,'roof');
       }
       if(school) {
-        strip(-a,a,end-.465,.283,.063,mode==='reynolds'?flashing:accent);
-        if(curtain||round||mode==='reynolds') {
+        strip(-a,a,end-.465,.283,.063,accent);
+        if(curtain||round) {
           for(let j=1;j<levels;j++)f.box(0,end-fh*j,.076,w,.139,.246,round?accent:flashing);
         } else if(levels>2) {
           f.box(0,end-fh,.026,w+.03,.151,.141,accent);
@@ -675,7 +666,6 @@ function district(b,world,k) {
   if(peak) {
     gable(k,ring,edges.indexOf(longest),end,peak,brick?'#c2a6a1':'#abb5c0');
   } else {
-    if(mode==='reynolds')return;
     roof(ring,end,roofColor);
     if(mode==='white')observatory(edges[4],end,k);
     if(school && !landmark && longest.width>15 && !campusRoofs[b.id]&&!halls17[b.id]) {
@@ -703,7 +693,7 @@ export function buildHalls(scene,data,world,shapes,textures={}) {
       continue;
     }
     if(evansdale17(b,world,kit,paint)||health17(b,world,kit,paint))continue;
-    if(downtown17(b,world,kit,paint))continue;
+    if(downtown17(b,world,kit,paint)||reynoldsHall(b,world,kit,paint))continue;
     if(downtown18(b,world,kit,paint)||evansdale18(b,world,kit,paint)||residence18(b,world,kit,paint)||health18(b,world,kit,paint)){
       replaced.add(b.id);
       continue;

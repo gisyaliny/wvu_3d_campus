@@ -31,6 +31,7 @@ import {colsonRails} from './params/downtown18.js';
 import {courtBlocks,courtOutline,fitCourt} from './params/brooks-court.js';
 import {fitService} from './params/brooks-north22.js';
 import {wallBlocks} from './params/lots48.js';
+import {footprint,blocks49,clear49,bank49,trees49} from './params/reynolds49.js';
 import {ground48} from './params/ground48.js';
 import {prepareBrooksRamp} from './params/brooks-ramp22.js';
 import {compass25} from './params/brooks-compass25.js';
@@ -47,6 +48,9 @@ import {arenaObstacles} from './arenas.js';
 import {prepareUnderpasses} from './underpasses.js';
 import {fitCampusLink,link} from './params/engineering.js';
 import {createTowersRoute} from './towers-route.js';
+import {createBeechurstRoute} from './beechurst-route.js';
+import {supports51,cutBlocks51} from './beechurst-station.js';
+import {blocks51} from './params/beechurst51.js';
 
 export function readRegion(){
   return readPacket(window.rideRegion || '../../region/wvu.gz');
@@ -128,6 +132,7 @@ export function mergeRegion(core,region,cityWide=false){
   const bare=createWorld({...survey,trees:[],buildings:[],water:[]});
   const prt=createPrtRoute(region,bare);
   prt.towers=createTowersRoute(region,prt,bare);
+  prt.beechurst=createBeechurstRoute(prt);
   const cuts=prepareUnderpasses(prt,bare);
   const index=new Map();
   for(const p of prt.line){
@@ -141,7 +146,7 @@ export function mergeRegion(core,region,cityWide=false){
       const pts=index.get(k+i+1024*j);
       if(pts&&pts.some(p=>(x-p.x)**2+(z-p.z)**2<(3.6+r)**2))return false;
     }
-    return prt.towers.clear(x,z,r)&&!prt.stations.some(p=>(x-p.x)**2+(z-p.z)**2<19*19);
+    return prt.towers.clear(x,z,r)&&prt.beechurst.clear(x,z,r)&&!prt.stations.some(p=>(x-p.x)**2+(z-p.z)**2<19*19);
   };
   const omit=new Set(region.buildings.filter(b=>b.kind==='transportation').map(b=>b.id));
   // The Engineering skybridge occupies the fifth floor. Keep the plaza beneath open.
@@ -153,7 +158,7 @@ export function mergeRegion(core,region,cityWide=false){
     if(collisionRing)return {...b,collisionRing};
     if(region.inset&&b.id==='way_117906318')return {...b,collisionRing:courtOutline(b)};
     if(b.id!=='way_1204559522')return registerBuilding(b);
-    return {...b,sourceRing:b.sourceRing??b.ring,ring:b.ring.map((p,i)=>i===6?reynolds.elbow:p)};
+    return {...b,sourceRing:b.sourceRing??b.ring,ring:b.ring.map((p,i)=>i===6?reynolds.elbow:p),...region.inset&&{collisionRing:footprint}};
   };
   // The street capture shows an unobstructed pavement beside the wall.
   // Honors SW (#468): the canopy detection in front of the street sign
@@ -161,7 +166,7 @@ export function mergeRegion(core,region,cityWide=false){
   const clearHonors=([x,z])=>(x+145.251)**2+(z+290.747)**2>.25;
   const clearBrooks=([x,z])=>!(x===-157.25&&z===-126.25||x===-158.75&&z===-131.75);
   core={...core,buildings:core.buildings.map(fitHall).map(registerRoof20),roads:core.roads.map(registerPath),
-    trees:core.trees.filter(tree=>outsideHalls(tree)&&clearBrooks(tree)&&clearHonors(tree))};
+    trees:core.trees.filter(tree=>outsideHalls(tree)&&clear49(tree)&&clearBrooks(tree)&&clearHonors(tree)).concat(region.inset?[...bank49,...trees49]:[])};
   const first=new Set(core.buildings.map(b=>b.id));
   const central={...core,trees:core.trees.filter(clearTrack),buildings:core.buildings.filter(b=>!omit.has(b.id))};
   const outside=region.buildings.filter(b=>!omit.has(b.id)&&!first.has(b.id)).map(registerCrossing).map(registerRuby).map(registerRoof20);
@@ -215,10 +220,10 @@ export function mergeRegion(core,region,cityWide=false){
   if (waterForData !== region.water) gradePonds(data,ponds);
   data.channels=(region.creeks??[]).flatMap(r=>r.banks??[]);
   data.cuts=cuts.holes;
-  data.blockers=arenaObstacles().concat(cuts.barriers,canopySupports(outside),plaza.blocks,stationObstacles(prt.stations,bare));
+  data.blockers=arenaObstacles().concat(cuts.barriers,canopySupports(outside),plaza.blocks,stationObstacles(prt.stations.filter(s=>s!==prt.stations[1]),bare));
   data.blockers.push(salonBlock);
   fitCampusLink(survey,data.blockers);
-  data.blockers.push(...beechurstBlocks(prt));
+  data.blockers.push(...beechurstBlocks(prt),...cutBlocks51(prt,bare.groundAt));
   if(region.inset)data.blockers.push(...entranceObstacles(data));
   prepareBridges(data);
   prepareShelters(data,bare.groundAt);
@@ -228,7 +233,7 @@ export function mergeRegion(core,region,cityWide=false){
   if(!region.inset)data.streetObjects=[...health19Blocks];
   if(region.inset){
     prepareDowntown17(data);
-    data.streetObjects=[...entryBlocks,...ledges,...beamBlocks,...wallBlocks,...streetBlocks,...health17Blocks,...health18Blocks,...residenceBlocks,...health19Blocks];
+    data.streetObjects=[...entryBlocks,...ledges,...beamBlocks,...wallBlocks,...blocks49,...streetBlocks,...health17Blocks,...health18Blocks,...residenceBlocks,...health19Blocks];
     data.streetObjects.push(...benchBlocks);
     for(const b of outside)if(b.postsOnly)for(const [x,z] of b.ring)data.streetObjects.push([x,z,.095]);
     data.stairRails=[...colsonRails,...grantRails];
@@ -243,8 +248,9 @@ export function mergeRegion(core,region,cityWide=false){
       data.streetObjects.push(...courtBlocks(hall));
     }
     const [deck]=walkwayRuns(bare.groundAt);
-    for(const [x,z] of [...concourse.columns,...concourse.piers.map(u=>deck.at(u))])
-      data.streetObjects.push([x,z,.522]);
+    for(const [x,z] of concourse.piers.map(u=>deck.at(u)))data.streetObjects.push([x,z,.522]);
+    for(const {p:[x,z],wide} of supports51(prt,bare.groundAt))data.streetObjects.push([x,z,wide?.72:.5]);
+    data.streetObjects.push(...blocks51);
     const store=outside.find(b=>b.id===pharmacy.id);
     const west=central.buildings.find(b=>b.id===high485.id);
     if(west){

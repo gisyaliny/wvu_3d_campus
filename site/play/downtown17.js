@@ -13,11 +13,13 @@ export function downtown17(b,world,k,paint){
   const rect=(a,b,c,d)=>[p(a,c),p(b,c),p(b,d),p(a,d)];
   const roof=(a,b,c,d,y,color=slate)=>k.roof(rect(a,b,c,d),y,color);
   const frame=(a,b)=>k.edge([p(...a),p(...b)],0);
-  const strip=(f,l,r,y,t,key='brick',d=0,col=brick,uv=null)=>{
+  // Armstrong Hall is a lighter, orange brick.
+  const [masonry,wash]=h.hall==='A'?['tonedBrick',0xb56a49]:['brick',brick];
+  const strip=(f,l,r,y,t,key=masonry,d=0,col=wash,uv=null)=>{
     const m=f.point;
     if(l<r&&y<t)k.quad(key,m(l,y,d),m(r,y,d),m(r,t,d),m(l,t,d),col,(r-l)/1.41,(t-y)/1.41,uv);
   };
-  function closure(a,b,y,t,key='brick',color=brick){
+  function closure(a,b,y,t,key=masonry,color=wash){
     const f=frame(a,b);
     strip(f,-f.width/2,f.width/2,y,t,key,0,color);
   }
@@ -26,7 +28,7 @@ export function downtown17(b,world,k,paint){
     k.roof(r,t,steel);
     for(let i=0;i<4;i++){
       const f=k.edge(r,i),w=f.width;
-      strip(f,-w/2,w/2,base,t,stonework?'brick':'plain',0,stonework?brick:0x737a77);
+      strip(f,-w/2,w/2,base,t,stonework?masonry:'plain',0,stonework?wash:0x737a77);
       f.box(0,t-.083,0,w+.11,.17,.18,stonework?stone:dark);
       if(!stonework&&w>3)for(let j=0;j<4;j++)f.box(0,t-.46-j*.17,.015,w-.45,.081,.11,0x434a4b);
     }
@@ -40,7 +42,7 @@ export function downtown17(b,world,k,paint){
     const q=f.point,l=w/2;
     k.quad(name,q(l,y,d),q(-l,y,d),q(-l,y+w/8,d),q(l,y+w/8,d),0xffffff);
   }
-  function wall(i,top=h.roof,a=h.ring[i],b=h.ring[(i+1)%h.ring.length]){
+  function wall(i,top=h.roof,a=h.ring[i],b=h.ring[(i+1)%h.ring.length],key=masonry,col=wash){
     const f=frame(a,b);
     const j=Math.abs(a[0]-b[0])>Math.abs(a[1]-b[1])?0:1;
     const X=u=>(u-(a[j]+b[j])/2)*f.width/(b[j]-a[j]);
@@ -82,13 +84,44 @@ export function downtown17(b,world,k,paint){
       for(let i=1;i<ys.length;i++){
         let l=-w;
         for(const o of holes)if(o.y<=ys[i-1]&&o.t>=ys[i]){
-          strip(f,l,o.l,ys[i-1],ys[i]);l=o.r;
+          strip(f,l,o.l,ys[i-1],ys[i],key,0,col);l=o.r;
         }
-        strip(f,l,w,ys[i-1],ys[i]);
+        strip(f,l,w,ys[i-1],ys[i],key,0,col);
       }
       B(0,top-.079,0,2*w+.03,.16,.219,h.hall==='O'?stone:steel);
     }
     return {f,w,B,X,light,finish};
+  }
+
+  // Limestone centre with six tall slots, brick wings and two stone portals.
+  function armstrongFront(){
+    const {planes,rows,bays,slots,portals}=h.front,top=h.west,pale=0xd9cbb2,teal=0x6f9a96;
+    const rail=(q,y,H,d,D,c=stone)=>q.B(0,y,d,2*q.w+.1,H,D,c);
+    let last=-.65;
+    for(const [a,b,v,kind] of planes){
+      const rock=kind==='stone',q=wall(0,top,[a,v],[b,v],rock?'officeStone':masonry,rock?pale:wash);
+      closure([a,last],[a,v],low,top,rock||last===-4.1?'plain':masonry,rock||last===-4.1?pale:wash);last=v;
+      if(kind==='bays'){
+        for(const u of bays)if(u>a&&u<b)for(const [y,H] of rows)q.light(u,y,1.62,H);
+        strip(q.f,-q.w,q.w,low,273.1,'plain',.07,pale);rail(q,275.95,.3,.06,.2);
+      }
+      if(rock)for(const u of slots){
+        for(const [y,H] of rows)q.light(u,y,1.3,H);
+        for(const y of [275.45,279.1])strip(q.f,q.X(u)-.65,q.X(u)+.65,y,y+(y<278?1.55:1.45),'plain',.015,teal);
+      }
+      for(const u of portals)if(u>a&&u<b){
+        const x=q.X(u),[X,Z]=p(u,v-1),floor=Math.max(270.35,world.heightAt(X,Z)+.05);
+        q.light(u,274.7,1.7,7.3,2);q.light(u,floor,1.9,2.45,2,true);
+        for(const s of [-1,1])q.B(x+s*1.27,(floor+282.7)/2,.12,.78,282.7-floor,.34,pale);
+        q.B(x,282.4,.12,3.3,.7,.34,pale);q.B(x,(floor+2.45+274.7)/2,.1,1.8,274.7-floor-2.45,.28,pale);
+        q.B(x,floor+2.75,.35,2.3,.16,.8,pale);
+        for(const s of [-1,1])q.B(x+s*2.4,274.4,.16,.34,.3,.2,0xe9e2d2);
+        strip(q.f,-q.w,q.w,low,271.2,'plain',.05,pale);
+      }
+      q.finish();
+      rail(q,top-.28,.34,.2,.55,0xa39b8f);rail(q,top-.02,.16,.28,.7,0xcfc8ba);
+    }
+    const end=planes.at(-1)[1];closure([end,last],[end,-.65],low,top);
   }
 
   if(h.hall==='A'){
@@ -98,11 +131,14 @@ export function downtown17(b,world,k,paint){
     roof(60,64.35,17.43,18.45,q);
     k.roof([...ring.slice(1,9)],r,slate);
     const setback=wall(0,t,[6,-.65],[68,-.65]);
-    for(const u of seq(9.35,10,6.14))setback.light(u,284.39,4.82,2.09,3);
+    for(const u of h.front.attic)setback.light(u,284.3,1.35,1.6);
+    for(const u of h.front.small)setback.light(u,284.4,.72,1.45);
     setback.finish();
     closure([47,17.43],[64.35,17.43],q,t);
     for(const part of h.caps)cap(part);
+    armstrongFront();
     for(let i=0;i<ring.length;i++){
+      if(i>0&&i<8)continue;
       const west=i>0&&i<8,lobby=i>10&&i<16;
       const {f,w,X,B,light,finish}=wall(i,west?r:lobby?q:t);
       const door=i===14?h.doors[0]:i===17?h.doors[1]:i===12?h.doors[2]:null;

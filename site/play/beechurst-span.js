@@ -32,12 +32,13 @@ export function beechurstBlocks(route){
 
 // Each outer web has a recessed upper shelf, a stiffened lower flange and
 // a grated daylight slot. These shoulders do not carry any simulated cars.
-export function beamBay(rows,d,run,a,b,quad,tube,low){
+// With the surveyed loops drawn on their own, `open` marks the sides they run on.
+export function beamBay(rows,d,run,a,b,quad,tube,low,open){
   const {slab,foot,flange,edge}=S;
   const strip=(u,h,v,y,tint)=>quad(a(u,h),b(u,h),b(v,y),a(v,y),tint);
   strip(-3.22,slab,3.22,slab,0x302a2b);
   for(const s of signs){
-    const l=widthAt(rows,d-run,s),r=widthAt(rows,d,s);
+    const l=open?3.22:widthAt(rows,d-run,s),r=open?3.22:widthAt(rows,d,s);
     const at=(p,w)=>(u,h)=>p(s*(w+u),h);
     const start=at(a,l),end=at(b,r);
     const wing=(u,h,v,y,color)=>quad(start(u,h),end(u,h),end(v,y),start(v,y),color);
@@ -66,6 +67,7 @@ export function beamBay(rows,d,run,a,b,quad,tube,low){
       quad(h(left,slab),h(right,slab),h(right,-1.14),h(left,-1.14),web);
       wing(-.04,-.25,-.04,-1.1,dark);
     }
+    if(open?.(s))continue;
     wing(-.24,-.07,.16,-.07,lip);
     wing(.16,-.07,.16,slab,plate);
     wing(0,slab,0,edge,web);

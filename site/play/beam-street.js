@@ -354,15 +354,6 @@ export function buildBeamStreet(scene,world,{box,post,leaf},low,textures){
       label(...at(w*.39,h-1.34,.264),yaw,6.24,1.014,'REYNOLDS HALL');
       rail([a[0]+dx*.21,a[1]+dz*.21,h],[b[0]+dx*.21,b[1]+dz*.21,h],.57);
     }
-    if(i===0){
-      // Corner return on the south face of Reynolds.
-      box(-147.05,h-3.47,83.084,11.3,7,.292,stone,.03);
-      box(-147.05,h,83.112,11.3,.16,.328,pale,.03);
-      box(-141.45,h-3.47,81.78,.442,7,2.37,stone,.076);
-      box(-141.45,h+3.9,81.78,.442,7.82,2.37,0xad6854,.076);
-      box(-147.05,h+3.9,83.09,11.3,7.82,.342,0xa65f4c,.03);
-      for(const k of [.3,3.32,6.28])box(-147.05,h+k,83.1,11.35,.119,.453,0x8c4d43,.03);
-    }
   }
   // Brooks sign and stairs along the uphill bank, with the pale
   // block retaining wall continuing beyond the stairs.

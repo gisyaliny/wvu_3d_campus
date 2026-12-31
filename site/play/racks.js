@@ -4,7 +4,7 @@ import {bicycle} from './rider.js';
 const stations=['circle','way_154926873','way_118545858','way_1204559522',
   'way_117906318','way_118536396','way_154926887','way_154927057'];
 // Level ground on the campus side of the road, away from travel lanes.
-const pads={way_1204559522:[-149.52,-10.02,-.3],way_154926887:[209.54,-15.95,-.344],
+const pads={way_1204559522:[-152.6,-19.4,-.2],way_154926887:[209.54,-15.95,-.344],
   way_117906318:[-85.7,-25,1.24]};
 
 // Game-only cycle stands. Keep their approach clear of the tour viewpoints.

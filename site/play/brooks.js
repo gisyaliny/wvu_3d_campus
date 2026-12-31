@@ -22,10 +22,16 @@ export function buildBrooks(k,ring,low,paint){
   const shell=courses(bond.outline.map(i=>r[i]),bond.start,bond.start,bond.outline.indexOf(bond.westFrom));
   const upper=courses(shelf,-N,shell[bond.outline.indexOf(8)].start);
   k=masonryKit(k,[...shell,...upper]);
-  for(let i=9;i<22;i++)brooksFace(k,k.edge(r,i),i,low,brooks.rim);
+  for(let i=9;i<22;i++){
+    const f=k.edge(r,i);
+    brooksFace(k,f,i,low,brooks.rim);
+    // Pale concrete parapet round the planted roof, seen in the 2020s aerial photo.
+    f.box(0,brooks.rim-.32,-.36,f.width,.8,.1,0xc9c3b6);
+    f.box(0,brooks.rim+.06,-.18,f.width,.12,.52,0xd0cabd);
+  }
   loadingFace(k,r,low);
   loadingScreen(k,p);
-  k.roof([r[0],...shelf,...r.slice(9)],brooks.top,0x777774);
+  k.roof([r[0],...shelf,...r.slice(9)],brooks.top,0x55713a);
   k.roof([...shelf.slice().reverse(),...r.slice(1,5),r[6]],D,0x797c73);
 
   function side(a,b,y,t,material='brick',color=brick,chart){
