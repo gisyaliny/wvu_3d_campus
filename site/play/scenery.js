@@ -1,3 +1,5 @@
+import {buildSite58} from './site58.js';
+import {patches58} from './params/site58.js';
 import * as T from './vendor/three.module.min.js';
 import {paint, buildHalls} from './architecture.js';
 
@@ -81,12 +83,12 @@ function surface({width,depth,roads,buildings,trees},image,low) {
         c.stroke();
       }
     }
-    lines(path,'#b69b79',.9); lines(path,'#eed9b6',.32);
-    lines(r=>!path(r),'#ddcbb3',.85); lines(r=>!path(r),'#74737b',0);
+    lines(path,'#a19d94',.9); lines(path,'#c6c2b9',.32);
+    lines(r=>!path(r),'#bdb9b0',.85); lines(r=>!path(r),'#74737b',0);
     c.setLineDash([2.7,3.8]);
     lines(r=>!path(r)&&r.width>=6,'#f5d281',0,.23);
     c.setLineDash([]);
-    for(const {lines} of lots48)paintSurvey(c,lines);
+    for(const {lines} of [...lots48,...patches58])paintSurvey(c,lines);
     for(const {ring} of buildings) {
       c.beginPath();
       for(const point of ring) c.lineTo(...point);
@@ -280,7 +282,7 @@ export async function createScene(renderer,data,world,image,low,textures,step=()
     buildBrooksRamp(scene,world,shapes);
   }
   const entryYard=data.region.inset?buildEntryYard(scene,world,shapes,low,library):null;
-  if(data.region.inset)buildRecSite(scene,world,shapes,low,library);
+  if(data.region.inset){buildRecSite(scene,world,shapes,low,library);buildSite58(world,shapes,low);}
   const fixtures=data.region.inset?buildStreetObjects(scene,world,shapes,low):null;
   const crossing=data.outside.find(b=>b.id==='way_468562625');
   detailed.delete(crossing.id);

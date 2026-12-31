@@ -272,9 +272,9 @@ export function buildMountainlair(scene,data,world) {
   const northL=[0,vn],northR=cut(4,vn),hallL=cut(0,vh),hallR=cut(8,vh);
   const [eastL,eastR]=bounds.v.map(v=>[bounds.u[0],v]);
   const {u1,v0,v1}=roofs.atrium;
-  cap([q[1],q[2],q[3],q[4],northR,northL],lower,0x979894);
-  cap([q[1],northL,northR,...q.slice(5,9),hallR,hallL],middle,0x81848a);
-  cap([hallL,hallR,q[9],eastL,eastR,...q.slice(14,21),[u1,v1],[u1,v0],[u1,0],q[0]],roof,0x8f9191);
+  cap([q[1],q[2],q[3],q[4],northR,northL],lower,0x4b5158);
+  cap([q[1],northL,northR,...q.slice(5,9),hallR,hallL],middle,0x474d55);
+  cap([hallL,hallR,q[9],eastL,eastR,...q.slice(14,21),[u1,v1],[u1,v0],[u1,0],q[0]],roof,0x474d55);
   eastWing([eastL,...q.slice(9,15),eastR]);
   wall(q[1],northL,middle,lower);wall(northL,northR,middle,lower);
   wall(hallL,hallR,roof,middle);

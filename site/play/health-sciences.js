@@ -256,7 +256,7 @@ function build(scene,b,site,world,mats) {
   const faces=T.ShapeUtils.triangulateShape(plan,[]).map(ids=>ids.map(i=>ring[i]));
   const surface=layers[2];
   function drawRoof(poly,top){
-    const shade=top>375?0xa7a7a1:top>360?0x949893:0x858d8d;
+    const shade=hospital?0x2f343b:top>375?0x4d545b:top>360?0x434a52:0x3a4149; // membrane in the 2026 aerial
     const rgb=tint.set(shade).toArray();
     const k=surface.vertices.length/3;
     for(const [x,z] of poly){

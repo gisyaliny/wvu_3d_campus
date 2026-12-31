@@ -1,3 +1,4 @@
+import {patches58} from './params/site58.js';
 import {sight} from './params/lens.js';
 import {campusPatches} from './params/ground42.js';
 // Regional geometry is split into metre-aligned patches. Only the smaller
@@ -5,12 +6,12 @@ import {campusPatches} from './params/ground42.js';
 import * as T from './vendor/three.module.min.js';
 import {laneLayout} from './params/streets.js';
 import {northSurface} from './north29.js';
-import {shoulders,roadPaint,parkingLots} from './road-paint.js';
+import {shoulders,roadPaint,parkingLots,paved58,lawns58} from './road-paint.js';
 import {paint} from './architecture.js';
 import {finishPaving} from './street-surface.js';
 import {patches} from './params/ground41.js';
 import {campusPatches as detail43} from './params/ground43.js';
-const surveyPatches=[...patches,...campusPatches,...detail43,...lots48,site54];
+const surveyPatches=[...patches,...campusPatches,...detail43,...lots48,site54,...patches58];
 import {paintSurvey} from './ground-paint40.js';
 import {leafAtlas} from './landscape.js';
 import {cutTerrain} from './underpasses.js';
@@ -37,10 +38,11 @@ export function regionalSurface(data,low) {
     ctx.fillStyle='#a1ae78';ctx.fillRect(data.x0,data.z0,data.width,data.depth);
     ctx.drawImage(mask,area.x0,area.z0,area.width,area.depth);
     const line=points=>{ctx.beginPath();for(const [x,z] of points)ctx.lineTo(x,z);};
-    const shades={pitch:'#83b04a',park:'#829f58',wood:'#5e9443',track:'#a95942',parking:'#858388',grass:'#91b959',playground:'#bb9d78'};
+    const shades={pitch:'#83b04a',park:'#829f58',wood:'#5e9443',track:'#5f7488',parking:'#6d6f74',grass:'#91b959',playground:'#bb9d78'};
     for(const {kind,ring} of r.land){
       ctx.fillStyle=shades[kind]||'#aeb282';line(ring);ctx.fill();
     }
+    paved58(ctx,0,0,1e5);lawns58(ctx,0,0,1e5);
     paintRubyApron(ctx,data.outside);
     ctx.lineCap=ctx.lineJoin='round';
     for(const {points,width} of r.creeks??[]){
@@ -53,11 +55,11 @@ export function regionalSurface(data,low) {
         if(bridge)continue;
         line(points);
         ctx.lineWidth=Math.max(.9,width)+(pass?0:1.1);
-        ctx.strokeStyle=foot.has(kind)?(pass?'#e9d7bc':'#a5937f'):(pass?'#717278':'#deccb8');
+        ctx.strokeStyle=foot.has(kind)?(pass?'#c3bfb6':'#8f8b83'):(pass?'#717278':'#bdb9b0');
         ctx.stroke();
       }
     }
-    if(r.inset)paintSurvey(ctx,site54.lines);
+    if(r.inset)for(const {lines} of [site54,...patches58])paintSurvey(ctx,lines);
     // Keep lane markings in the street-level atlas where they can be resolved.
     for(const {ring} of data.outside){
       line(ring);ctx.closePath();ctx.strokeStyle='#20202a33';ctx.lineWidth=3.5;ctx.stroke();
@@ -121,9 +123,9 @@ function stripe(points,offset){
   return path;
 }
 
-// Repaint only the nearest 128 m. Cache stripe paths for visited streets.
+// Repaint only the nearest 160 m. Cache stripe paths for visited streets.
 export function localStreets(data,low){
-  const size=low?1024:2048,span=128;
+  const size=low?1024:2048,span=low?128:160,half=span/2+1;
   const texture=paint(size,size,()=>{}),ctx=texture.image.getContext('2d');
   const center=new T.Vector2(1e5,1e5);
   const foot=new Set(['footway','cycleway','pedestrian','steps','path']);
@@ -151,19 +153,30 @@ export function localStreets(data,low){
       ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke(r.path);
     };
     const corridors=data.streets?.corridors;
-    parkingLots(ctx,data.region?.parking,x,z);
+    paved58(ctx,x,z,half);
     if(corridors)shoulders(ctx,corridors,x,z);
     for(const walk of [true,false]){
       const subset=local.filter(l=>l.walk===walk);
-      for(const r of subset)if(!r.road.aisle)stroke(r,r.width+.62,walk?'#b6a087':'#beafa3');
-      for(const r of subset)if(!r.road.aisle)stroke(r,r.width+.32,walk?'#988777':'#e7d4b5');
-      for(const r of subset)stroke(r,r.width,walk?r.road.footway==='sidewalk'?'#ded2c1':'#f4dfbd':'#666976');
+      const kerbs=list=>{
+        for(const r of list)if(!r.road.aisle)stroke(r,r.width+.62,walk?'#a5a198':'#aaa69f');
+        for(const r of list)if(!r.road.aisle)stroke(r,r.width+.32,walk?'#87837b':'#c6c2b9');
+      };
+      if(walk)kerbs(subset);
+      else{
+        // A driveway has no kerb of its own inside the lot it serves.
+        const service=subset.filter(r=>r.kind==='service');
+        kerbs(service);
+        for(const r of service)stroke(r,r.width,'#666976');
+        ctx.save();parkingLots(ctx,data.region?.parking,x,z,half);ctx.restore();
+        kerbs(subset.filter(r=>r.kind!=='service'));
+      }
+      for(const r of subset)if(walk||r.kind!=='service')stroke(r,r.width,walk?r.road.footway==='sidewalk'?'#c4c0b7':'#c9c5bb':'#666976');
       ctx.lineCap='butt';
       if(walk){
         ctx.setLineDash([.072,1.76]);
-        for(const r of subset)stroke(r,r.width,'#ab9988');
+        for(const r of subset)stroke(r,r.width,'#a19d94');
         ctx.setLineDash([.12,.24]);
-        for(const r of subset)if(r.kind==='steps')stroke(r,r.width,'#907d69');
+        for(const r of subset)if(r.kind==='steps')stroke(r,r.width,'#85817a');
       }else{
         northSurface(ctx,corridors?.north,x,z);
         for(const r of subset){
@@ -208,7 +221,7 @@ export function localStreets(data,low){
     if(data.streetObjects)finishPaving(ctx,data,x,z);
     // Draw calibrated pavement last. Existing bridges use independent meshes.
     for(const {bounds:[x0,z0,x1,z1],lines} of surveyPatches){
-      if(x+65>x0&&x-65<x1&&z+65>z0&&z-65<z1)paintSurvey(ctx,lines);
+      if(x+half>x0&&x-half<x1&&z+half>z0&&z-half<z1)paintSurvey(ctx,lines);
     }
     texture.needsUpdate=true;
   }

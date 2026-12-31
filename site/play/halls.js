@@ -364,7 +364,7 @@ export function buildCircle(buildings,world,kit,paint,scene) {
       for(let j=0;j<8;j++){
         const A=profile(a,r,j),B=profile(a,r,j+1),C=profile(b,s,j+1),D=profile(b,s,j);
         const width=Math.hypot(A[0]-B[0],A[2]-B[2]);
-        quad('slate',A,B,C,D,blue,width/1.79,(b-a)/1.72);
+        quad('slate',A,B,C,D,'#65707c',width/1.79,(b-a)/1.72);
         const rib=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t+(i===1?.044:0));
         quad('plain',rib(A,B,-.035),rib(A,B,.035),rib(D,C,.035),rib(D,C,-.035),iron);
       }
@@ -477,8 +477,8 @@ export function buildCircle(buildings,world,kit,paint,scene) {
       for(const [l,r,a,c,shoulder,top,narrow,cap] of blocks){
         const w=r-l,d=c-a,x=(l+r)/2-originU,z=originV-(a+c)/2;
         const span=w-narrow,run=d-2*(link?linkInset:breakInset);
-        pyramid(f,x,z,e+lip,w+.33,d+2*overhang,shoulder-e-lip,span,run,'#f6f6ff','diamond',false);
-        pyramid(f,x,z,shoulder,span,run,top-shoulder,cap,crestLength,'#e6eaf2');
+        pyramid(f,x,z,e+lip,w+.33,d+2*overhang,shoulder-e-lip,span,run,'#5b6472','diamond',false);
+        pyramid(f,x,z,shoulder,span,run,top-shoulder,cap,crestLength,'#5f6975');
         for(const sign of both){
           f.box(x,shoulder,z+sign*run/2,span+.12,.136,.235,iron);
           f.box(x,shoulder+.066,z+sign*run/2,span+.17,.055,.249,pewter);
@@ -566,7 +566,7 @@ export function buildCircle(buildings,world,kit,paint,scene) {
       else for(const s of both)g.box(s*(w/4+.97),first-.319,.072,w/2-1.94,.168,.225,stone);
     }
     roof(b.ring,e,iron);
-    const bands=[[.152,1.122,.525,blue],[1.122,1.537,.748,'#f4937b'],[1.537,2.598,1.251,blue],[2.598,2.895,1.403,'#f4937b'],[2.895,3.559,1.744,blue]];
+    const bands=[[.152,1.122,.525,'#65707c'],[1.122,1.537,.748,'#a5685a'],[1.537,2.598,1.251,'#65707c'],[2.598,2.895,1.403,'#a5685a'],[2.895,3.559,1.744,'#65707c']];
     for(const [x,z,w,d,top] of martinPlan.roofs) {
       let r=0;
       const scale=(top-e)/bands.at(-1)[1];

@@ -8,6 +8,13 @@ const theta = Math.atan2(53.953,99.179), c = Math.cos(theta), s = Math.sin(theta
 const fieldPoint = ([x,z]) => [field[0]+x*c+z*s,field[1]-x*s+z*c];
 const both = [-1,1], tau=Math.PI*2;
 const concrete='#baa98e', stone='#ded8c6', steel='#53626c', blue='#10395e';
+// Pixels of the 1000 px sheet round the dome (0.18 m each): outline, roof level, wall, roof.
+const annexes=[
+  [[[485,855],[485,918],[568,915],[572,880],[600,905],[655,888],[642,855],[675,858],[730,830],[708,788],[600,820]],4.6,'#ddd8c8','#6d645d'],
+  [[[118,518],[118,580],[150,598],[150,612],[122,618],[130,680],[160,672],[178,705],[150,716],[190,778],[245,738],[215,640],[180,518]],4.6,'#ddd8c8','#6d645d'],
+  [[[782,303],[800,297],[842,368],[826,382],[850,378],[872,440],[850,447],[852,462],[880,458],[880,545],[838,550],[828,430],[790,340]],4.6,'#ddd8c8','#6d645d'],
+  [[[230,180],[352,110],[462,78],[470,195],[400,205],[335,235],[290,280],[245,310],[187,238]],4.2,'#8c5a45','#3d4249'],
+];
 const navy='#082b4c', gold='#ffc629', glass='#3e6779', brick='#905139';
 const standX = z => 42 - .0028*z*z;
 
@@ -254,23 +261,41 @@ function coliseum(root) {
       for(let k=0;k<7;k++) {
         const t=k/7, u=(k+1)/7;
         quad(roof(left,t,high),roof(right,t,!high),roof(right,u,!high),roof(left,u,high),
-          high?'#dddbc9':'#eee8d3');
+          high?'#dfdfdc':'#efeeea');
       }
       const l=roof(left,1,high),r=roof(right,1,!high);
-      quad(l,r,polar(right,61,8.8),polar(left,61,8.8),high?'#b5af9e':'#cbc2af');
+      quad(l,r,polar(right,61,8.8),polar(left,61,8.8),high?'#b8b6b0':'#cdcac2');
       quad(l,r,[r[0],r[1]-.52,r[2]],[l[0],l[1]-.52,l[2]],'#f7f2df');
     }
     quad(polar(a,11,35),polar(b,11,35),polar(b,11,37.7),polar(a,11,37.7),steel);
-    quad(polar(a,11,37.7),polar(b,11,37.7),polar(b,3,40.25),polar(a,3,40.25),stone);
-    quad(polar(a,3,40.25),polar(b,3,40.25),polar(b,.2,40.25),polar(a,.2,40.25),concrete);
+    quad(polar(a,11,37.7),polar(b,11,37.7),polar(b,3,40.25),polar(a,3,40.25),'#e4e3df');
+    quad(polar(a,3,40.25),polar(b,3,40.25),polar(b,.2,40.25),polar(a,.2,40.25),'#dcdbd6');
     if(i%10===2) {
-      box(...polar(mid,61,6.8),22,2.1,11,stone,mid);
-      box(...polar(mid,66.5,6.8),22,1.96,.3,navy,mid);
-      paint(root,'HOPE COLISEUM',19,1.82,...polar(mid,66.7,6.8),mid);
-      for(const offset of [-.14,.14])box(...polar(mid+offset,65,-2),1.26,16,1.26,stone,mid);
-      lamps.box(...polar(mid,66,5.72),21,.2,.42,'#ffe594',mid);
+      lamps.box(...polar(mid,61.4,5.72),14,.2,.42,'#ffe594',mid);
     }
   }
+  // Entrance blocks and the dock, outlined on the 2026 orthophoto. They are not alike and not evenly spaced.
+  for(const [outline,top,wall,cover] of annexes) {
+    const ring=outline.map(([x,y])=>[x*.18-92.72,y*.18-89.31]);
+    const area=ring.reduce((sum,[x,z],i)=>{const [u,v]=ring[(i+1)%ring.length];return sum+x*v-u*z;},0);
+    if(area<0)ring.reverse();
+    ring.forEach(([x,z],i)=>{
+      const [u,v]=ring[(i+1)%ring.length],l=Math.hypot(u-x,v-z),yaw=-Math.atan2(v-z,u-x);
+      quad([u,-9,v],[x,-9,z],[x,top,z],[u,top,v],wall);
+      box((x+u)/2,top+.2,(z+v)/2,l+.3,.5,.4,stone,yaw);
+    });
+    for(const [a,b,c] of T.ShapeUtils.triangulateShape(ring.map(([x,z])=>new T.Vector2(x,z)),[]))
+      quad([ring[c][0],top,ring[c][1]],[ring[b][0],top,ring[b][1]],[ring[a][0],top,ring[a][1]],[ring[a][0],top,ring[a][1]],cover);
+  }
+  // Curved ticket canopy at the south-east doors, with the name on its face.
+  for(let i=0;i<10;i++) {
+    const a=.72+i*.052;
+    quad(polar(a,62,4.6),polar(a+.052,62,4.6),polar(a+.052,70,5.3),polar(a,70,5.3),'#c4c1b7');
+    quad(polar(a,70,4.9),polar(a+.052,70,4.9),polar(a+.052,62,4.2),polar(a,62,4.2),concrete);
+    quad(polar(a,70,4.3),polar(a+.052,70,4.3),polar(a+.052,70,5.9),polar(a,70,5.9),navy);
+    if(i%3===0)box(...polar(a+.026,68.5,0),.5,10,.5,stone,a);
+  }
+  paint(root,'HOPE COLISEUM',19,1.4,...polar(.98,70.7,5.1),.98);
   box(0,40.25,0,1,.12,1,steel);
   finish();
   return lamps.finish();

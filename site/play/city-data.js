@@ -1,5 +1,6 @@
 import {registerStreets} from './params/corridors.js';
 import {redrawn} from './params/lots48.js';
+import {dropped58,tones58} from './params/survey58.js';
 
 // A crown may overhang the creek. Keep trunks and their collision circles
 // outside the painted banks, including beneath elevated roadways.
@@ -59,10 +60,12 @@ export function expandCity(region,inner){
   const parking=city.corridors?.parking?{...city.corridors.parking}:null;
   if(parking){
     let i=0;
+    const replaced=new Set(dropped58);
+    parking.rows=parking.rows.filter((_,k)=>!replaced.has(k));
     city.land=city.land.filter(p=>p.kind!=='parking'||!parking.remove.includes(i++));
     parking.polygons=city.land.filter(p=>p.kind==='parking'&&!redrawn(p.ring)).map(({ring})=>{
       const x=ring.map(p=>p[0]),z=ring.map(p=>p[1]);
-      return {ring,x0:Math.min(...x),x1:Math.max(...x),z0:Math.min(...z),z1:Math.max(...z)};
+      return {ring,tone:tones58[ring[0].join()],x0:Math.min(...x),x1:Math.max(...x),z0:Math.min(...z),z1:Math.max(...z)};
     });
   }
   Object.assign(region,{x0,z0,width,depth,cols,rows,roads:city.roads,incoming:city.corridors?.incoming,parking,

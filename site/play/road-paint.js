@@ -1,6 +1,35 @@
+import {tiles58,stalls58} from './params/survey58.js';
 // Repaint only the moving street atlas. Canvas x is along the way and y
 // points to the right of the driver unless this is the reverse direction.
-export function parkingLots(c,p,x,z){
+// Classes, bleaching and stall paint read from the county orthophoto: tools/truth58.py.
+const PAVED=['#6d6f74','#b1aea7','#96483e','#83a653'];
+let outlines;
+const near=(x,z,reach)=>(outlines??=tiles58.flatMap(([,,...kinds])=>kinds.flatMap((parts,k)=>parts.map(rings=>{
+    const path=new Path2D();
+    let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+    for(const r of rings){
+      for(let i=0;i<r.length;i+=2){
+        const a=r[i]/10,b=r[i+1]/10;
+        path[i?'lineTo':'moveTo'](a,b);
+        x0=Math.min(x0,a);x1=Math.max(x1,a);z0=Math.min(z0,b);z1=Math.max(z1,b);
+      }
+      path.closePath();
+    }
+    return {path,k,x0,x1,z0,z1};
+  })))).filter(o=>o.x0<x+reach&&o.x1>x-reach&&o.z0<z+reach&&o.z1>z-reach);
+export function paved58(c,x,z,reach){
+  for(const {path,k} of near(x,z,reach))if(k<3){c.fillStyle=PAVED[k];c.fill(path,'evenodd');}
+}
+// Planted islands in the lots, with their kerb.
+export function lawns58(c,x,z,reach){
+  c.strokeStyle='#b7b3a9';c.lineWidth=.34;c.fillStyle=PAVED[3];
+  for(const {path,k} of near(x,z,reach))if(k===3){c.stroke(path);c.fill(path,'evenodd');}
+}
+
+// Fresh tar to bleached asphalt. Stay below the red level where landscape.js turns to concrete.
+export const lotColor=(tone=.5)=>{const v=Math.round(90+20*tone);return `rgb(${v},${v+1},${v+4})`;};
+
+export function parkingLots(c,p,x,z,reach=83){
   if(!p)return;
   c.save();
   function polygon(ring){
@@ -9,10 +38,19 @@ export function parkingLots(c,p,x,z){
     c.closePath();
   }
   for(const lot of p.polygons){
-    if(lot.x0>x+83||lot.x1<x-83||lot.z0>z+83||lot.z1<z-83)continue;
+    if(lot.x0>x+reach||lot.x1<x-reach||lot.z0>z+reach||lot.z1<z-reach)continue;
     polygon(lot.ring);
     c.strokeStyle='#b6ae9f';c.lineWidth=.43;c.stroke();
-    c.fillStyle='#73757b';c.fill();
+    c.fillStyle=lotColor(lot.tone);c.fill();
+  }
+  lawns58(c,x,z,reach);
+  c.lineWidth=.12;
+  for(const gold of [0,1]){
+    c.beginPath();
+    for(const [u,v,yaw,length,kind] of stalls58)if(kind===gold&&Math.abs(u-x)<reach+13&&Math.abs(v-z)<reach+13){
+      c.moveTo(u,v);c.lineTo(u+Math.cos(yaw)*length,v+Math.sin(yaw)*length);
+    }
+    c.strokeStyle=gold?'#e0b75c':'#efeade';c.stroke();
   }
   c.strokeStyle='#f5f0d9';c.lineWidth=.125;
   for(const [u,v,yaw,side,n] of p.rows){

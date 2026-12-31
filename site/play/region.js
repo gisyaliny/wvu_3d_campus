@@ -1,3 +1,5 @@
+import {ground58} from './params/ground58.js';
+import {blocks58} from './params/site58.js';
 import {gradePonds} from './params/shore43.js';
 import { campusPatches as paving43 } from './params/ground43.js';
 // All datasets share Woodburn's local UTM frame. This packet can live beside
@@ -301,7 +303,7 @@ export function mergeRegion(core,region,cityWide=false){
     const [deck]=walkwayRuns(bare.groundAt);
     for(const [x,z] of concourse.piers.map(u=>deck.at(u)))data.streetObjects.push([x,z,.522]);
     for(const {p:[x,z],wide} of supports51(prt,bare.groundAt))data.streetObjects.push([x,z,wide?.72:.5]);
-    data.streetObjects.push(...blocks51,...carBlocks,...blocks54(survey17(rec)));
+    data.streetObjects.push(...blocks51,...carBlocks,...blocks58(),...blocks54(survey17(rec)));
     data.trees=planted54(data.trees);
     const store=outside.find(b=>b.id===pharmacy.id);
     const west=central.buildings.find(b=>b.id===high485.id);
@@ -325,7 +327,7 @@ export function mergeRegion(core,region,cityWide=false){
     }
   }
   if(region.inset){
-    data.fine=[ground48,...ground54];
+    data.fine=[ground48,...ground54,ground58];
     data.streetObjects.push(...towersBlocks(prt,data.fine.reduce((at,f)=>fineSampler(f,at),bare.groundAt)));
   }
   data.trees=data.trees.map(crowns(data.buildings,clearTrack));

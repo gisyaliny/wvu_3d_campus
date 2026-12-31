@@ -470,7 +470,7 @@ export function buildCrossing(scene,building,world,library) {
     g.computeVertexNormals();
     const mat=i===0&&library?
       new T.MeshStandardMaterial({side:T.DoubleSide,...brickSurface(library),color:0xd5b6af}):
-      new T.MeshLambertMaterial({side:T.DoubleSide,map,color:i===3?zinc:0xffffff});
+      new T.MeshLambertMaterial({side:T.DoubleSide,map,color:i===3?0x3b4450:0xffffff});
     if(i===4){
       curtainGlass=mat;
       mat.transparent=true;mat.depthWrite=false;mat.forceSinglePass=true;mat.opacity=.48;

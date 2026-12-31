@@ -2,7 +2,7 @@ import {sight} from './params/lens.js';
 import * as T from './vendor/three.module.min.js';
 import {wiseId as id,wiseParameters} from './params/wise-library.js';
 const stone=0xdbcdb5, sill=0xe9dfc9, bronze=0x4e4a41, steel=0x697475;
-const shadow=0x473832, roof=0x777975;
+const shadow=0x473832, roof=0x2f353e;
 const white=0xffffff;
 const both=[-1,1];
 

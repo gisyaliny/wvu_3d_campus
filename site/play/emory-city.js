@@ -1,4 +1,5 @@
 // Emory-aligned procedural facade, PBR masonry, slate roof & canopy renderer for regional districts.
+import {roofs58} from './params/roofs58.js';
 import * as T from './vendor/three.module.min.js';
 import { brickSurface } from './architecture.js';
 import { surfaceWeather } from './skin21.js';
@@ -343,13 +344,14 @@ export function buildEmoryDistricts(scene, groups, world, low, library) {
     for (const [f0, f1, f2, f3] of faces) t.idx.push(k + f0, k + f1, k + f2, k + f0, k + f2, k + f3);
   }
 
+  const plain58 = new Set(['way_117980968']); // white store with blank walls, seen from Birch Street
   const roofCol = new T.Color();
   for (const { group, buildings } of groups.values()) {
     if (!buildings.length) continue;
     const pool = makePool();
     for (const b of buildings) {
       const inv = decodeR32(b.id);
-      const { ring, base, height } = b;
+      const { ring, base } = b, height = plain58.has(b.id) ? 5.2 : b.height;
       const seed = Number(b.id.split('_')[1]) || 1;
       const seedFrac = ((seed * 2654435761) >>> 0) / 4294967296;
 
@@ -373,7 +375,7 @@ export function buildEmoryDistricts(scene, groups, world, low, library) {
       const rawMat = inv?.material || b.material || (b.kind === 'house' ? houseMats[seed % houseMats.length] : 'brick');
       const rawHex = inv?.color || (b.kind === 'house' ? houseColors[seed % houseColors.length] : b.color || '#b8917c');
       const wallKey = pickSurface(rawMat, rawHex, hasCC0);
-      colorTmp.set(rawHex);
+      colorTmp.set(plain58.has(b.id) ? '#ffffff' : rawHex);
       if (wallKey === 'brick') colorTmp.lerp(new T.Color('#ffffff'), 0.42);
       else if (wallKey === 'siding') colorTmp.lerp(new T.Color('#ffffff'), 0.34);
       else colorTmp.lerp(new T.Color('#ffffff'), 0.12);
@@ -430,7 +432,7 @@ export function buildEmoryDistricts(scene, groups, world, low, library) {
 
         const cols = (frontRec && frontRec[0] > 0) ? frontRec[0] : Math.max(1, Math.round(w / (STYLE_PITCH[eStyle] || 3.2)));
         const bay = w / cols;
-        const wallRows = (w >= 1.8 && (high - base) >= 2.7) ? floors : 0;
+        const wallRows = (!plain58.has(b.id) && w >= 1.8 && (high - base) >= 2.7) ? floors : 0;
         const uScale = edgeMat === 'brick' ? 1.55 : edgeMat === 'stone' ? 2.2 : 2.1;
         const angle = Math.atan2(d - z, a - x);
 
@@ -459,7 +461,8 @@ export function buildEmoryDistricts(scene, groups, world, low, library) {
 
       // Roof geometry
       const rHex = inv?.roofColor && inv.roofColor !== '#5c5d63' ? inv.roofColor : (gable ? '#6e7278' : '#73767d');
-      roofCol.set(rHex).lerp(new T.Color('#ffffff'), 0.22);
+      if (roofs58[b.id] !== undefined) roofCol.set(roofs58[b.id]).multiplyScalar(2.8); // the tile scan is dark: 2.8 gives the aerial tone back
+      else roofCol.set(rHex).lerp(new T.Color('#ffffff'), 0.22);
       const rLin = roofCol.toArray();
 
       if (gable) {

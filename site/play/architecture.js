@@ -1,3 +1,4 @@
+import {roofTone} from './params/roofs58.js';
 import * as T from './vendor/three.module.min.js';
 import { buildCircle, historic } from './halls.js';
 import {corner,wesley,chemistry} from './params/wesley.js';
@@ -260,6 +261,7 @@ function fabric(scene,shapes,source,library,lots) {
     return {...frame((x+a)/2,(z+b)/2,Math.atan2(b-z,a-x)),width:Math.hypot(b-z,a-x)};
   }
   function roof(ring,y,tint) {
+    tint=roofTone(ring,y)??tint;
     const pts=ring.map(([x,z])=>new T.Vector2(x,z));
     for(const [a,b,c] of T.ShapeUtils.triangulateShape(pts,[])) {
       const p=i=>[ring[i][0],y,ring[i][1]];

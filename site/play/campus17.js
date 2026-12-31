@@ -1,5 +1,6 @@
 // Campus survey geometry. Each record overrides only the measured components.
 // Vertical coordinates are absolute. Facade family and pitch are estimates.
+import {roofs58} from './params/roofs58.js';
 import {halls17} from './params/campus17.js';
 import {envelope19} from './params/campus19.js';
 import {r31Inversions} from './params/r31-inversions.js';
@@ -115,7 +116,7 @@ function roofCorners(face){
   });
   return kept.length>=3?kept:face;
 }
-function cover19(k,ring,top,spec,garage,band,tower=()=>false,tile=0xbab9bc){
+function cover19(k,ring,top,spec,garage,band,tower=()=>false,tile=0xbab9bc,flat=0x898b88){
   if(!spec?.faces.length){
     k.roof(ring,top,garage?0xa4a19c:0x767876);
     return;
@@ -127,7 +128,7 @@ function cover19(k,ring,top,spec,garage,band,tower=()=>false,tile=0xbab9bc){
     const corners=T.ShapeUtils.triangulateShape(xy,[]);
     for(const [a,b,c] of corners){
       const uv=i=>[face[i][0]/2,face[i][2]/2];
-      k.tri(slope?'slate':'plain',face[c],face[b],face[a],slope?tile:0x898b88,uv(c),uv(b),uv(a));
+      k.tri(slope?'slate':'plain',face[c],face[b],face[a],slope?tile:flat,uv(c),uv(b),uv(a));
     }
   }
   for(const face of spec.faces){
@@ -233,8 +234,8 @@ export function campusHall(b,world,k,trim){
   const tower=s=>!vent&&!garage&&family!=='chapel'&&towerStep(s);
   // Aerial colour first, then the street photograph unless it only caught the glare.
   const glimpse=pitched&&inv?.roofColor?.[0]==='#'?new T.Color(inv.roofColor).lerp(new T.Color('#ffffff'),.3):null;
-  const tile=look?.roof??pitched?.tile??(glimpse&&Math.max(glimpse.r,glimpse.g,glimpse.b)<.7?glimpse.getHex():0xbab9bc);
-  cover19(k,ring,topLevel,spec,garage,band,tower,tile);
+  const tile=roofs58[b.id]??look?.roof??pitched?.tile??(glimpse&&Math.max(glimpse.r,glimpse.g,glimpse.b)<.7?glimpse.getHex():0xbab9bc);
+  cover19(k,ring,topLevel,spec,garage,band,tower,tile,roofs58[b.id]);
   band(shared);
   // Finish of walls that no photograph describes one by one: towers, gables between roofs, dormers.
   const upper=()=>{

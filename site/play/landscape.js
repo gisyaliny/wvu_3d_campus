@@ -65,7 +65,7 @@ export function landscape(scene,data,world,mosaic,textures,low) {
       vec2 central=p/vec2(900.,700.);
       vec2 edge=min(central,1.-central)*vec2(900.,700.);
       land=mix(land,texture2D(downtown,central).rgb,smoothstep(0.,5.,min(edge.x,edge.y)));
-      land=mix(land,marking.rgb,marking.a*(1.-smoothstep(.30,.48,border)));
+      land=mix(land,marking.rgb,marking.a*(1.-smoothstep(.38,.48,border)));
       float green=smoothstep(.012,.094,land.g-land.r)*(1.-smoothstep(.06,.16,land.b-land.g));
       float light=clamp(land.g*1.97,.4,1.);
       float t=texture2D(turf,p*.32).g;

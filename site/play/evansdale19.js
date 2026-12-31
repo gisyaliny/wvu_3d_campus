@@ -410,11 +410,11 @@ export function evansdale19(b,world,k,paint){
     // Each cross-section is joined to its neighbour by a pitched roof
     // and vertical end closures. Sloped gables share the actual rise.
     const point=(u,v,y)=>{const [x,z]=p(u,v);return [x,y,z]};
-    function pitch(a,b){
+    function pitch(a,b,tint=0x8194a7){
       const down=([x,,z])=>[x,s.eave,z];
       const end=(l,h)=>k.quad('brick',down(l),down(h),h,l,brick,8,2.7);
       for(let j=1;j<a.length;j++){
-        k.quad('slate',a[j-1],b[j-1],b[j],a[j],0xa7a7a5,14,7);
+        k.quad('slate',a[j-1],b[j-1],b[j],a[j],tint,14,7);
         end(a[j-1],a[j]);end(b[j],b[j-1]);
       }
       for(const j of [0,a.length-1])end(a[j],b[j]);
@@ -424,10 +424,10 @@ export function evansdale19(b,world,k,paint){
     pitch(spine(-.22),spine(132.94));
     const [lo,hi,y,a]=s.north;
     const east=x=>[-.33,lo,hi,20].map(v=>point(x,v,y-a*Math.max(0,lo-v,v-hi)));
-    pitch(east(17),east(47.76));
+    pitch(east(17),east(47.76),0xe4e4e4);
     const [v,level,g]=s.south;
     const west=x=>[110.3,v,131].map(z=>point(x,z,level-g*Math.abs(z-v)));
-    pitch(west(-22.48),west(5.81));
+    pitch(west(-22.48),west(5.81),0xe4e4e4);
     for(const t of s.stairs){
       const top=rect(t);
       k.roof(top,s.eave,block);

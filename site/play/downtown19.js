@@ -14,6 +14,7 @@ export function downtown19(b,world,k,paint){
   const side=(a,b)=>k.edge(plan([a,b]),0),axis=side([-1,0],[1,0]);
   const slab=(u,v,y,w,d,t,c)=>axis.box(u,y,-v,w,t,d,c);
   const point=([u,v],y)=>axis.point(u,y,-v);
+  const shingle=h.key==='BoremanSouth'?0x76828d:0xb3acaa;
   const top=(r,y,c=slate)=>k.roof(plan(r),y,c);
   const rect=(l,r,a,b)=>[[l,a],[r,a],[r,b],[l,b]];
   const shift=([x,z],[a,b],f)=>[x+(a-x)*f,z+(b-z)*f];
@@ -86,8 +87,8 @@ export function downtown19(b,world,k,paint){
     const a=mid(A,D),b=mid(B,C),P=point(shift(a,b,inset),t),Q=point(shift(b,a,inset),t);
     const [L,R,S,T]=r.map(x=>point(x,e));
     const span=side(a,b).width/2;
-    k.quad('slate',L,R,Q,P,0xb3acaa,span,3);
-    k.quad('slate',T,S,Q,P,0xb3acaa,span,3);
+    k.quad('slate',L,R,Q,P,shingle,span,3);
+    k.quad('slate',T,S,Q,P,shingle,span,3);
     for(const [x,y,z] of [[L,T,P],[R,S,Q]])k.tri(inset?'slate':'brick',x,y,z,inset?0xaaa9a8:brick,[0,0],[6,0],[3,2]);
   }
   function doorstep(f,x,y,w,depth=.86,n=2){
