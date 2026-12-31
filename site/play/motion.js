@@ -266,15 +266,16 @@ function move(world, player, dx, dz) {
   return true;
 }
 
-export function step(world, player, { forward = 0, turn = 0, sprint = false }, dt) {
+// `pace` is the speed on foot without Shift. The route tests keep the faster one.
+export function step(world, player, { forward = 0, turn = 0, sprint = false, pace = 3.4 }, dt) {
   if (!(dt > 0)) return;
   // Bound catch-up after a suspended tab and keep travel below the body radius.
   const elapsed = Math.min(dt, 0.25);
   const ticks = Math.ceil(elapsed * 60);
   const h = elapsed / ticks;
   const bike = player.bike;
-  const top = bike ? (sprint ? 13 : 9) : (sprint ? 6 : 3.4);
-  let target = clamp(forward, -1, 1) * (forward < 0 ? 2.2 : top);
+  const top = bike ? (sprint ? 13 : 9) : (sprint ? 6 : pace);
+  let target = clamp(forward, -1, 1) * (forward < 0 ? Math.min(2.2, top) : top);
   const steering = clamp(turn, -1, 1);
   for (let i = 0; i < ticks; ++i) {
     const braking = player.speed * target < 0 || Math.abs(player.speed) > Math.abs(target);

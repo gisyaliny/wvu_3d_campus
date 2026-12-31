@@ -103,12 +103,14 @@ export function buildBeechurst({route,world,low,add,geometry,mats,car}){
       for(const k of both){
         const mid=[(a[0]+b[0])/2+(N[h][0]+N[j][0])*.8*k,(a[1]+b[1])/2+(N[h][1]+N[j][1])*.8*k];
         if(high){
-          strip(k*1.12,-.34,k*1.12,-deep,dark);strip(k*.92,-deep,k*1.32,-deep,lip);
+          const painted=!covered(name,...[0,1].map(m=>(a[m]+b[m])/2+(N[h][m]+N[j][m])*.8*k),a[2])&&k*N[h][0]<-.25;
+          strip(k*(painted?1.6:1.12),-.34,k*(painted?1.6:1.12),-deep,painted?0xc9b7a0:dark);strip(k*.92,-deep,k*1.32,-deep,lip);
           if(!low)strip(k*.92,.04-deep,k*1.32,.04-deep,lip);
         }
         if(covered(name,...mid,a[2]))continue;
         strip(k*1.42,.36,k*1.42,0,dark);strip(k*1.42,.36,k*1.62,.36,lip);
-        strip(k*1.62,.36,k*1.62,-.34,rust);
+        // The faces towards the river are painted, those towards campus rusted (photos 7 and 12).
+        strip(k*1.62,.36,k*1.62,-.34,k*N[h][0]<-.25?0xd3c2ab:rust);
         strip(k*1.63,.05,k*1.63,.11,lip);
         strip(k*1.4,.2,k*1.4,.27,0xaaa89f);
       }
@@ -172,6 +174,11 @@ export function buildBeechurst({route,world,low,add,geometry,mats,car}){
     }
   }
   for(const r of rings)railing(r);
+  // White drums on the junction, in two aerial photographs of different years.
+  for(let i=0;i<6;i++){
+    const x=-127.4-i*.56,z=-16.2-i*.88,y=270.05;
+    tube([x,y,z],[x,y+.92,z],.3,0xd9d3c6,low?6:10);tube([x,y+.92,z],[x,y+.95,z],.31,0xb9b2a4,low?6:10);
+  }
 
   // Retaining walls and copings.
   for(const wall of walls51)for(let i=1;i<wall.length;i++){
@@ -224,13 +231,18 @@ function station({hall,low,geometry,mats,ground,mainAt}){
       solid(u-.2,u+.2,v0+.3,v1-.3,floor51-.85,floor51-.42,stone,cement);
       solid(u-.16,u+.16,.35,D-.35,roof51.top-.92,roof51.top-.5,0x77756f);
     }
-    // Roof: pale membrane, white edge in two steps, dark soffit.
+    // Roof: dark weathered membrane with rust stains, white edge in two steps, dark soffit.
     const T0=roof51.top;
     solid(0,L,0,D,T0-.24,T0,white);
-    quad(P(.16,.16,T0+.012),P(L-.16,.16,T0+.012),P(L-.16,D-.16,T0+.012),P(.16,D-.16,T0+.012),0xd6d3ca);
+    quad(P(.16,.16,T0+.012),P(L-.16,.16,T0+.012),P(L-.16,D-.16,T0+.012),P(.16,D-.16,T0+.012),0x55585a);
+    // Ponding stains, larger along the edge the water runs to.
+    for(let i=0;i<14;i++){
+      const u=1.4+(L-5)*((i*.618)%1),v=i%3?D-1.1-(i*.37%1)*1.6:1+(i*.53%1)*(D-3),w=.7+(i*.71%1)*1.9,h=.25+(i*.43%1)*.55;
+      quad(P(u,v,T0+.015),P(u+w,v+.1,T0+.015),P(u+w*.8,v+h,T0+.015),P(u+w*.15,v+h*.8,T0+.015),i%4?0x655f59:0x6d5344);
+    }
     solid(.13,L-.13,.13,D-.13,T0-roof51.fascia,T0-.24,trim);
     solid(.3,L-.3,.3,D-.3,T0-.52,T0-roof51.fascia,0x6f6d68);
-    for(let u=6;u<L-2;u+=7.6)quad(P(u,.2,T0+.018),P(u+.05,.2,T0+.018),P(u+.05,D-.2,T0+.018),P(u,D-.2,T0+.018),0xc2bfb6);
+    for(let u=6;u<L-2;u+=7.6)quad(P(u,.2,T0+.018),P(u+.05,.2,T0+.018),P(u+.05,D-.2,T0+.018),P(u,D-.2,T0+.018),0x45484a);
     const [ku,kv]=p.skylight;
     solid(ku-.75,ku+.75,kv-.55,kv+.55,T0,T0+.2,white);solid(ku-.62,ku+.62,kv-.42,kv+.42,T0+.2,T0+.34,0x4e5558);
     for(const [u,v] of p.boxes)solid(u-.36,u+.36,v-.3,v+.3,T0+.05,T0+.36,0x4a4d4f);

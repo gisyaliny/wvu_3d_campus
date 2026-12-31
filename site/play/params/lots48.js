@@ -137,6 +137,8 @@ export const lots48=[
   {bounds:[-242,-194,-168,-97],lines:[['hall','lot',asphalt48[0]],...riverside]},
   {bounds:[-161,-213,-118,-132],lines:[['brooks','lot',asphalt48[1]],...campusDrive]},
   {bounds:[-180,-69,-152,-22],lines:[['reynolds','pave',asphalt48[2]],...reynolds]},
+  // Bark on the bank below the guideway at the corner of the loop road.
+  {bounds:[-134,-33,-108,-9],lines:[['loop-bank','bed',[[-112.4,-26.3],[-118.2,-18.5],[-126.6,-12.6],[-129.2,-20.2],[-130.8,-30.4],[-120,-31]]]]},
   {bounds:[-184,118,-140,190],lines:[['south','lot',asphalt48[3]],...south52]},
   {bounds:[-217,-46,-150,99],lines:[['bank49','grass',slope49],['bank49','walk',trail49],['terrace49','pave',plaza49],...lines('terrace49','grass',lawns),...lines('terrace49','bed',beds49)]},
 ];

@@ -332,7 +332,18 @@ function guideway(route,world,low,add,mats) {
         const [x,y,z]=p(0,0), bottom=world.heightAt(x,z)-.55, h=y-.88-bottom;
         if(h>0){
           box(x,bottom+h/2,z,1.074,h,1.074,concrete);
-          if(h>.52)box(x,y-1.134,z,1.89,.522,1.889,0x868279);
+          if(steelwork&&h>2.6){
+            // Hammerhead over the lot south of the station, as in the aerial photograph.
+            const A=section(d-.8),B=section(d+.8),top=-.92,rows=[[-2.9,-1.35],[-.75,-2.2],[.75,-2.2],[2.9,-1.35]];
+            for(let i=1;i<rows.length;i++){
+              const [l,a]=rows[i-1],[r,b]=rows[i];
+              for(const s of [A,B])quad(s(l,top),s(r,top),s(r,b),s(l,a),concrete);
+              quad(A(l,a),A(r,b),B(r,b),B(l,a),0x7c756b);
+            }
+            for(const e of both)quad(A(e*2.9,top),B(e*2.9,top),B(e*2.9,-1.35),A(e*2.9,-1.35),0x968f84);
+            quad(A(-2.9,top),A(2.9,top),B(2.9,top),B(-2.9,top),0xa39d92);
+          }
+          if(h>.52&&!(steelwork&&h>2.6))box(x,y-1.134,z,1.89,.522,1.889,0x868279);
           if(h>2)box(x,bottom+.405,z,1.451,.81,1.45,0x877f73);
         }
       }

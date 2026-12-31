@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {bicycle} from './rider.js';
+import {bicycle53} from './vehicles53.js';
 
 const stations=['circle','way_154926873','way_118545858','way_1204559522',
   'way_117906318','way_118536396','way_154926887','way_154927057'];
@@ -9,11 +9,12 @@ const pads={way_1204559522:[-152.6,-19.4,-.2],way_154926887:[209.54,-15.95,-.344
 
 // Game-only cycle stands. Keep their approach clear of the tour viewpoints.
 export function createRacks(scene,world,nav,nearRoad) {
-  const stands=[], material=new T.MeshLambertMaterial({vertexColors:true});
+  const stands=[];
   const steel=new T.MeshLambertMaterial({color:'#284461'});
   const arch=new T.TorusGeometry(.36,.034,6,16,Math.PI);
   const foot=new T.CylinderGeometry(.034,.034,.8,7);
-  const model=bicycle(new T.Group(),material).bike;
+  const cycle=bicycle53(new T.Group(),'#d9a21f',1),model=cycle.bike;
+  cycle.setStand(1);
   const t=(zh,en,cn)=>zh?cn:en;
   for(const id of stations){
     const p=nav.places.find(v=>v.id===id);
@@ -47,7 +48,7 @@ export function createRacks(scene,world,nav,nearRoad) {
       }
       const parked=model.clone();
       parked.position.x=.16;
-      parked.rotation.z=.12;
+      parked.rotation.z=.06;
       site.add(parked);
       scene.add(site);
       stands.push({...approach,kind:'rack',id:'rack-'+id,parked,site,yaw,

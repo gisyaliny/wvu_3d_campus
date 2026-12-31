@@ -32,6 +32,12 @@ export function buildBeamStreet(scene,world,{box,post,leaf},low,textures){
         r*1.69,h*.66,1,k%3?tone:0x879941,a,l-.5);
     }
   }
+  // Planted roof of Brooks Hall: tall shrubs along the upper wall, low growth
+  // towards the parapet (aerial photograph from the north).
+  for(let i=0;i<(low?14:34);i++){
+    const tall=i%5<3,t=(i*.618)%1,w=(i*.377%1),x=-101.5-13*t,z=-21.6-10*t*t-(tall?w*4.4:5.5+w*5);
+    shrub(x,z,tall?1.9+w*.9:.7,tall?1.7+w*.6:1.1,brooks.top-g(x,z),tall?0x6f8a3a:0x5c7434);
+  }
   // Power crossarms, insulators and a separate lower cable bundle. The
   // two spans passing under the steelwork use a lower attachment.
   const cable=(a,b,r,drop)=>{
@@ -452,6 +458,9 @@ export function buildBeamStreet(scene,world,{box,post,leaf},low,textures){
       pos.push(x,g(x,z)+.052,z);
       uv.push(x*.278,z*.278);
       const color=new T.Color(p).lerp(new T.Color(q),j/m).multiplyScalar(.97+.082*Math.sin(x*z));
+      // Shredded bark instead of lawn below the guideway (aerial photograph).
+      // The verge shader lifts tints by about half, hence the dark values.
+      if(z>-33&&z<-9&&sections.length%2===0)color.setRGB(.062,.044,.03).multiplyScalar(.8+.4*Math.abs(Math.sin(x*7.3+z*5.1)));
       rgb.push(color.r,color.g,color.b);
       if(i&&j)idx.push(k-m-2,k-1,k,k,k-m-1,k-m-2);
     }

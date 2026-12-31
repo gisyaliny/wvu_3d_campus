@@ -114,6 +114,31 @@ function crossingGround({x0,z0,terrain:{cols,rows,heights}},building){
   }
 }
 
+// The laser finds the tops of trees but splits closed canopy into thin spires,
+// 33 m tall and 1.4 m wide. Give a crown the usual width for its height, as far
+// as walls and tracks leave room. Trunks stay where they were measured.
+export function crowns(buildings,clear){
+  const cells=new Map(),key=(x,z)=>Math.floor(x/16)+4096*Math.floor(z/16),reach=5.5;
+  for(const {ring} of buildings)ring.forEach((a,i)=>{
+    const b=ring[(i+1)%ring.length];
+    for(let x=Math.floor((Math.min(a[0],b[0])-reach)/16);x<=Math.floor((Math.max(a[0],b[0])+reach)/16);x++)
+      for(let z=Math.floor((Math.min(a[1],b[1])-reach)/16);z<=Math.floor((Math.max(a[1],b[1])+reach)/16);z++){
+        const k=x+4096*z;if(!cells.has(k))cells.set(k,[]);
+        cells.get(k).push([a,b]);
+      }
+  });
+  return tree=>{
+    const [x,z,h,r,...rest]=tree;let R=Math.min(reach,.3*h);
+    if(R<=r)return tree;
+    for(const [[a,b],[c,d]] of cells.get(key(x,z))??[]){
+      const t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2||1)));
+      R=Math.min(R,Math.hypot(a+(c-a)*t-x,b+(d-b)*t-z)-.4);
+    }
+    while(R>r&&!clear([x,z,h,R]))R-=.6;
+    return R>r?[x,z,h,R,...rest]:tree;
+  };
+}
+
 function registerCrossing(b){
   if(b.id!==crossingId)return b;
   return {...b,sourceRing:b.sourceRing??b.ring,ring:calibratedCrossingRing(b)};
@@ -294,6 +319,7 @@ export function mergeRegion(core,region,cityWide=false){
     }
   }
   if(region.inset)data.fine=ground48;
+  data.trees=data.trees.map(crowns(data.buildings,clearTrack));
   const world=createWorld(data);
   return {data,world,prt};
 }

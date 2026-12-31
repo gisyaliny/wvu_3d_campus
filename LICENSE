@@ -1,21 +1,39 @@
-MIT License
+WVU-3D / Almost Heaven
+Copyright (c) 2026 Yalin (Eric) Yang. All rights reserved.
 
-Copyright (c) 2026 Eric Yang and GeoPro3D contributors
+1. You may visit and play the published site, and read this repository on
+   GitHub, as GitHub's Terms of Service allow.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. Everything else needs the author's written permission first. This includes
+   copying, running, modifying, translating, merging, redistributing, selling
+   or publishing the code, models, parameters, textures or documents of this
+   project, in whole or in part, using them in teaching material, research or
+   another product, and using them to train or evaluate machine learning
+   models.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. To ask, open an issue at https://github.com/gisyaliny/wvu_3d_campus/issues
+   and say who you are, which parts you need and what for. No answer means no
+   permission.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+4. Material by others keeps its own terms, which this file neither narrows nor
+   extends. It is listed in README.md and site/play/world/README.md, among it:
+   - OpenStreetMap data and the databases derived from it: ODbL 1.0
+   - Character movement, car models and bicycle of Emory Virtual Campus by
+     Xiao Huang: used with the author's permission, ask that author
+   - Microsoft Rocketbox figures, Three.js: MIT
+   - Gait data by Fukuchi et al., Google Scanned Objects: CC BY 4.0
+   - Mapillary photographs: CC BY-SA 4.0
+   - Poly Haven, ambientCG and Mesh2Motion assets: CC0 1.0
+   - USGS and USDA data: public domain
+   - GeoPro3D and parts taken from it, including rules/wvu.gpr: MIT,
+     Copyright (c) 2026 Eric Yang and GeoPro3D contributors
+
+5. Versions of this repository published before this file replaced the MIT
+   License remain available under the MIT License to those who received them.
+
+6. West Virginia University names and marks belong to the university. This is
+   an independent project and is not endorsed by it.
+
+THE PROJECT IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM THE PROJECT OR ITS USE.

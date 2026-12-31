@@ -1,7 +1,8 @@
 import {cityLines,groupPlatforms,lineName,routes33 as ROUTE_SPECS} from './transit33.js';
 import * as T from './vendor/three.module.min.js';
 import {distance, facing, walkingPaths, shuttleLines} from './life-paths.js';
-import {students, fixtures, shuttle} from './life-models.js';
+import {fixtures, shuttle} from './life-models.js';
+import {createCrowd,present} from './people53.js';
 
 const studentNames=['Ari','Maya','Theo','Sam','Lena','Jules','Leo','Avery','Kim','Jay','Rin','Noah','Finn','Tess','Hana','Bo'];
 const clamp=T.MathUtils.clamp;
@@ -145,7 +146,10 @@ function drive(bus,dt,world,peers=[],stopRequested=false) {
 export function createLife(scene,data,world,nav,low=false,library) {
   const crowd=makeCrowd(data,world,low);
   const partner=crowd[0];
-  const people=students(scene,crowd.length),closePeople=[];
+  // Everybody in sight is drawn with the same bodies; only their level of
+  // detail changes with the distance.
+  partner.disc=true;
+  const people=createCrowd(scene,low?40:96),seen=[];
   const benches=[[30,-59,-1.92],[35,-75,-1.23],[4,-68,-1.32],[-6,-73,1.38],
     [13,-86,2.82],[39,-65,-1.99],[48,-25,-1.54],[-14,2,-.26]]
     .map(([x,z,yaw])=>({x,z,yaw})).filter(s=>world.canStand(s.x,s.z));
@@ -347,6 +351,7 @@ export function createLife(scene,data,world,nav,low=false,library) {
   }
 
   function animateDisc(p,dt,zh) {
+    disc.visible=present(partner); // its holder may still be on the way
     if(mode!=='disc') {
       const c=Math.cos(partner.yaw),s=Math.sin(partner.yaw);
       disc.position.set(partner.x+(.288*s-.24*c)*partner.scale,partner.y+1.14*partner.scale,
@@ -389,20 +394,14 @@ export function createLife(scene,data,world,nav,low=false,library) {
       }
     }
     people.start();
-    closePeople.length=0;
+    seen.length=0;
     for(const a of crowd) {
       animateStudent(a,p,world,dt,elapsed);
       const d=distance(a,viewer);
-      if(d<(low?12:24)){
-        a.cameraDistance=d;
-        closePeople.push(a);
-      }else if(d<(low?78:132))people.draw(a,elapsed,d<(low?18:33),false);
+      if(d<(low?78:132)){a.cameraDistance=d;seen.push(a);}
     }
-    closePeople.sort((a,b)=>a.cameraDistance-b.cameraDistance);
-    for(let i=0;i<closePeople.length;i++){
-      const a=closePeople[i];
-      people.draw(a,elapsed,true,a.cameraDistance<(low?8:15),i<(low?5:12));
-    }
+    seen.sort((a,b)=>a.cameraDistance-b.cameraDistance);
+    for(const a of seen)people.draw(a,elapsed,low?a.cameraDistance*1.6:a.cameraDistance);
     people.finish();
     return animateDisc(p,dt,zh)||message;
   }

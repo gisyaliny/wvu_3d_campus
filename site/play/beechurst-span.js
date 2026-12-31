@@ -38,6 +38,8 @@ export function beamBay(rows,d,run,a,b,quad,tube,low,open){
   const strip=(u,h,v,y,tint)=>quad(a(u,h),b(u,h),b(v,y),a(v,y),tint);
   strip(-3.22,slab,3.22,slab,0x302a2b);
   for(const s of signs){
+    // The river side of the line past the station is painted a pale tan.
+    const pale=s<0&&d>-62,skin=pale?0xc3b19b:web,bar1=pale?0xb9a690:plate,cap=pale?0xcdbda8:lip;
     const l=open?3.22:widthAt(rows,d-run,s),r=open?3.22:widthAt(rows,d,s);
     const at=(p,w)=>(u,h)=>p(s*(w+u),h);
     const start=at(a,l),end=at(b,r);
@@ -68,17 +70,17 @@ export function beamBay(rows,d,run,a,b,quad,tube,low,open){
       wing(-.04,-.25,-.04,-1.1,dark);
     }
     if(open?.(s))continue;
-    wing(-.24,-.07,.16,-.07,lip);
-    wing(.16,-.07,.16,slab,plate);
-    wing(0,slab,0,edge,web);
+    wing(-.24,-.07,.16,-.07,cap);
+    wing(.16,-.07,.16,slab,bar1);
+    wing(0,slab,0,edge,skin);
     wing(-.18,edge,.18,edge,dark);
-    wing(.18,edge,.18,edge+.08,lip);
+    wing(.18,edge,.18,edge+.08,cap);
     wing(-.18,edge,-.18,edge+.08,lip);
     // Open rails in place of the opaque parapet. A narrow shoulder
     // leaves the tie brackets readable against the sky.
     for(const h of low?[.14,S.rail]:[.14,.37,S.rail]){
-      wing(.24,h-.045,.24,h+.043,plate);
-      wing(.18,h+.043,.27,h+.043,lip);
+      wing(.24,h-.045,.24,h+.043,bar1);
+      wing(.18,h+.043,.27,h+.043,cap);
     }
     // Interpolate brackets on the same chord as the web, including low LOD.
     const n=Math.max(1,Math.round(run/S.post));

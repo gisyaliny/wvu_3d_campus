@@ -3,6 +3,7 @@
 import * as T from './vendor/three.module.min.js';
 import {aspect,laneLayout} from './params/streets.js';
 import {cars48} from './params/lots48.js';
+import {info53,night53,shape,vehiclePaint} from './vehicles53.js';
 
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -10,7 +11,7 @@ const wheelbase=2.7,half=[.92,2.25],CELL=96;
 // Cruising speed in m/s and how strongly through traffic prefers each class.
 const kinds={motorway_link:[13,2],trunk:[15,6],trunk_link:[11,2],primary:[13,6],primary_link:[10,2],
   secondary:[13,5],secondary_link:[10,2],tertiary:[11,4],tertiary_link:[9,2],unclassified:[10,1.5],residential:[8.5,1]};
-const paints=['#e9ebea','#22262b','#8d959b','#b8bfc4','#14365f','#7c1f22','#d9a62c','#3d5a4a','#5d6670'];
+const paints=['#d2d3d2','#1d1f21','#5a5c5e','#9b9d9f','#d2d3d2','#243b66','#1d1f21','#83181c','#9b9d9f','#31403f','#72706a','#5a5c5e'];
 
 // Every shared OSM vertex is a junction. Each direction of travel is a lane.
 export function streetGraph(roads){
@@ -57,87 +58,78 @@ function nextLane(l,random){
   return ways.find(([,w])=>pick<=w)?.[0]??l.reverse;
 }
 
-function geometry(){
-  const parts=[];
-  const add=(geo,tint)=>{
-    const g=geo.index?geo.toNonIndexed():geo,c=new T.Color(tint),n=g.attributes.position.count;
-    const colour=new Float32Array(n*3);
-    for(let i=0;i<n;i++)c.toArray(colour,i*3);
-    g.setAttribute('color',new T.BufferAttribute(colour,3));
-    parts.push(g);
-  };
-  const box=(tint,w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d).translate(x,y,z),tint);
-  // Side profiles run nose (-z) to tail. Extrusion is across the car.
-  const side=(points,width,tint)=>{
-    const g=new T.ExtrudeGeometry(new T.Shape(points.map(([z,y])=>new T.Vector2(-z,y))),
-      {depth:width-.12,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2});
-    add(g.translate(0,0,-(width-.12)/2).rotateY(Math.PI/2),tint);
-  };
-  const merge=()=>{
-    const out=new T.BufferGeometry();
-    for(const [name,size] of [['position',3],['normal',3],['color',3]]){
-      const all=new Float32Array(parts.reduce((n,g)=>n+g.attributes.position.count*size,0));
-      let at=0;
-      for(const g of parts){all.set(g.attributes[name].array,at);at+=g.attributes[name].array.length;}
-      out.setAttribute(name,new T.BufferAttribute(all,size));
-    }
-    parts.length=0;
-    return out;
-  };
-  side([[-2.2,.38],[-2.22,.72],[-1.95,.86],[-.95,.98],[1.6,1.02],[2.15,.98],[2.22,.6],[2.15,.38]],1.8,'white');
-  side([[-.42,1.36],[-.25,1.45],[.95,1.45],[1.2,1.37]],1.38,'white');
-  const paint=merge();
-  side([[-1.05,.95],[-.38,1.39],[1.12,1.39],[1.8,.97]],1.46,'#17222b');
-  box('#1b1d20',1.74,.2,4.3,0,.36,0);
-  for(const x of [-.8,.8])for(const z of [-1.38,1.32]){
-    add(new T.CylinderGeometry(.335,.335,.23,16).rotateZ(Math.PI/2).translate(x,.335,z),'#141518');
-    add(new T.CylinderGeometry(.2,.2,.25,10).rotateZ(Math.PI/2).translate(x,.335,z),'#a9afb3');
-  }
-  for(const x of [-.62,.62]){
-    box('#f6f2dd',.4,.13,.08,x,.69,-2.27);
-    box('#a51d1c',.42,.14,.08,x,.77,2.26);
-  }
-  box('#e8e6da',.32,.15,.05,0,.56,2.28);
-  return [paint,merge()];
-}
+// Who drives and who only stands, with the share of each in ten or so.
+const driven=['sedan','csuv','sedan','csuv','ev','csuv','pickup','sedan','ev','csuv'];
+const stood=['csuv','sedan','lsuv','hatch','csuv','sedan','ev','minivan','csuv','pickup','sedan','hatch','lsuv'];
 
-// Cars standing in marked bays. They share the traffic model and never move.
-function standCars(scene,shapes,material,world,low){
-  const pose=new T.Object3D();pose.rotation.order='YXZ';
-  for(const [k,geo] of shapes.entries()){
-    const mesh=new T.InstancedMesh(geo,material,cars48.length);
-    mesh.name='Parked cars';mesh.castShadow=!low;mesh.receiveShadow=true;
-    cars48.forEach(([x,z,yaw],i)=>{
-      const s=Math.sin(yaw)*1.35,c=Math.cos(yaw)*1.35,a=world.groundAt(x+s,z-c),b=world.groundAt(x-s,z+c);
-      pose.position.set(x,(a+b)/2+.02,z);pose.rotation.set(Math.atan2(a-b,2.7),-yaw,0);
-      pose.scale.set(1,1+(i*5%4)*.055,1);pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix);
-      if(!k)mesh.setColorAt(i,new T.Color(paints[[0,2,1,3,8,0,5,1,3,4,2,0,1][(i*5+(i>>3))%13]]));
-    });
-    scene.add(mesh);
-  }
+// Cars standing in marked bays. They never move, so only a change of place
+// of the viewer sorts them again into near and far models.
+function standCars(scene,world,low){
+  const groups=new Map(),pose=new T.Object3D(),paint=vehiclePaint();pose.rotation.order='YXZ';
+  cars48.forEach(([x,z,yaw],i)=>{
+    const kind=stood[(i*5+(i>>3))%stood.length],info=info53(kind);
+    if(!info)return;
+    const [front,rear]=info.axles,s=Math.sin(yaw),c=Math.cos(yaw);
+    const a=world.groundAt(x-s*front,z+c*front),b=world.groundAt(x-s*rear,z+c*rear);
+    pose.rotation.set(Math.atan2(a-b,rear-front),-yaw,0);
+    pose.position.set(x,b+(a-b)*rear/(rear-front)+.015,z);pose.updateMatrix();
+    const cars=[{matrix:pose.matrix.clone(),name:kind}];
+    if(info.loose)for(const axle of [front,rear])for(const side of [-1,1]){
+      const m=new T.Matrix4().makeRotationY(side<0?Math.PI:0).setPosition(side*info.axles[2],info.axles[3],axle);
+      cars.push({matrix:m.premultiply(pose.matrix),name:kind+':wheel'});
+    }
+    for(const {matrix,name} of cars){
+      if(!groups.has(name))groups.set(name,[]);
+      groups.get(name).push({x,z,matrix,colour:new T.Color(paints[(i*7+(i>>2))%paints.length])});
+    }
+  });
+  const sets=[...groups].map(([name,cars])=>({cars,meshes:[0,1].map(level=>{
+    const mesh=new T.InstancedMesh(shape(name,level),paint,cars.length);
+    mesh.name='Parked cars';mesh.castShadow=!low;mesh.receiveShadow=true;mesh.frustumCulled=false;
+    mesh.setColorAt(0,cars[0].colour);scene.add(mesh);
+    return mesh;
+  })}));
+  let last=null;
+  return eye=>{
+    if(last&&Math.hypot(eye.x-last.x,eye.z-last.z)<4)return;
+    last={x:eye.x,z:eye.z};
+    for(const {cars,meshes} of sets){
+      for(const m of meshes)m.count=0;
+      for(const car of cars){
+        const m=meshes[Math.hypot(car.x-eye.x,car.z-eye.z)<(low?14:38)?0:1],i=m.count++;
+        m.setMatrixAt(i,car.matrix);m.setColorAt(i,car.colour);
+      }
+      for(const m of meshes){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;}
+    }
+  };
 }
 
 export function createDrive(scene,data,world,low=false,{seed=41}={}){
   const random=()=>(seed=seed*16807%2147483647)/2147483647;
   const graph=streetGraph(data.roads),signals=data.streets?.signals??[];
   const count=low?10:30,far=low?170:250;
-  const material=()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.38,metalness:.15});
-  const shapes=geometry();
-  if(data.region?.inset)standCars(scene,shapes,material(),world,low);
-  const meshes=shapes.map(geo=>{
-    const mesh=new T.InstancedMesh(geo,material(),count);
-    mesh.frustumCulled=false; // instances surround the player
-    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); // rewritten every frame
-    mesh.castShadow=!low;mesh.receiveShadow=true;
-    scene.add(mesh);
-    return mesh;
-  });
+  const paint=vehiclePaint(),sortParked=data.region?.inset?standCars(scene,world,low):null;
+  // One mesh for the bodies of each kind and one for its wheels.
+  const fleet={};
+  for(const kind of new Set(driven)){
+    const info=info53(kind);
+    if(!info)continue;
+    const [body,wheel]=[[kind,count],[kind+':wheel',4*count]].map(([name,n])=>{
+      const mesh=new T.InstancedMesh(shape(name,low?1:0),paint,n);
+      mesh.frustumCulled=false; // instances surround the player
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); // rewritten every frame
+      mesh.setColorAt(0,new T.Color());mesh.count=0;
+      mesh.castShadow=!low;mesh.receiveShadow=true;
+      scene.add(mesh);
+      return mesh;
+    });
+    fleet[kind]={body,wheel,axles:info.axles};
+  }
   const cars=Array.from({length:count},(_,i)=>{
-    meshes[0].setColorAt(i,new T.Color(paints[Math.floor(random()*paints.length)]));
-    return {i,mode:'off',x:0,y:0,z:0,yaw:0,speed:0,steer:0,stuck:0,ghost:0};
+    return {i,kind:driven[i%driven.length],colour:new T.Color(paints[Math.floor(random()*paints.length)]),spin:0,mode:'off',x:0,y:0,z:0,yaw:0,speed:0,steer:0,stuck:0,ghost:0};
   });
   let own=null,clock=0;
-  const pose=new T.Object3D();pose.rotation.order='YXZ';
+  const pose=new T.Object3D(),part=new T.Matrix4(),turned=new T.Matrix4();pose.rotation.order='YXZ';
 
   function spawn(car,eye,inner){
     const cx=Math.floor(eye.x/CELL),cz=Math.floor(eye.z/CELL),r=Math.ceil(far/CELL);
@@ -287,7 +279,7 @@ export function createDrive(scene,data,world,low=false,{seed=41}={}){
     return true;
   }
 
-  function update(p,dt,input,{eye=p,people=[],buses=[],paused=false,hide=false}={}){
+  function update(p,dt,input,{eye=p,people=[],buses=[],paused=false,hide=false,night=0}={}){
     let bump=0;
     if(!paused&&dt>0){
       clock+=dt;
@@ -307,20 +299,35 @@ export function createDrive(scene,data,world,low=false,{seed=41}={}){
         else if(car.mode==='traffic')traffic(car,Math.min(dt,.1),obstacles);
       }
     }
+    night53.value=night;sortParked?.(eye);
+    for(const {body,wheel} of Object.values(fleet))body.count=wheel.count=0;
     for(const car of cars){
-      const s=Math.sin(car.yaw)*1.35,c=Math.cos(car.yaw)*1.35;
-      const off=car.mode==='off'||car===own&&hide;
-      const front=off?0:world.heightAt(car.x+s,car.z-c,car.y),rear=off?0:world.heightAt(car.x-s,car.z+c,car.y);
-      pose.position.set(car.x,off?-900:(front+rear)/2+.02,car.z);
-      pose.rotation.set(Math.atan2(front-rear,2.7),-car.yaw,0);
-      pose.scale.setScalar(off?0:1);
+      const model=fleet[car.kind];
+      if(!model||car.mode==='off'||car===own&&hide)continue;
+      const {body,wheel,axles:[front,rear,half_,radius]}=model,s=Math.sin(car.yaw),c=Math.cos(car.yaw);
+      const a=world.heightAt(car.x-s*front,car.z+c*front,car.y),b=world.heightAt(car.x-s*rear,car.z+c*rear,car.y);
+      pose.position.set(car.x,b+(a-b)*rear/(rear-front)+.015,car.z);
+      pose.rotation.set(Math.atan2(a-b,rear-front),-car.yaw,0);
       pose.updateMatrix();
-      for(const mesh of meshes)mesh.setMatrixAt(car.i,pose.matrix);
+      body.setColorAt(body.count,car.colour);body.setMatrixAt(body.count++,pose.matrix);
+      if(!paused)car.spin=(car.spin+car.speed*dt/radius)%(2*Math.PI);
+      // Traffic steers by its yaw rate; the wheels show it.
+      const rate=paused||!dt?0:turn(car.yaw-(car.last??car.yaw))/dt;
+      if(!paused&&dt)car.last=car.yaw;
+      const angle=car===own?car.steer:clamp(Math.atan(rate*(rear-front)/Math.max(2,car.speed)),-.5,.5);
+      car.wheel=(car.wheel??0)+(angle-(car.wheel??0))*Math.min(1,dt*8);
+      for(const axle of [front,rear])for(const side of [-1,1]){
+        part.makeRotationY((axle===front?-car.wheel:0)+(side<0?Math.PI:0)).setPosition(side*half_,radius,axle);
+        part.multiply(turned.makeRotationX(-car.spin*side)).premultiply(pose.matrix);
+        wheel.setColorAt(wheel.count,car.colour);wheel.setMatrixAt(wheel.count++,part);
+      }
     }
-    for(const mesh of meshes)mesh.instanceMatrix.needsUpdate=true;
+    for(const {body,wheel} of Object.values(fleet))for(const m of [body,wheel]){
+      m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;
+    }
     return bump;
   }
   park(cars[0],world.spawn);
   for(const car of cars)if(car.mode==='off')spawn(car,world.spawn,25);
-  return {update,near,enter,exit,cars,graph,meshes,get on(){return !!own;},get car(){return own;}};
+  return {update,near,enter,exit,cars,graph,fleet,get on(){return !!own;},get car(){return own;}};
 }

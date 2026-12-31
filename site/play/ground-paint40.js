@@ -69,7 +69,7 @@ export function paintSurvey(c,list){
   const path=p=>{c.beginPath();p.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b))};
   const fill=(p,color)=>{path(p);c.fillStyle=color;c.fill()};
   const line=(p,color,w=.125)=>{path(p);c.strokeStyle=color;c.lineWidth=w;c.stroke()};
-  const white='#e3ded0',gold='#d9b264',blue='#3f78c4';
+  const white='#e3ded0',gold='#d9b264',blue='#4f8fe6';
   for(const [g,k,p] of list)if(k==='bay'){
     fill(p,'#65666b');line(p,'#65666b',.55);
   }

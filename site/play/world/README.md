@@ -243,16 +243,21 @@ changes with the local ground slope, shade and vegetation in the game.
 Archived engineering references are separate from game assets.
 
 
-R30 / Characters
+People, vehicles and movement
+The movement code, the car models and the bicycle come from Emory Virtual
+Campus by Xiao Huang, used here with the author's permission. They remain the
+author's work and are not covered by this repository's own terms.
+https://github.com/alanhuang116/emory-virtual-campus
+The bodies, clothes and recorded gestures are Microsoft Rocketbox (MIT, below),
+in the version prepared for that project. Colours and vehicle paint are ours.
+Gait curves: Fukuchi, Fukuchi and Duarte, walking and running data sets,
+CC BY 4.0, https://doi.org/10.6084/m9.figshare.5722711 and
+https://doi.org/10.6084/m9.figshare.4543435 (resampled for the game).
+Further clips: Mesh2Motion, CC0 1.0. Backpack: Google Scanned Objects,
+CC BY 4.0, simplified and dyed.
+
 Microsoft Rocketbox Avatar Library, Mar Gonzalez-Franco, Eyal Ofek and contributors.
 https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9
-Adults: Male 06, 04, 09 and Female 08, 05, 01. Original FBX and textures
-converted to a compact 16-joint rig and WebP atlas. WVU-specific fabric
-dyes, bag designs, helmet fit, rider controls and pedestrian animation.
-Reference: Huang Xiao / Emory Virtual Campus, character production notes
-https://github.com/alanhuang116/emory-virtual-campus/blob/95211bbc7ce7622baded09b33ab7d9fd665b5120/docs/credits/characters.md
-No Emory game binaries, animation data or project-specific textures included.
-
 MIT License
 
 Copyright (c) 2020 Microsoft

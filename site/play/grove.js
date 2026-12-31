@@ -130,7 +130,7 @@ function horizonTrees(scene,inventory,lib){
 
 export function grove(scene,data,world,low,lib){
   // R45 photo checks 6403 and 2089, remove two LiDAR returns obscuring the facades.
-  const inventory=data.trees.filter(([x,z])=>!(x===55.75&&z===-87.75||x===-1577&&z===-1091)).map(([x,z,h,r])=>[x,z,h,r,world.heightAt(x,z)]);
+  const inventory=data.trees.filter(([x,z])=>!(x===55.75&&z===-87.75||x===-1577&&z===-1091)).map(([x,z,h,r,colour])=>[x,z,h,r,world.heightAt(x,z),colour]);
   for(const [x,z,h,colour] of world.garden)inventory.push([x,z,h,h*.34,world.heightAt(x,z),colour]);
   const query=treeIndex(inventory);
   const groups=[];

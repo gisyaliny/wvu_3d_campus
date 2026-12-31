@@ -63,7 +63,7 @@ export function landscape(scene,data,world,mosaic,textures,low) {
       vec2 edge=min(central,1.-central)*vec2(900.,700.);
       land=mix(land,texture2D(downtown,central).rgb,smoothstep(0.,5.,min(edge.x,edge.y)));
       land=mix(land,marking.rgb,marking.a*(1.-smoothstep(.30,.48,border)));
-      float green=smoothstep(.012,.094,land.g-land.r);
+      float green=smoothstep(.012,.094,land.g-land.r)*(1.-smoothstep(.06,.16,land.b-land.g));
       float light=clamp(land.g*1.97,.4,1.);
       float t=texture2D(turf,p*.32).g;
       float t2=texture2D(turf,mat2(.8,.6,-.6,.8)*p*.046).g;
@@ -74,7 +74,8 @@ export function landscape(scene,data,world,mosaic,textures,low) {
       vec3 street=land*(.46+texture2D(road,p*.3).rgb*1.45);
       vec3 albedo=mix(street,dirt,smoothstep(.15,.28,land.r));
       albedo=mix(albedo,lawn,green);
-      float stream=smoothstep(.15,.31,land.b-land.r)*smoothstep(.055,.14,land.b-land.g);
+      float stream=smoothstep(.15,.31,land.b-land.r)*smoothstep(.055,.14,land.b-land.g)
+        *(1.-smoothstep(.4,.55,land.b)); // brighter blue is paint on a parking bay
       // Painted creeks and the bed at the edge of the river, same silt as water.js.
       albedo=mix(albedo,vec3(.085,.098,.068)*(.7+.6*t2),stream);
       albedo=mix(albedo,vec3(.82,.88,.96)*(.74+.32*t),snow*mix(.33,.94,green));

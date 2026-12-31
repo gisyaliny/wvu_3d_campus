@@ -176,6 +176,16 @@ export function reynoldsHall(b,world,k,paint){
   near(()=>{
     for(const [s,d,l,h,t] of [[7,-8,2.6,1.2,1.4],[10.6,-7.2,1.6,.9,1.2],[20,-15,2.4,1.5,1.8]])W.north.box(s,B.coping+h/2-.1,d,l,h,t,0xaab0b2);
   });
+  {
+    // Units inside the screen as the aerial from the north shows them, and the
+    // ducts that come through its north and street sides.
+    const [a,b,,e]=screen.ring,at=(u,v)=>[a[0]+(b[0]-a[0])*u+(e[0]-a[0])*v,a[1]+(b[1]-a[1])*u+(e[1]-a[1])*v];
+    const unit=(u,v,w,d,h,tone,y=screen.roof)=>{const [x,z]=at(u,v),f=k.edge([[x-w/2,z],[x+w/2,z]],0);f.box(0,y+h/2,0,w,h,d,tone);
+      if(d>2)for(let i=-1;i<2;i+=2)f.post(i*w/4,y+h+.08,0,.55,.16,0x5a6062);};
+    for(const [u,v,w,d,h,tone] of [[.3,.1,6,3.4,1.15,0xb9bdbd],[.72,.12,3.2,4.6,.95,0xd4d5d1],[.28,.27,5,5.4,.8,0xcfd0cc],[.72,.33,6.2,4,1.2,0xa9afb0],
+      [.3,.47,6.4,3.2,1.05,0xb9bdbd],[.72,.55,3.6,6,.9,0xd4d5d1],[.3,.66,4.4,4.8,1.1,0xa9afb0],[.7,.8,6,3.6,1,0xb9bdbd],[.3,.88,5.2,3,.85,0xcfd0cc]])unit(u,v,w,d,h,tone);
+    for(const [u,v,w,d,h] of [[.3,-.03,2.6,2,1.1],[.62,-.025,1.6,1.8,.9],[1.05,.18,1.5,2.4,1],[1.05,.62,1.5,3,1.1]])unit(u,v,w,d,h,0x9aa1a3,B.coping-.1);
+  }
   // Mark on the upper left of the north wall.
   {
     const f=W.north,[l,r,lo,hi]=[1.55,4.75,280.85,284.05];
@@ -289,6 +299,11 @@ export function reynoldsHall(b,world,k,paint){
       for(let i=1;i<pts.length-1;i++)k.tri('reySeam',pts[0],pts[i],pts[i+1],0x687482,uv(pts[0]),uv(pts[i]),uv(pts[i+1]));
     };
     plane(P.ne,P.se,P.sw,P.hip);plane(P.n,P.ne,P.hip);plane(P.nw,P.n,P.hip);plane(P.sw,P.nw,P.hip);
+    // Raised caps where the planes meet.
+    for(const p of [P.nw,P.n,P.ne,P.sw]){
+      const l=Math.hypot(p[0]-P.hip[0],p[2]-P.hip[2]),n=[-(p[2]-P.hip[2])/l*.13,(p[0]-P.hip[0])/l*.13],q=(o,s)=>[o[0]+n[0]*s,o[1]+.045,o[2]+n[1]*s];
+      k.quad('plain',q(P.hip,1),q(P.hip,-1),q(p,-1),q(p,1),0x8593a1);
+    }
     const side=(right,left)=>{                                    // clockwise order gives right to left from outside
       const a=[left[0],left[2]],b=[right[0],right[2]],f=wall(a,b);
       return {f,skin:(l,r,lo0,lo1)=>{

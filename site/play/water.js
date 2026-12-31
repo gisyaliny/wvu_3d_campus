@@ -105,7 +105,7 @@ export function buildWater(scene,data,world,low){
       uniform vec3 sky,horizon,sunDir,leaf,mist;
       uniform float cloud,day,level,time,haze,wet;
       vec2 slopeAt(vec2 p,float size,vec2 drift){return texture2D(waves,(p-drift*time)/size).rg*2.-1.;}
-      vec4 bank(vec2 p){return texture2D(banks,(p-area.xy)*area.zw);}
+      vec4 bank(vec2 p){return textureLod(banks,(p-area.xy)*area.zw,0.);}
       vec3 air(vec3 d){
         float y=max(0.,d.y);
         vec3 c=mix(horizon,sky,smoothstep(0.,.63,pow(y,.62)));

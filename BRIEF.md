@@ -1,6 +1,6 @@
 # GeoPro3D — editable, evidence-linked 3D city models from open data
 
-**Status:** research prototype, MIT licence; assets CC0 only. Development site: Rue Thiers, Avignon (France).
+**Status:** research prototype; the GeoPro3D library is MIT, this repository is not (see `LICENSE`); assets CC0 only. Development site: Rue Thiers, Avignon (France).
 First transfer: WVU downtown campus, Morgantown (this folder).
 
 ## What it does

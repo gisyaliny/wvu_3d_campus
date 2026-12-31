@@ -48,6 +48,9 @@ $PY site.py           # web version -> site/
 
 ## Sources and licences
 
+Code and models of this project: all rights reserved, see [LICENSE](LICENSE). Ask before you use any of it, by
+[opening an issue](https://github.com/gisyaliny/wvu_3d_campus/issues). Material by others keeps its own terms:
+
 | Layer | Source | Licence |
 |---|---|---|
 | LiDAR (11.3 M points, 15.5 pts/m²) | USGS 3DEP `WV_FEMAR3_Southcentral_B2_2018`, public EPT archive on AWS | public domain |

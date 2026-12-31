@@ -1,6 +1,7 @@
 import {addDetails45} from './details45.js';
 import {addDetails44} from './details44.js';
-import {loadPeople} from './people30.js';
+import {loadPeople,loadCrowd} from './people53.js';
+import {loadVehicles} from './vehicles53.js';
 import * as T from './vendor/three.module.min.js';
 import {arrivalView,explorationLens,followLift,sight} from './params/lens.js';
 import {createRacks} from './racks.js';
@@ -37,7 +38,7 @@ async function loadSurface(key){
   await pic.decode();
 }
 const texturesReady=Promise.all([
-  loadPeople(),
+  loadPeople(),loadVehicles(),
   ...['ground_green','ground_roadway','ground_sidewalk','ground_bank'].map(loadSurface),
   readScenery().then(library=>{
     textures.library=library;
@@ -102,18 +103,19 @@ export async function start() {
   exhibits.visible=false;
   const gallery=createGallery(exhibits,world,nav);
   gallery.exhibits=exhibits;
-  let rider,hello=0;
+  let rider;
   function dress(){
-    hello=2;
     if(rider)scene.remove(rider.root);
 
     rider=riders.get(ui.style);
     scene.add(rider.root);
+    rider.wear();
   }
   dress();
   const panel=$('panel'),pointer=$('pointer'),keys=new Set();
   const stick=$('stick'),knob=stick.firstElementChild;
-  const input={forward:0,turn:0,sprint:false};
+  // A brisk walk. From 2.35 m/s on the figure runs (Gait in people/motion.js).
+  const input={forward:0,turn:0,sprint:false,pace:1.8};
   let drag=null,joy=null,boost=null,first=false,pitch=0,last=0,ready=false,section='',messageTimer;
   let rise=0,poseTime=0,photoPitch=0,photoYaw=0,vertical=0,night=0;
   let strolling=false,cruise=false,lastTap=-Infinity;
@@ -460,22 +462,20 @@ export async function start() {
     input.turn=joy?.turn??(key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'));
     input.sprint=boost!==null || key('ShiftLeft','ShiftRight')===1;
     input.brake=keys.has('Space');
-    if(strolling&&!player.bike&&!ui.photo&&!input.sprint)input.forward*=.42;
+    if(strolling&&!player.bike&&!ui.photo&&!input.sprint)input.forward*=.75;
   }
 
   let boom=4.41;
   // Before setting off, the chosen look stands in front of Woodburn Hall and
   // faces the player. The loading stills (tools/looks47.py) use this view too.
-  const model={...player,bike:false,speed:0,pose:''};
+  const model={...player,bike:false,speed:0,pose:'',still:true};
   function standForPortrait(dt){
     const {x,y,z,yaw}=player,fx=Math.sin(yaw),fz=-Math.cos(yaw);
     const v=arrivalView(camera.aspect,lensSpec);
-    hello=Math.max(0,hello-dt);
-    model.pose=hello>.2?'cheer':'';
     rider.root.visible=true;
     rider.root.position.set(x,y+data.streets.stepLift(x,z,y)+.012,z);
     rider.root.rotation.set(0,Math.PI-yaw+v.turn,0,'YXZ');
-    rider.update(model,dt,0);
+    rider.update(model,dt,0,{...rider.root.position,yaw:yaw-Math.PI-v.turn});
     boom=v.distance;nearPlane(.25);
     camera.position.set(x-fx*v.distance+fz*v.aside,y+v.height,z-fz*v.distance-fx*v.aside);
     camera.rotation.set(0,-yaw,0,'YXZ');
@@ -483,6 +483,7 @@ export async function start() {
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.updateMatrixWorld();
   }
+  const ground=(x,z,y)=>world.heightAt(x,z,y)+data.streets.stepLift(x,z,y)+.012;
   function follow(dt) {
     if(!ready){standForPortrait(dt);return;}
     const {x,y,z,yaw,bike}=player, bus=life.mode==='bus', car=drive.on;
@@ -494,7 +495,7 @@ export async function start() {
     const tread=bus?0:data.streets.stepLift(x,z,y);
     rider.root.position.set(x,y+tread+.012+(player.jump||0),z);
     rider.root.rotation.set(bike?slope:0,-yaw,0,'YXZ');
-    rider.update(player,dt,input.turn);
+    rider.update(player,dt,input.turn,{x,y:y+tread+.012,z,yaw,ground});
     let max=0;
     if(!first) {
       const limit=bus?9.31:car?7.6:lensSpec.boom*(1-narrow);
@@ -652,7 +653,7 @@ export async function start() {
     }
     const away=rail.active||bridge.active;
     drive.update(player,dt,ready&&!away?input:{},{eye:away||ui.photo?camera.position:player,
-      people:life.crowd,buses:life.fleet,paused,hide:first&&!ui.photo});
+      people:life.crowd,buses:life.fleet,paused,hide:first&&!ui.photo,night});
     if((rail.active||bridge.active||ui.photo)&&camera.projectionMatrix.elements[9]!==0)camera.updateProjectionMatrix();
     if(rail.active){rider.root.visible=false;rail.draw(dt);}
     else if(bridge.active){rider.root.visible=false;bridge.draw(dt,input);}
@@ -713,4 +714,5 @@ export async function start() {
     enter(false,false);view();warp({x,z,yaw:degrees*Math.PI/180,pitch,id:location.hash.slice(1)});
   }
   frame(performance.now());
+  loadCrowd();
 }
