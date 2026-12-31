@@ -1,4 +1,5 @@
 // Outlines read off the 2026 county orthophoto and the street panoramas, metres: docs/game/site58.md.
+import {plaza59} from '../stadium59.js';
 // The parking deck beside the Mountainlair. Its roof is the plaza with the court and the turf.
 export const deck58={
   top:295.72,rail:1.05,
@@ -69,7 +70,7 @@ const alley={bounds:bounds(78,226,122,282),lines:[
   ['58','gravel',[[98.6,237],[103.6,229],[109,232.6],[108.6,236],[104.6,239.4],[100.8,239.4]]],
   ['58','gravel',[[81.4,255.4],[84.8,249.8],[88.6,252],[86.8,257],[84.4,258]]],
 ]};
-export const patches58=[plaza,coliseum,birch,alley];
+export const patches58=[plaza,coliseum,birch,alley,plaza59];
 
 export const furniture58={
   // Knee-high steel posts at the Rec Center crossing.

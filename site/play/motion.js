@@ -13,6 +13,7 @@ import {concourseLayers} from './params/reynolds-walk.js';
 import {downtownLayers} from './params/downtown17.js';
 import {downtown18Layers} from './params/downtown18.js';
 import {residenceLayers} from './params/residence18.js';
+import {stadiumSteps} from './stadium59.js';
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const CELL = 16;
@@ -221,7 +222,7 @@ export function createWorld(data) {
   const {heightAt:floor,obstacleAt:base}=data.region?.inset?residenceLayers(downtown18Layers(prior)):prior;
   const courts=data.courts20?courtSurfaces(floor,groundAt):floor;
   const cityFloor=data.arnold20?arnoldFloor(data.arnold20,courts):courts;
-  const heightAt=data.courtBank&&data.region?.inset?rampSurface(cityFloor):cityFloor;
+  const heightAt=stadiumSteps(data.courtBank&&data.region?.inset?rampSurface(cityFloor):cityFloor);
   const obstacleAt=data.streetObjects?.length?streetObstacles(data.streetObjects,groundAt,base):base;
   const canPave = (x,z,y) => !base(x,z,y);
   const canStand = (x, z, y) => !obstacleAt(x, z, y);
