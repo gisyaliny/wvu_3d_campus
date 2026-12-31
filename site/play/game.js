@@ -24,6 +24,7 @@ import {preferences, settings, ambience} from './settings.js';
 import {createRoute} from './route.js';
 import {stairCamera} from './params/steps.js';
 import {createMeter} from './benchmark.js';
+import {openVisit,slim} from './steady56.js';
 
 const $=id=>document.getElementById(id);
 const clamp=T.MathUtils.clamp;
@@ -51,13 +52,34 @@ const dataRequest=fetch('./world/campus.json').then(res=>{
   return res.json();
 });
 
+// Tells the loading screen what comes next and lets it be drawn. A hidden page draws nothing.
+async function stage(share,en,zh){
+  globalThis.rideLoad?.stage(share,en,zh);
+  await new Promise(go=>{const late=setTimeout(go,90);requestAnimationFrame(()=>setTimeout(()=>{clearTimeout(late);go();},0));});
+}
+
 export async function start() {
+  const visit56=openVisit();
   const [core,region]=await Promise.all([dataRequest,readRegion(),image.decode(),texturesReady]);
   const canvas=$('game');
-  const low=matchMedia('(pointer: coarse)').matches;
-  const renderer=new T.WebGLRenderer({canvas,antialias:!low,powerPreference:'high-performance'});
+  const low=matchMedia('(pointer: coarse)').matches||visit56.light;
+  const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
   const camera=new T.PerspectiveCamera(72,1,.075,low?sight.touch:sight.far);
+  let whereabouts=()=>null,lost=false;
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();lost=true;
+    // The card's memory is gone, and with it the page's only copy of most meshes. Start again
+    // in the light version at the same place. Twice at most, then leave it to the visitor.
+    if(visit56.fall(whereabouts())){
+      globalThis.rideLoad?.cover('Graphics were interrupted. Taking you back…','图形渲染中断，正在带你回到原处…');
+      setTimeout(()=>location.reload(),1200);
+    }else globalThis.rideLoad?.cover('The graphics card ran out of memory. Close other 3D pages, then reload.','显卡内存不足。请关闭其他 3D 网页，再重新加载。',true);
+  });
+  addEventListener('pagehide',()=>visit56.leave());
+  document.addEventListener('visibilitychange',()=>document.hidden?visit56.leave():visit56.back());
+  await stage(0,'Joining terrain, roads and buildings','拼合地形、道路和建筑');
   const {data,world,prt}=mergeRegion(core,region,true);
+  await stage(.08,'Preparing the people','准备人物');
   const player=createPlayer(world);
   player.bike=true;
   const route=createRoute(world.stops,()=>localStorage);
@@ -84,12 +106,11 @@ export async function start() {
     portraits.push(canvas.toDataURL('image/png'));
     studio.remove(avatar.root);
   }
-  const {scene,light,places,present}=createScene(renderer,data,world,image,low,textures);
+  const {scene,light,places,present}=await createScene(renderer,data,world,image,low,textures,
+    share=>stage(.12+.36*share,share<.5?'Laying out streets and lawns':share<.7?'Planting trees':'Building the halls',share<.5?'铺设街道和草地':share<.7?'种植树木':'建造校舍'));
   addDetails44(scene);
   addDetails45(scene);
-  // Queue shader compilation while navigation, people and transit are built.
-  // Portrait readbacks are already finished so they won't stall this work.
-  renderer.compile(scene,camera);
+  await stage(.48,'Finding paths','规划路线');
   const nav=createNavigation(data,world);
   addRegion(nav,places);
   const ui=preferences();
@@ -97,6 +118,7 @@ export async function start() {
   const t=(en,zh)=>ui.zh?zh:en;
   const audio=ambience();
   const racks=createRacks(scene,world,nav,data.streets?.nearRoad);
+  await stage(.54,'Bringing people and shuttles','安排行人和校车');
   const life=createLife(scene,data,world,nav,low,textures.library);
   const drive=createDrive(scene,data,world,low);
   const exhibits=new T.Group();scene.add(exhibits);
@@ -196,6 +218,7 @@ export async function start() {
     journey.clear();warp(world.spawn);route.restart();close();
     announce(t('Follow the three gold markers','跟随三个金色标记'));
   }
+  await stage(.6,'Setting up the PRT','布置 PRT');
   const rail=createRail({scene,route:prt,world,player,low,library:textures.library,ui,camera,warp,close,resize,announce,menu,
     clear:()=>{life.leave(player,ui.zh);resetPose();journey.clear();coach.dismiss();}});
   const journey=createJourney({scene,data,world,nav,life,gallery,racks,rail,player,route,ui,close,announce,warp,trial});
@@ -469,7 +492,7 @@ export async function start() {
 
   let boom=4.41;
   // Before setting off, the chosen look stands in front of Woodburn Hall and
-  // faces the player. The loading stills (tools/looks47.py) use this view too.
+  // faces the player. The loading stills (tools/arrive56.py) use this view too.
   const model={...player,bike:false,speed:0,pose:'',still:true};
   function standForPortrait(dt){
     const {x,y,z,yaw}=player,fx=Math.sin(yaw),fz=-Math.cos(yaw);
@@ -625,6 +648,7 @@ export async function start() {
   let moved=Infinity;
   const meter=createMeter(canvas,ui);
   function frame(time) {
+    if(lost)return;
     requestAnimationFrame(frame);
     const delta=last?Math.max(0,(time-last)/1000):0;
     const dt=Math.min(.16,delta);
@@ -682,11 +706,8 @@ export async function start() {
     }
   }
   addEventListener('resize',resize);
-  canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();release();menu('help');$('heading').textContent=t('Graphics interrupted','图形渲染中断');
-  });
-  canvas.addEventListener('webglcontextrestored',()=>{heading();resize();});
   resize();
+  whereabouts=()=>ready&&world.canStand(player.x,player.z)?{x:player.x,z:player.z,yaw:player.yaw,bike:player.bike}:null;
   // Review links use fixed, walkable arrivals. Free-form coordinates are
   // deliberately avoided so bookmarked starts stay valid across revisions.
   const visit=new Map([
@@ -706,7 +727,11 @@ export async function start() {
     ['#engineering',[-1566.91,-1163.25,304,.1]],['#crossing',[-1513,-1360.7,218,.26]]
   ]).get(location.hash)??(location.hash.startsWith('#hall-')?campusViews[location.hash.slice(6)]:null);
   const shuttleVisit=life.buses.find(b=>location.hash==='#bus-'+b.lineNumber);
-  if(shuttleVisit){
+  const back=visit56.place;
+  if(back&&world.canStand(back.x,back.z)){
+    const {bike,...at}=back;
+    enter(!!bike,false);warp({id:'resumed',...at});player.bike=!!bike;
+  }else if(shuttleVisit){
     const {x,z,id}=shuttleVisit.station;
     enter(false,false);
     warp({x,z,id,yaw:Math.atan2(shuttleVisit.x-x,z-shuttleVisit.z),pitch:0});
@@ -715,6 +740,20 @@ export async function start() {
     const [x,z,degrees,pitch]=visit;
     enter(false,false);view();warp({x,z,yaw:degrees*Math.PI/180,pitch,id:location.hash.slice(1)});
   }
+  slim(scene);
+  follow(0);
+  night=light(camera,player,0,ui);
+  // The card builds its programs on other threads. Waiting inside the first frame would
+  // freeze the page for ten seconds.
+  present.prepare(scene,camera,ui.quality);
+  for(const begun=performance.now();performance.now()-begun<60000;){
+    const all=renderer.info.programs,done=all.filter(p=>p.isReady()).length;
+    await stage(.66+.32*done/all.length,`Preparing light and materials ${done} / ${all.length}`,`准备光照和材质 ${done} / ${all.length}`);
+    if(done===all.length)break;
+    await new Promise(go=>setTimeout(go,60));
+  }
+  await stage(.99,'Opening the doors','马上就好');
   frame(performance.now());
+  if(back)announce(t('Back again, with lighter graphics','已回到原处，画面已改为轻量模式'));
   loadCrowd();
 }

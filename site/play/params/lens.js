@@ -17,7 +17,7 @@ export function explorationLens(aspect){
 // Arrival portrait: a 1.8 m figure takes `tall` of the frame with its feet at
 // `feet` (-1 bottom, 1 top) and stands `side` of the half width off centre.
 export function arrivalView(aspect,{degrees}){
-  const portrait=aspect<.86,tall=portrait?.36:.6,feet=portrait?-.02:-.8,side=portrait?0:.07;
-  const tangent=Math.tan(degrees*Math.PI/360),distance=.9/(tall*tangent),shift=portrait?-.42:.2;
+  const portrait=aspect<.86,tall=portrait?.23:.25,feet=portrait?-.18:-.55,side=portrait?0:.07;
+  const tangent=Math.tan(degrees*Math.PI/360),distance=.9/(tall*tangent),shift=portrait?-.22:.2;
   return {distance,shift,height:-(feet+shift)*distance*tangent,aside:side*distance*tangent*aspect,turn:-.32};
 }

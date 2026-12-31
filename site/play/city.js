@@ -20,7 +20,7 @@ import {fineSampler,terrainSampler} from './motion.js';
 import {paintRubyApron} from './params/ruby-plaza.js';
 import {buildEmoryDistricts} from './emory-city.js';
 
-export function regionalSurface(data) {
+export function regionalSurface(data,low) {
   const r=data.region;
   const mask=document.createElement('canvas');
   mask.width=2100;mask.height=2200;
@@ -29,7 +29,7 @@ export function regionalSurface(data) {
   for(let i=0;i<bytes.length;i++)
     bytes[i]=(r.greens[i>>3]&(128>>(i%8)))?0xff65ac91:0xff68a47a;
   c.putImageData(pix,0,0);
-  const scale=r.inset?(data.depth>8192?1/3:.5):1;
+  const scale=(r.inset?(data.depth>8192?1/3:.5):1)*(low?.66:1);
   const texture=paint(Math.round(data.width*scale),Math.round(data.depth*scale),(ctx,w,h)=>{
     ctx.scale(w/data.width,h/data.depth);
     ctx.translate(-data.x0,-data.z0);

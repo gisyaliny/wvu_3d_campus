@@ -9,7 +9,23 @@ export async function unzip(bytes){
 export async function fetchBytes(path){
   const res=await fetch(new URL(path,import.meta.url));
   if(!res.ok)throw Error(path+' failed '+res.status);
-  return new Uint8Array(await res.arrayBuffer());
+  return receive(res);
+}
+/** The body of a response, reporting to the loading screen on the way. */
+export async function receive(res){
+  const size=Number(res.headers.get('content-length')),report=globalThis.rideLoad?.part;
+  if(!report||!size||!res.body||res.headers.get('content-encoding'))return new Uint8Array(await res.arrayBuffer());
+  const reader=res.body.getReader(),parts=[];
+  let n=0;
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    parts.push(value);n+=value.length;report(res.url,n/size);
+  }
+  const all=new Uint8Array(n);
+  let at=0;
+  for(const p of parts){all.set(p,at);at+=p.length;}
+  return all;
 }
 export function open(buffer){
   const n=new Uint32Array(buffer,0,1)[0];

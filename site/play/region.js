@@ -48,6 +48,7 @@ import {streetBlocks,fitProspect} from './params/high-street.js';
 import {downtownObjects} from './params/downtown-objects.js';
 import {campusObjects} from './params/campus-objects.js';
 import {createPrtRoute} from './prt-route.js';
+import {receive} from './assets53.js';
 import {arenaObstacles} from './arenas.js';
 import {prepareUnderpasses} from './underpasses.js';
 import {fitCampusLink,link} from './params/engineering.js';
@@ -63,7 +64,7 @@ export function readRegion(){
 export async function readPacket(url){
   const res=await fetch(url);
   if(!res.ok) throw Error('Regional survey unavailable. Run tools/serve_ride.py');
-  const bytes=new Uint8Array(await res.arrayBuffer());
+  const bytes=await receive(res);
   if(bytes[0]!==31)return JSON.parse(new TextDecoder().decode(bytes));
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream).json();

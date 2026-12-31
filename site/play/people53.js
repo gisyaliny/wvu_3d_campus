@@ -236,7 +236,7 @@ export function createCrowd(scene,size){
     // Ari holds the disc flat in the left hand.
     if(a.disc&&!(a.wave>0)){limbs.place(out,'left',[.2,1.12,.24],[-.35,0,1],[0,1,0],1,[1,-1,-.3],.6);limbs.grip(out,'left',.5,.4,.5);skeleton.solve(out);}
     cast.draw(look,Math.floor(a.index/wear.length)+a.index%7,skeleton,{x:a.x,y:a.y,z:a.z,yaw:Math.PI-a.yaw,scale:a.scale,
-      level:distance<13?1:distance<48?2:3,pack:a.index%5!==4&&!a.disc});
+      level:distance<13?1:distance<48?2:3,pack:a.index%5<3&&!a.disc});
   }
   return {start:cast.start,draw,finish:cast.finish,cast};
 }

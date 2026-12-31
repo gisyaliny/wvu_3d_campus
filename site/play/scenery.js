@@ -235,7 +235,7 @@ export function forest(scene,data,world,library) {
 }
 
 
-export function createScene(renderer,data,world,image,low,textures) {
+export async function createScene(renderer,data,world,image,low,textures,step=()=>{}) {
   const scene=new T.Scene();
   scene.userData.rainFilm={value:0};
   scene.fog=new T.FogExp2('#e3ebdc',.0053);
@@ -249,6 +249,7 @@ export function createScene(renderer,data,world,image,low,textures) {
   const meadow=landscape(scene,data,world,surface(core,image,low),textures,low);
   const library=textures.library;
   const trees=library?grove(scene,data,world,low,library):canopy(scene,core,world,low);
+  await step(.3);
   const arenas=createArenas(scene,data.region,world);
   const places=regionalPlaces(data,world);
   const detailed=new Set(places.map(b=>b.id));
@@ -265,6 +266,7 @@ export function createScene(renderer,data,world,image,low,textures) {
   const cvs=data.region.inset&&data.outside.find(b=>b.id==='way_106856486');
   if(cvs)custom.add(cvs.id);
   const city=districts(scene,data,world,new Set([...arenas.skip,...custom,...detailed]),low,!library,library);
+  await step(.5);
   const updateDisplays=buildDisplays(scene,world);
   const shapes=forest(scene,core,world,library);
   if(data.region.inset)buildEdges19(data,world,shapes,low);
@@ -294,6 +296,7 @@ export function createScene(renderer,data,world,image,low,textures) {
     descriptionZh:'在正门选择乘电梯或步行上五楼，再沿天桥前往工程学院 PRT 站。'});
   if(entries)urban.push(...entrancePlaces(data,world),...crossingPlaces(data,world),...corridorPlaces(data.streets,world));
   const cities=urban.map(p=>({...p,city:true,kind:'outdoor'}));
+  await step(.7);
   const buildings=[...core.buildings,...data.outside.filter(b=>detailed.has(b.id))]
     .filter(b=>!custom.has(b.id));
   const windows=buildHalls(scene,{buildings,cvs,low},world,shapes,textures);

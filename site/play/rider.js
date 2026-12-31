@@ -8,6 +8,7 @@ import {bicycle53} from './vehicles53.js';
 
 const TAU=2*Math.PI,SEAT=.47;
 const paints=['#3566b5','#d9a21f','#a8322c','#3f8a6a','#7a55a6','#6d7780'];
+const packed=[true,true,false,false,true,false]; // which of the six looks carry a backpack
 const gestures={clap:'clap',cheer:'cheer',point:'point'};
 
 export function createRider(style=0){
@@ -66,7 +67,7 @@ export function createRider(style=0){
       turnRate:dt>0?Math.max(-3,Math.min(3,d/dt)):0,
       mode:seated?'sit':player.lawn?'lawn':riding_?'ride':'walk'},place);
     cast.start();
-    cast.draw(style,0,animator.skeleton,{y:seated?SEAT:0,yaw:Math.PI,level:0,pack:!seated&&!player.lawn});
+    cast.draw(style,0,animator.skeleton,{y:seated?SEAT:0,yaw:Math.PI,level:0,pack:packed[style]&&!seated&&!player.lawn});
     cast.finish();
   }
   update({bike:true,speed:0},0);

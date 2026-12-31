@@ -31,7 +31,7 @@ export function groundTexture(image) {
 
 export function landscape(scene,data,world,mosaic,textures,low) {
   const {width,depth}=data;
-  const surface=regionalSurface(data);
+  const surface=regionalSurface(data,low);
   const streets=localStreets(data,low);
   const uniforms={
     bounds:{value:new T.Vector4(data.x0,data.z0+depth,width,depth)},

@@ -89,13 +89,27 @@ export function campusExposure(renderer,low){
   });
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),material);
   quad.frustumCulled=false;scene.add(quad);
-  return (world,camera,quality)=>{
-    if(quality==='low'){renderer.render(world,camera);return;}
+  function fit(){
     renderer.getDrawingBufferSize(size);
     if(target.width!==size.x||target.height!==size.y){
       target.setSize(size.x,size.y);
       settings.pixel.value.set(1/size.x,1/size.y);
     }
+  }
+  // Programs depend on where they draw to. Prepare them for the target in use;
+  // otherwise each one is built twice.
+  present.prepare=(world,camera,quality)=>{
+    if(quality==='low'){renderer.compile(world,camera);return;}
+    fit();
+    renderer.setRenderTarget(target);
+    try{renderer.compile(world,camera);}
+    finally{renderer.setRenderTarget(null);}
+    renderer.compile(scene,lens);
+  };
+  return present;
+  function present(world,camera,quality){
+    if(quality==='low'){renderer.render(world,camera);return;}
+    fit();
     const m=camera.projectionMatrix.elements;
     proj.set(1/m[0],1/m[5],m[8],m[9]);
     settings.clip.value.set(camera.near,camera.far);
@@ -105,5 +119,5 @@ export function campusExposure(renderer,low){
     try{renderer.render(world,camera);}
     finally{renderer.setRenderTarget(previous);}
     renderer.render(scene,lens);
-  };
+  }
 }

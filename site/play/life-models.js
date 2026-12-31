@@ -81,9 +81,10 @@ export function fixtures(scene,world,benches,stops,low=false) {
 function platformLabels(scene,stops,world){
   const canvas=document.createElement('canvas');
   const columns=6;
-  canvas.width=512*columns;
-  canvas.height=672*Math.ceil(stops.length/columns);
+  const across=512*columns,down=672*Math.ceil(stops.length/columns);
+  canvas.width=across/2;canvas.height=down/2; // 2 mm a pixel on the sign
   const ctx=canvas.getContext('2d'),positions=[],uv=[];
+  ctx.scale(.5,.5);
   stops.forEach((s,i)=>{
     const left=(i%columns)*512,top=Math.floor(i/columns)*672;
     const H=248+140*s.calls.length,height=.27+.153*s.calls.length;
@@ -104,7 +105,7 @@ function platformLabels(scene,stops,world){
       for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
         const x=(u-.5)*.54*side,z=.025*side;
         positions.push(s.x+c*x-t*z,h+(v-.5)*height,s.z+t*x+c*z);
-        uv.push((left+2+508*u)/canvas.width,1-(top+2+(H-4)*(1-v))/canvas.height);
+        uv.push((left+2+508*u)/across,1-(top+2+(H-4)*(1-v))/down);
       }
     }
   });

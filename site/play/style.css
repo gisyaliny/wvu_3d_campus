@@ -49,18 +49,44 @@ kbd+kbd{margin-left:2px}
 #pointer span{background:#102840ec;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:750;white-space:nowrap}
 #message{top:15%;left:50%;transform:translateX(-50%);max-width:90%;white-space:nowrap;background:var(--panel);border-radius:12px;color:var(--gold);font-weight:700;padding:12px 20px}
 #message:empty{display:none}
-#load{flex-direction:column;justify-content:center;gap:16px;padding:1rem;text-align:center;background:var(--ink)}
-#load span{color:#d8e7f2}
-#load{background-size:cover;background-position:center;isolation:isolate}
-#load:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,#061932b0),linear-gradient(60deg,#001932b8,transparent 47%);z-index:-1}
-#load:not(.gallery){align-items:flex-start;justify-content:flex-end;padding:5vh 4vw 9vh;text-align:left;text-shadow:0 1px 10px #03152f}
-.progress{width:min(300px,60vw);height:4px;border-radius:4px;overflow:hidden;background:#fff4}
-.progress:before{content:'';display:block;width:38%;height:100%;border-radius:4px;background:var(--gold);animation:progress 1.5s ease-in-out infinite alternate}
-@keyframes progress{from{transform:translateX(-30%)}to{transform:translateX(195%)}}
-#load.gallery .progress{display:none}
-#load.gallery{justify-content:flex-end;padding:5vh 6vw}
-#load.gallery:before{background:linear-gradient(transparent 35%,#061932de 85%)}
-#load.gallery img{display:none}
+/* The loading screen follows the UCA campus game: picture, place, title, one bar. */
+#load{flex-direction:column;align-items:flex-start;justify-content:space-between;box-sizing:border-box;overflow:auto;z-index:20;isolation:isolate;color:#fff;
+  padding:max(5vh,env(safe-area-inset-top)) clamp(24px,5vw,94px) max(5vh,env(safe-area-inset-bottom));background:var(--ink) center/cover url(arrive.webp)}
+#load:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#061627f2 0%,#071a2ec4 30%,#0b22380d 68%,#0b223866),linear-gradient(70deg,#06182c9c,transparent 62%)}
+#load[hidden]{display:none}
+.load-brand{display:flex;align-items:center;gap:10px;font:italic 900 26px/1 "Arial Black",sans-serif;letter-spacing:-1px;text-shadow:0 1px 12px #09243b}
+.load-base{display:flex;width:100%;gap:28px;align-items:flex-end;justify-content:space-between;margin-top:auto}
+.load-copy{width:min(500px,100%);min-width:0}
+#loadWhere{display:flex;align-items:center;gap:12px;color:#ffe3a0;letter-spacing:.2em;font:bold 12px/1.5 Arial,sans-serif;text-transform:uppercase}
+#loadWhere:before{content:'';height:2px;width:34px;background:currentColor}
+#load h2{font:600 clamp(42px,5.6vw,92px)/1.08 Georgia,"Microsoft YaHei",serif;letter-spacing:-.046em;margin:10px 0 24px;white-space:nowrap}
+#loadRail{font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #061627aa}
+#loadRail>div{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#status{font-weight:600;display:flex;align-items:center;gap:9px}
+#status:before{content:'';width:7px;height:7px;flex:none;background:var(--gold);border-radius:50%;box-shadow:0 0 0 3px #ffcb4521}
+#loadFigure{color:#ffe19b;font-weight:600}
+#loadMeter{display:block;width:100%;height:5px;margin:11px 0 9px;border:0;border-radius:5px;overflow:hidden;appearance:none;background:#ffffff43}
+#loadMeter::-webkit-progress-bar{background:transparent}
+#loadMeter::-webkit-progress-value{background:var(--gold);border-radius:4px;transition:width .22s}
+#loadMeter::-moz-progress-bar{background:var(--gold)}
+#loadAmount{font-size:13px;color:#e4edf4}
+#loadRetry{color:var(--gold);font-weight:600;text-decoration:underline}
+#loadFiles{list-style:none;margin:12px 0 0;padding:0;font-size:13px;display:grid;gap:3px;color:#c3d1dc}
+#loadFiles li{display:grid;grid-template-columns:14px 1fr auto;gap:8px}
+#loadFiles li:before{content:'·';text-align:center}
+#loadFiles .now{color:#fff;font-weight:600}
+#loadFiles .now:before{content:'↓';color:var(--gold)}
+#loadFiles .done:before{content:'✓';color:var(--gold)}
+#loadTip{display:flex;align-items:center;gap:12px;font-size:15px;color:#f2f5f8}
+#loadTip:before{content:'';width:7px;height:7px;flex:none;background:var(--gold);border-radius:50%}
+#loadRights{margin-top:16px;font-size:12px;color:#ffffffb8}
+#load.cover :is(#loadFiles,#loadAmount,#loadMeter,#loadFigure,#loadTip){display:none}
+#load.gallery :is(#loadFiles,#loadAmount,#loadMeter,#loadFigure,#loadTip,#loadRetry){display:none}
+#load.gallery #status{margin-bottom:14px}
+@media(max-aspect-ratio:86/100){#load{background-image:url(arrive-tall.webp)}}
+@media(max-width:880px){.load-base{flex-direction:column;align-items:flex-start;gap:16px}#loadTip{font-size:13px}#load h2{margin:8px 0 18px}}
+@media(max-height:560px){#loadTip,#loadWhere{display:none}#load h2{font-size:34px;margin:4px 0 10px}#loadFiles{grid-template-columns:1fr 1fr;column-gap:22px;font-size:12px}.load-copy{width:min(620px,100%)}}
+@media(prefers-reduced-motion:reduce){#loadMeter::-webkit-progress-value{transition:none}}
 #fallback>div{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 #fallback>div button{border-radius:50%;background:var(--gold);color:var(--ink);width:42px;height:42px;font-size:25px}
 #fallback span{min-width:15ch;color:white;font-weight:640}
@@ -399,4 +425,13 @@ body:has(#panel.rail[open]) #hud{visibility:hidden}
 @media(max-width:370px){
   nav{gap:3px}nav .icon,#railBtn,#busBtn{width:29px;height:29px}
   #arrival .entry button{font-size:12px;padding-inline:4px}
+}
+/* The buttons have a row of their own below the title and the looks, so the two never meet. */
+@media(max-width:740px) and (orientation:portrait){:lang(en) .entry{display:grid;grid-template-columns:1fr 1fr}}
+@media(min-width:741px),(orientation:landscape){
+  .arrival-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 24px}
+  .arrival-body>div:first-child{display:contents}
+  .arrival-body :is(.location,h2,p){grid-column:1;justify-self:start}
+  .entry{grid-column:1/-1;grid-row:4}
+  .custom{grid-column:2;grid-row:1/4;align-self:end;padding:0 0 24px}
 }

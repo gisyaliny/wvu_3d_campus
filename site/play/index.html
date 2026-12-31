@@ -159,32 +159,37 @@
       <p class="source">Independent campus game · © 2026 Yalin (Eric) Yang, all rights reserved. <a href="https://github.com/gisyaliny/wvu_3d_campus/issues" target="_blank" rel="noopener">Ask before using the code</a> · USGS 3DEP · USDA NAIP · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="world/campus.json" download>ODbL data</a> · <a href="../../region/wvu.gz" id="regionData" download="wvu.gz">Morgantown ODbL</a> · People and cars: <a href="https://github.com/alanhuang116/emory-virtual-campus" target="_blank" rel="noopener">Emory Virtual Campus</a>, Xiao Huang, with permission · Microsoft Rocketbox · <a href="world/README.md" target="_blank" rel="noopener">Credits</a> · <a href="../">Research site</a></p>
     </div>
   </dialog>
-  <div id="load"><img src="mark.svg" alt="" width="76" height="76"><h2>Almost Heaven</h2><i class="progress" aria-hidden="true"></i>
-    <span id="status" role="status">Preparing Woodburn Circle…</span>
-    <div id="fallback" hidden>
-      <div><button id="prevScene" aria-label="Previous">‹</button><span id="sceneName"></span><button id="nextScene" aria-label="Next">›</button></div>
-      <button id="retry">Try again</button> · <a href="../" id="researchLink">Research site</a>
+  <div id="load">
+    <div class="load-brand"><img src="mark.svg" alt="" width="44" height="44">Almost Heaven</div>
+    <div class="load-base">
+      <div class="load-copy">
+        <div id="loadWhere">Morgantown, West Virginia</div>
+        <h2 id="loadTitle">Explore WVU</h2>
+        <section id="loadRail">
+          <div><span id="status" role="status">Opening campus…</span><span id="loadFigure"></span></div>
+          <progress id="loadMeter" aria-labelledby="status" max="100"></progress>
+          <div><span id="loadAmount"></span><button id="loadRetry" hidden>Reload</button></div>
+          <ul id="loadFiles"></ul>
+        </section>
+        <div id="fallback" hidden>
+          <div><button id="prevScene" aria-label="Previous">‹</button><span id="sceneName"></span><button id="nextScene" aria-label="Next">›</button></div>
+          <button id="retry">Try again</button> · <a href="../" id="researchLink">Research site</a>
+        </div>
+        <noscript>Please enable JavaScript to play.</noscript>
+      </div>
+      <div id="loadTip"></div>
     </div>
-    <noscript>Please enable JavaScript to play.</noscript>
+    <div id="loadRights"></div>
   </div>
+  <script src="downloads.js"></script>
+  <script src="load.js"></script>
   <script>
-    const zh=navigator.language.startsWith('zh');
+    const zh=document.documentElement.lang==='zh-CN';
     if(window.rideRegion)document.getElementById('regionData').href=window.rideRegion;
     const load=document.querySelector('#load');
     const statusLabel=document.querySelector('#status');
     const posters=window.ridePosters || ['view0.webp','view1.webp','view2.webp','view3.webp'];
-    // Show the look chosen last time, from the same viewpoint as the arrival screen.
-    const stills=window.rideLooks || [0,1,2,3,4,5].map(i=>'look'+i+'.webp');
-    let look=0;
-    try{look=JSON.parse(localStorage.getItem('wvu.settings.2'))?.style??0;}catch{}
-    load.style.backgroundImage='url('+(stills[look]??stills[0])+')';
-    const slow=setTimeout(()=>{
-      if(load.hidden||load.classList.contains('gallery'))return;
-      statusLabel.textContent=zh?'加载时间较长。可继续等待，或刷新页面重试。':'This is taking longer than usual. Keep waiting, or refresh the page to try again.';
-    },45000);
-    if(zh)statusLabel.textContent='正在准备伍德伯恩环形草坪…';
     function slides(error){
-      clearTimeout(slow);
       if(error)console.warn(error);
       const captions=zh?['秋日骑行','钟楼飘雪','春日的马丁楼','仲夏之夜']:
         ['Autumn ride','Winter snowfall','Martin Hall in spring','Midsummer night'];
