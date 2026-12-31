@@ -2,8 +2,8 @@ import * as T from './vendor/three.module.min.js';
 import {paint} from './architecture.js';
 
 const skies=[
-  ['#5d9ed5','#f7f2db',.04,1,.0034],
-  ['#69a4d4','#f2eadb',.52,.98,.0039],
+  ['#5d9ed5','#e4ebee',.04,1,.0034],
+  ['#69a4d4','#dde6eb',.52,.98,.0039],
   ['#8a9aad','#c9d3dd',.95,.31,.0053],
   ['#8190a4','#bbc6d0',1,.18,.008],
   ['#3c4b63','#78889d',1,.09,.011],
@@ -11,7 +11,7 @@ const skies=[
   ['#9baec4','#e0e6eb',.91,.52,.012],
 ];
 // Haze for the long desktop view: the next campus stays visible in fair weather.
-const haze=[.00036,.00044,.0008,.002,.0034,.027,.0042];
+const haze=[.00028,.00034,.0008,.002,.0034,.027,.0042];
 const noise=`
 float hash(vec2 p){vec3 v=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
 float noise(vec2 p){

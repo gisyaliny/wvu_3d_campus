@@ -299,18 +299,20 @@ function guideway(route,world,low,add,mats) {
       strip(-3.11,0,3.11,0,concrete);
       const rel=d-route.stations[1]?.d;
       const span=route.pilot&&beamSpan(rel-run/2);
+      // Weathered steel girders carry the line over the lot south of the station.
+      const steelwork=route.pilot&&rel<0&&rel>-340;
       if(span)beamBay(span,rel,run,prev,p,quad,tube,low,route.beechurst&&(s=>route.beechurst.open(d-run/2,s)));
       else strip(-2.47,-.91,2.47,-.91,slate);
       if(route.pilot&&rel>=-95&&rel<156)for(const pier of bee.steel.piers)
         if(pier[0]<=rel&&pier[0]>rel-run)beamPier(route,world,pier,mats.pier?
           (a,b,c,d,t)=>quad(a,b,c,d,t,'pier'):quad);
       for(const s of both) {
-        if(!span)strip(3.22*s,-.45,2.47*s,-.91,0x878378);
+        if(!span)strip(3.22*s,-.45,2.47*s,-.91,steelwork?0x453833:0x878378);
         const open=route.towers?.open(d-run/2,s)||route.beechurst?.open(d-run/2,s);
-        if(!span)strip(3.22*s,0,3.22*s,-.45,0xb8b3a7);
+        if(!span)strip(3.22*s,0,3.22*s,-.45,steelwork?0x5b4a41:0xb8b3a7);
         if(!open&&!span){
-          strip(3.22*s,.57,3.22*s,0,0xb8b3a7);
-          strip(3.22*s,.57,3.008*s,.57,pale);
+          strip(3.22*s,.57,3.22*s,0,steelwork?0x6a574c:0xb8b3a7);
+          strip(3.22*s,.57,3.008*s,.57,steelwork?0x7c685b:pale);
           strip(3.008*s,.57,3.008*s,0,iron);
         }
         strip(.158*s,.554,.158*s,0,iron);

@@ -30,7 +30,7 @@ import {residenceBlocks,grantRails} from './params/residence18.js';
 import {colsonRails} from './params/downtown18.js';
 import {courtBlocks,courtOutline,fitCourt} from './params/brooks-court.js';
 import {fitService} from './params/brooks-north22.js';
-import {wallBlocks} from './params/lots48.js';
+import {wallBlocks,carBlocks} from './params/lots48.js';
 import {footprint,blocks49,clear49,bank49,trees49} from './params/reynolds49.js';
 import {ground48} from './params/ground48.js';
 import {prepareBrooksRamp} from './params/brooks-ramp22.js';
@@ -63,6 +63,26 @@ export async function readPacket(url){
   if(bytes[0]!==31)return JSON.parse(new TextDecoder().decode(bytes));
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream).json();
+}
+
+// The laser has no returns from the water between z=225 and 360, and two surveys
+// meet at 360. Interpolation left bars and a sill above the surface. Put the bed
+// back. The east bank stands up to 20 m behind its mapped line.
+function levelBed({x0,z0,terrain:{cols,heights}},water,level){
+  const ring=water.find(r=>r.length>300);
+  if(!ring)return;
+  const crossings=z=>ring.flatMap(([a,b],i)=>{
+    const [c,d]=ring[(i+1)%ring.length];
+    return b>z===d>z?[]:[a+(c-a)*(z-b)/(d-b)];
+  }).sort((a,b)=>a-b);
+  for(let j=Math.round((225-z0)/4);z0+4*j<=390;j++){
+    const x=crossings(z0+4*j);
+    for(let k=0;k+1<x.length;k+=2)
+      for(let i=Math.ceil((x[k]+4-x0)/4);x0+4*i<x[k+1]+20;i++){
+        const n=j*cols+i;
+        if(heights[n]<level+2.3)heights[n]=Math.min(heights[n],level-.1);
+      }
+  }
 }
 
 // The original four-metre terrain interpolates the hillside through the
@@ -129,6 +149,7 @@ export function mergeRegion(core,region,cityWide=false){
   const {width,depth,x0,z0,rows}=region;
   cols=region.cols;
   const survey={width,depth,x0,z0,terrain:{cols,rows,heights}};
+  if(core.waterLevel)levelBed(survey,region.water,core.waterLevel);
   const bare=createWorld({...survey,trees:[],buildings:[],water:[]});
   const prt=createPrtRoute(region,bare);
   prt.towers=createTowersRoute(region,prt,bare);
@@ -250,7 +271,7 @@ export function mergeRegion(core,region,cityWide=false){
     const [deck]=walkwayRuns(bare.groundAt);
     for(const [x,z] of concourse.piers.map(u=>deck.at(u)))data.streetObjects.push([x,z,.522]);
     for(const {p:[x,z],wide} of supports51(prt,bare.groundAt))data.streetObjects.push([x,z,wide?.72:.5]);
-    data.streetObjects.push(...blocks51);
+    data.streetObjects.push(...blocks51,...carBlocks);
     const store=outside.find(b=>b.id===pharmacy.id);
     const west=central.buildings.find(b=>b.id===high485.id);
     if(west){

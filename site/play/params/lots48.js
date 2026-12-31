@@ -60,6 +60,30 @@ const reynolds=[
   ['reynolds','estimated',[[-158.6,-32.6],[-153.7,-32.6]]],['reynolds','estimated',[[-158.7,-35.1],[-153.8,-35.1]]],
 ];
 
+// Lot south of Reynolds Hall, under the guideway. All paint is legible in the aerial.
+const cap52=Array.from({length:13},(_,i)=>[-162.6+6.4*Math.cos(i*Math.PI/12),167.3+6.4*Math.sin(i*Math.PI/12)]);
+const rows52=[run(13,[-160.7,128.9],[-.11,2.8],[4.9,0]),run(12,[-163.1,132.4],[-.05,2.77],[-5.1,0]),
+  run(12,[-175.3,148.4],[-.08,2.78],[-4.9,0]),run(10,[-142.3,156.7],[0,2.83],[-5.4,0])];
+const kerb52=run(5,[-147.4,131.2],[0,6.1],[2.6,0]);
+const south52=[
+  ...lines('south','gold',[...rows52.flat(),...kerb52]),
+  ['south','hatchGold',[[-162.2,127.8],[-160.6,127.8],[-161.9,167.2],[-163.7,167.2]]],['south','hatchGold',cap52],
+  ['south','hatchGold',[[-160,125.3],[-154.4,125.3],[-154.4,127.2],[-160,127.2]]],
+  ['south','hatchGold',[[-147.4,129.7],[-141.7,129.7],[-141.7,131],[-147.4,131]]],
+  ['south','bed',[[-144.4,131.1],[-141.9,130.6],[-141.7,156],[-144.7,156]]],
+];
+// Parked cars stand in marked bays. Which bays are taken is a guess: x, z, heading.
+const parkIn=(rows,skip)=>rows.slice(1).flatMap(([p,q],i)=>{
+  const [a,b]=rows[i];
+  return skip(i)?[]:[[(a[0]+b[0]+p[0]+q[0])/4,(a[1]+b[1]+p[1]+q[1])/4,Math.atan2(b[0]-a[0],a[1]-b[1])+(i%3===1?Math.PI:0)]];
+});
+export const cars48=[
+  ...rows52.flatMap((r,k)=>parkIn(r,i=>(i*3+k*2)%7===3)),
+  ...[0,1,3].map(i=>[-146.2,134.2+i*6.1,Math.PI]),
+  [-156.2,-31.35,Math.PI/2],[-156.2,-33.85,Math.PI/2]
+];
+export const carBlocks=cars48.flatMap(([x,z,a])=>[-1.4,0,1.4].map(t=>[x+Math.sin(a)*t,z-Math.cos(a)*t,.95]));
+
 // Foot of the concrete wall that holds up Beechurst Avenue, from the survey ground.
 export const wall48=[[-167.2,-97],[-167.6,-101.9],[-169.1,-107.2],[-170.5,-115],[-172.1,-123.1],[-174.2,-131.4],[-176.1,-138.6],[-179.3,-143.5],
   [-183.1,-150.2],[-188.1,-158.3],[-191.8,-164.7],[-194.7,-169.2],[-197.2,-174.4],[-200.8,-179.3],[-202.6,-185],[-205.4,-190.2],[-206.6,-192.4]];
@@ -102,6 +126,7 @@ export const asphalt48=[
     [-123.4,-142.9],[-122.2,-138.3]],
   [[-175.7,-69.1],[-176.9,-65],[-176.9,-58.7],[-175.9,-55.6],[-172.5,-51.2],[-170.6,-46.2],[-170.9,-40],[-172.5,-35.6],[-175,-31.6],
     [-180,-29],[-180,-22.5],[-152.4,-22.5],[-153.4,-37.5],[-159.1,-37.6],[-160,-45],[-161.9,-50],[-165.3,-55.6],[-167.5,-58.7],[-168.3,-69]],
+  [[-158,119.4],[-152.2,120.4],[-141.4,122],[-141.6,189],[-151,188],[-160,186.5],[-177,185.5],[-181,183],[-182.2,160],[-181,148],[-178.6,137],[-176,128],[-170,121]],
 ];
 // Lawn over the trace that the misplaced Campus Drive leaves in the base map.
 export const bank48=[[-206,-240.3],[-198.4,-238.7],[-187.7,-235],[-173.4,-229.9],[-153.5,-223.4],[-140,-218.6],[-137,-218],
@@ -112,6 +137,7 @@ export const lots48=[
   {bounds:[-242,-194,-168,-97],lines:[['hall','lot',asphalt48[0]],...riverside]},
   {bounds:[-161,-213,-118,-132],lines:[['brooks','lot',asphalt48[1]],...campusDrive]},
   {bounds:[-180,-69,-152,-22],lines:[['reynolds','pave',asphalt48[2]],...reynolds]},
+  {bounds:[-184,118,-140,190],lines:[['south','lot',asphalt48[3]],...south52]},
   {bounds:[-217,-46,-150,99],lines:[['bank49','grass',slope49],['bank49','walk',trail49],['terrace49','pave',plaza49],...lines('terrace49','grass',lawns),...lines('terrace49','bed',beds49)]},
 ];
 

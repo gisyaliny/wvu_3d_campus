@@ -2,6 +2,7 @@
 // Cars are game props: volumes, colours and routes are not observed traffic.
 import * as T from './vendor/three.module.min.js';
 import {aspect,laneLayout} from './params/streets.js';
+import {cars48} from './params/lots48.js';
 
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -100,12 +101,30 @@ function geometry(){
   return [paint,merge()];
 }
 
+// Cars standing in marked bays. They share the traffic model and never move.
+function standCars(scene,shapes,material,world,low){
+  const pose=new T.Object3D();pose.rotation.order='YXZ';
+  for(const [k,geo] of shapes.entries()){
+    const mesh=new T.InstancedMesh(geo,material,cars48.length);
+    mesh.name='Parked cars';mesh.castShadow=!low;mesh.receiveShadow=true;
+    cars48.forEach(([x,z,yaw],i)=>{
+      const s=Math.sin(yaw)*1.35,c=Math.cos(yaw)*1.35,a=world.groundAt(x+s,z-c),b=world.groundAt(x-s,z+c);
+      pose.position.set(x,(a+b)/2+.02,z);pose.rotation.set(Math.atan2(a-b,2.7),-yaw,0);
+      pose.scale.set(1,1+(i*5%4)*.055,1);pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix);
+      if(!k)mesh.setColorAt(i,new T.Color(paints[[0,2,1,3,8,0,5,1,3,4,2,0,1][(i*5+(i>>3))%13]]));
+    });
+    scene.add(mesh);
+  }
+}
+
 export function createDrive(scene,data,world,low=false,{seed=41}={}){
   const random=()=>(seed=seed*16807%2147483647)/2147483647;
   const graph=streetGraph(data.roads),signals=data.streets?.signals??[];
   const count=low?10:30,far=low?170:250;
   const material=()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.38,metalness:.15});
-  const meshes=geometry().map(geo=>{
+  const shapes=geometry();
+  if(data.region?.inset)standCars(scene,shapes,material(),world,low);
+  const meshes=shapes.map(geo=>{
     const mesh=new T.InstancedMesh(geo,material(),count);
     mesh.frustumCulled=false; // instances surround the player
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); // rewritten every frame

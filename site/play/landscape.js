@@ -8,6 +8,7 @@ import {onJunction} from './params/brooks-plaza24.js';
 import {groundFinish} from './finish.js';
 import {entranceTrees} from './params/campus.js';
 import {paint} from './architecture.js';
+import {buildWater} from './water.js';
 import {terrainPatches,regionalSurface,localStreets} from './city.js';
 
 function randomStream(initial) {
@@ -27,7 +28,7 @@ export function groundTexture(image) {
 }
 
 export function landscape(scene,data,world,mosaic,textures,low) {
-  const {width,depth,terrain,waterLevel,water}=data;
+  const {width,depth}=data;
   const surface=regionalSurface(data);
   const streets=localStreets(data,low);
   const uniforms={
@@ -74,8 +75,8 @@ export function landscape(scene,data,world,mosaic,textures,low) {
       vec3 albedo=mix(street,dirt,smoothstep(.15,.28,land.r));
       albedo=mix(albedo,lawn,green);
       float stream=smoothstep(.15,.31,land.b-land.r)*smoothstep(.055,.14,land.b-land.g);
-      float ripple=sin(p.x*2.2+p.y*5.8+t2*13.);
-      albedo=mix(albedo,vec3(.059,.227,.305)+.018*ripple,stream);
+      // Painted creeks and the bed at the edge of the river, same silt as water.js.
+      albedo=mix(albedo,vec3(.085,.098,.068)*(.7+.6*t2),stream);
       albedo=mix(albedo,vec3(.82,.88,.96)*(.74+.32*t),snow*mix(.33,.94,green));
       diffuseColor.rgb*=albedo*(1.-.3*wet);
     `);
@@ -100,18 +101,13 @@ export function landscape(scene,data,world,mosaic,textures,low) {
     }
   };
   terrainPatches(scene,data,mat,low?56:112);
-  for(const ring of water) {
-    const shape=new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z)));
-    const river=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshPhongMaterial({color:0x46899c,specular:0x82d1e6}));
-    river.rotation.x=-Math.PI/2; river.position.y=ring.length>100?waterLevel+.24:world.heightAt(...ring[0])+.07;
-    if(data.pondLevels?.has(ring)) river.position.y=data.pondLevels.get(ring);
-    scene.add(river);
-  }
+  const water=buildWater(scene,data,world,low);
   const blades=grass(scene,world,mosaic,low,surface,data);
   return (eye,season,snow,wet,quality)=>{
     streets.update(eye);
     uniforms.snow.value=snow;
     uniforms.wet.value=wet;
+    water(season,wet);
     const tint=['#67a040','#548337','#708a37','#a29269'][season];
     uniforms.meadow.value.set(tint);
     blades(eye,tint,snow,quality);

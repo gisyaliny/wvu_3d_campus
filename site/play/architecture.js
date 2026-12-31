@@ -28,6 +28,7 @@ import {summitHall} from './summit19.js';
 import {campusRoofs} from './params/campus-roofs.js';
 import {buildNorthHigh} from './north-high.js';
 import {reynoldsHall} from './reynolds.js';
+import {whiteHall} from './white-hall.js';
 import {high485} from './params/front-yard.js';
 import {highStreetFront} from './high485.js';
 
@@ -362,7 +363,6 @@ function gable(k,ring,front,eave,rise,tone) {
 const profiles={
   way_154926873:{front:0,rows:3,sash:3,pitch:4.09,glass:.92,mode:'lair'},
   way_118545858:{front:8,rows:5,sash:5,pitch:2.99,glass:.55,mode:'wise'},
-  way_154927057:{front:4,rows:6,sash:4,pitch:2.69,glass:.63,mode:'white'},
   way_117906318:{front:9,rows:5,sash:4,pitch:3.12,glass:.61,mode:'brooks'},
   way_117906331:{front:9,rows:4,sash:1,pitch:2.45,glass:.62,mode:'oglebay'},
   way_118537377:{front:0,rows:3,sash:5,pitch:3.06,glass:.53,mode:'field'},
@@ -389,14 +389,14 @@ function lobby(f,x,ground,doorWidth,h,home,detail) {
   f.box(x,ground+.071,.114,doorWidth+.479,.159,.462,'#9e9384');
 }
 
-function observatory(f,y,kit) {
+function observatory(f,y,kit,domes,depth) {
   // White Hall's roof observatory. A second, shallow dome marks the planetarium.
-  for(const [u,r,h,rise] of [[-21,2.14,1.72,2.14],[11,4.81,.87,2.53]]) {
-    f.post(u,y+h/2,-9,r*1.089,h,'#747780');
-    f.post(u,y+h,-9,r*1.134,.195,'#313945');
+  for(const [u,r,h,rise] of domes) {
+    f.post(u,y+h/2,depth,r*1.089,h,'#747780');
+    f.post(u,y+h,depth,r*1.134,.195,'#313945');
     const pt=(i,j)=>{
       const a=i*Math.PI/12, b=j*Math.PI/9, d=r*Math.cos(a);
-      return f.point(u+d*Math.sin(b),y+h+rise*Math.sin(a),-9+d*Math.cos(b));
+      return f.point(u+d*Math.sin(b),y+h+rise*Math.sin(a),depth+d*Math.cos(b));
     };
     for(let j=0;j<18;j++) {
       const tint=j===0||j===17?'#919ba5':'#bfc6cb';
@@ -514,7 +514,7 @@ function district(b,world,k) {
     const strip=(l,r,y,h,d,color)=>quad('plain',p(l,y,d),p(r,y,d),p(r,y+h,d),p(l,y+h,d),color);
     const atrium=mode==='lair'&&[0,1,19,21,22].includes(face);
     const round=mode==='wise'&&face<=4;
-    const panel=mode==='white'||mode==='oglebay';
+    const panel=mode==='oglebay';
     const masonry=round?'ashlar':wallType;
     const scale=masonry==='ashlar'?2.35:1.36;
     const courses=grid(face);
@@ -588,8 +588,7 @@ function district(b,world,k) {
         f.box(x,ground+2.724,2.072,6.57,.083,.047,'#e7b751');
         for(const side of [-1,1])f.post(x+side*2.532,ground+1.142,.45,.092,3.174,'#a0a4ab');
       }
-      const accentBay=panel&&w>8&&i>0&&i<count-1&&
-        (mode==='oglebay'?i%4!==0:Math.abs(i-count/2+.5)<2.071);
+      const accentBay=panel&&w>8&&i>0&&i<count-1&&i%4!==0;
       if(accentBay)strip(x-bay/2,x+bay/2,ground-.7,end-ground+.342,.022,accent);
       if(curtain||mode==='knapp'||mode==='field'&&i%2===0) {
         const over=atrium? .363:.17;
@@ -667,7 +666,6 @@ function district(b,world,k) {
     gable(k,ring,edges.indexOf(longest),end,peak,brick?'#c2a6a1':'#abb5c0');
   } else {
     roof(ring,end,roofColor);
-    if(mode==='white')observatory(edges[4],end,k);
     if(school && !landmark && longest.width>15 && !campusRoofs[b.id]&&!halls17[b.id]) {
       longest.box(0,end+.345,-2.88,3.47,.758,1.716,'#95979b');
       detail?.(throughMiddle,'roof');
@@ -693,7 +691,7 @@ export function buildHalls(scene,data,world,shapes,textures={}) {
       continue;
     }
     if(evansdale17(b,world,kit,paint)||health17(b,world,kit,paint))continue;
-    if(downtown17(b,world,kit,paint)||reynoldsHall(b,world,kit,paint))continue;
+    if(downtown17(b,world,kit,paint)||reynoldsHall(b,world,kit,paint)||whiteHall(b,world,kit,observatory))continue;
     if(downtown18(b,world,kit,paint)||evansdale18(b,world,kit,paint)||residence18(b,world,kit,paint)||health18(b,world,kit,paint)){
       replaced.add(b.id);
       continue;

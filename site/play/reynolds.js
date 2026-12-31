@@ -5,8 +5,8 @@ import {block as B,faces,tall,bay,loggia,lobby,base,podium,screen,pavilion as P,
 import {brickModule} from './params/finish20.js';
 import {shared} from './params/lod22.js';
 
-const brick=0xbf6448,course=0xb95d43,panel=0x8f4331,steel=0x343c43,metal=0x8d969b,stone=0xcdbb9e;
-const zinc=0x747b7b,soffit=0x3b4044,white=0xe4e4df,glass=0xc7d9e6,dark=0x23292e;
+const brick=0xbf6448,course=0xb95d43,panel=0x8f4331,steel=0x343c43,metal=0x8d969b,stone=0xe2d1b5;
+const zinc=0x8b9390,soffit=0x3b4044,white=0xe4e4df,glass=0xc7d9e6,dark=0x23292e;
 const id='way_1204559522',lerp=(a,b,t)=>a+(b-a)*t;
 
 function layers(k,paint){
@@ -54,6 +54,8 @@ function layers(k,paint){
     }
   })});
   k.layer('reyGlass',{transparent:true,opacity:.62,depthWrite:false});
+  // Lobby and pavilion glass: dark by day, the room behind it only just shows.
+  k.layer('reyDark',{transparent:true,opacity:.86,depthWrite:false});
   k.layer('reyMark',{alphaTest:.5,map:paint(256,256,(c,w)=>{
     c.scale(w/3.4,w/3.4);c.strokeStyle='#fff';c.lineWidth=.5;c.lineJoin='miter';c.miterLimit=6;
     const run=p=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();};
@@ -70,7 +72,7 @@ export function reynoldsHall(b,world,k,paint){
     const f=k.edge([q,p],0),L=f.width,at=(s,y,d=0)=>f.point(L/2-s,y,d);
     const box=(s,y,d,w,h,l,c)=>f.box(L/2-s,y,d,w,h,l,c);
     const quad=(key,l,r,lo,hi,d,c,size)=>{
-      const uv=key==='pane'?k.windowUV(5):key==='plain'||key==='reyGlass'?null:
+      const uv=key==='pane'?k.windowUV(5):key==='plain'||key==='reyGlass'||key==='reyDark'?null:
         (x,y)=>[lerp(l,r,x)/size[0],lerp(lo,hi,y)/size[1]];
       k.quad(key,at(l,lo,d),at(r,lo,d),at(r,hi,d),at(l,hi,d),c,1,1,uv);
     };
@@ -186,9 +188,10 @@ export function reynoldsHall(b,world,k,paint){
   const northEnd=flat(n.at(18.4,0,-lobby.northInset)),westEnd=flat(w.at(lobby.end,0,-lobby.westInset));
   for(const [p,q,step] of [[northEnd,cornerGlass,1.55],[cornerGlass,westEnd,1.55]]){
     const f=wall(p,q),count=Math.round(f.L/step),hi=B.skirt,lo=lobby.floor-.2;
-    f.quad('reyGlass',0,f.L,lo,hi,0,0x2f4350);
-    for(const y of [lo+.1,265.0,267.25,hi-.1])f.box(f.L/2,y,0,f.L,.1,.16,steel);
-    near(()=>{for(let i=0;i<=count;i++)f.box(i*f.L/count,(lo+hi)/2,0,.065,hi-lo,.17,steel);});
+    for(let i=0;i<count;i++)for(const [y,t,c] of [[lo,265,0x1d2a2c],[265,267.25,0x243539],[267.25,hi,0x2c4046]])
+      f.quad('reyDark',i*f.L/count,(i+1)*f.L/count,y,t,0,(i*7+y|0)%5?c:0x35494c);
+    for(const y of [lo+.1,265.0,267.25,hi-.1])f.box(f.L/2,y,0,f.L,.1,.16,0x59646a);
+    for(let i=0;i<=count;i++)f.box(i*f.L/count,(lo+hi)/2,0,.085,hi-lo,.17,0x59646a);
   }
   const lobbyRing=[cornerGlass,flat(n.at(4,0,-lobby.northInset)),flat(n.at(4,0,-24)),flat(w.at(24,0,-15)),westEnd];
   k.roof(lobbyRing,lobby.floor,0x8d877c);
@@ -200,8 +203,8 @@ export function reynoldsHall(b,world,k,paint){
     const [a,z,rise]=lobby.seats,steps=12;
     for(let i=0;i<steps;i++){
       const s=lerp(a,z,(i+.5)/steps),h=(rise-lobby.floor)*(i+1)/steps;
-      w.box(s,lobby.floor+h/2,-7.2,(z-a)/steps,h,8,i%2?0xb7afa1:0xc2bbad);
-      near(()=>w.box(s-.3,lobby.floor+h+.05,-8.6,.5,.09,5,0x9b6d45));
+      w.box(s,lobby.floor+h/2,-7.2,(z-a)/steps,h,8,i%2?0x7a756b:0x827c71);
+      near(()=>w.box(s-.3,lobby.floor+h+.05,-8.6,.5,.09,5,0x6e5038));
     }
     near(()=>{for(let i=0;i<5;i++)w.box(6+i*4,B.skirt-.35,-7,.12,.08,9,0xffd9a0);});
   }
@@ -218,7 +221,7 @@ export function reynoldsHall(b,world,k,paint){
     let s=lobby.end-.2;
     for(const [l,r] of base.openings){
       slab(s,l,base.foot,base.top);slab(l,r,base.foot,base.sill);slab(l,r,base.head,base.top);s=r;
-      const [lo,hi]=base.spandrel,d=-.55;
+      const [lo,hi]=base.spandrel,d=-.24;
       for(const u of [l,r])w.jamb(u,base.sill,base.head,0,d,0xbcab90);
       w.flat(l,r,base.sill,0,d,0xd8cab1);w.flat(l,r,base.head,0,d,0x9d8f79);
       w.quad('pane',l,r,base.sill,lo,d,glass);w.quad('pane',l,r,hi,base.head,d,glass);
@@ -283,7 +286,7 @@ export function reynoldsHall(b,world,k,paint){
     };
     const plane=(a,b,...rest)=>{
       const uv=roofUV(a,b),pts=[a,b,...rest];
-      for(let i=1;i<pts.length-1;i++)k.tri('reySeam',pts[0],pts[i],pts[i+1],0x59626b,uv(pts[0]),uv(pts[i]),uv(pts[i+1]));
+      for(let i=1;i<pts.length-1;i++)k.tri('reySeam',pts[0],pts[i],pts[i+1],0x687482,uv(pts[0]),uv(pts[i]),uv(pts[i+1]));
     };
     plane(P.ne,P.se,P.sw,P.hip);plane(P.n,P.ne,P.hip);plane(P.nw,P.n,P.hip);plane(P.sw,P.nw,P.hip);
     const side=(right,left)=>{                                    // clockwise order gives right to left from outside
@@ -294,22 +297,22 @@ export function reynoldsHall(b,world,k,paint){
           (x,t)=>[lerp(l,r,x)/4.8,(t?y(lerp(l,r,x)):lerp(lo0,lo1,x))/4.8]);
       },cap:()=>k.quad('plain',f.at(0,left[1]+.02,.1),f.at(f.L,right[1]+.02,.1),f.at(f.L,right[1]-.1,.1),f.at(0,left[1]-.1,.1),0x3f474d)};
     };
-    const east=side(P.se,P.ne),north=side(P.ne,P.n),nose=side(P.n,P.nw),west=side(P.nw,P.sw);
+    const east=side(P.ne,P.se),north=side(P.n,P.ne),nose=side(P.nw,P.n),west=side(P.sw,P.nw);
     for(const q of [east,north,nose,west])q.cap();
     east.skin(0,east.f.L,260.8,260.8);north.skin(0,north.f.L,260.8,260.8);
     // The river face opens into a glass wall; its soffit climbs across the nose.
     void c;const [hi,lo]=P.soffit;
     // Wall points run left to right for the viewer: from the north corner to the river corner.
     const N=nose.f,S=west.f;
-    nose.skin(0,1,260.8,P.foot+.9);nose.skin(1,N.L,P.foot+.9,hi);
-    k.quad('reyGlass',N.at(1,P.foot,-.25),N.at(N.L,P.foot,-.25),N.at(N.L,hi,-.25),N.at(1,P.foot+.9,-.25),0x1f2a31);
+    const open=2.9;nose.skin(0,open,260.8,260.8);nose.skin(open,N.L,P.foot,hi);
+    k.tri('reyDark',N.at(open,P.foot,-.25),N.at(N.L,P.foot,-.25),N.at(N.L,hi,-.25),0x1f2a2c);
     west.skin(0,S.L,hi,lo);
-    S.quad('reyGlass',0,S.L,P.foot,hi,-.3,0x1f2a31);
+    for(let u=0;u<S.L;u+=1.55)S.quad('reyDark',u,Math.min(S.L,u+1.55),P.foot,hi,-.3,(u/1.55|0)%4?0x1f2a2c:0x34403c);
     N.quad('plain',0,N.L,260.8,P.foot+.05,-.02,0x55595a);S.quad('plain',0,S.L,260.8,P.foot+.05,-.1,0x55595a);
     k.quad('plain',S.at(0,hi),S.at(S.L,lo),S.at(S.L,lo,-.6),S.at(0,hi,-.6),soffit);
+    for(let u=0;u<S.L;u+=1.55){const h=lerp(hi,lo,u/S.L);S.box(u,(P.foot+h)/2,-.28,.09,h-P.foot,.2,0x59646a);}
     near(()=>{
-      for(let u=0;u<S.L;u+=1.55){const h=lerp(hi,lo,u/S.L);S.box(u,(P.foot+h)/2,-.28,.08,h-P.foot,.2,steel);}
-      for(let u=2.4;u<N.L;u+=1.4){const h=lerp(P.foot+.9,hi,(u-1)/(N.L-1));N.box(u,(P.foot+h)/2,-.25,.07,h-P.foot,.16,steel);}
+      for(let u=open+1.4;u<N.L;u+=1.4){const h=lerp(P.foot,hi,(u-open)/(N.L-open));N.box(u,(P.foot+h)/2,-.25,.07,h-P.foot,.16,steel);}
       S.box(2.6,263.4,-.22,1.2,3.1,.12,metal);S.box(2.6,263.3,-.17,1,2.7,.1,dark);
     });
     const plan=[P.nw,P.n,P.ne,P.se,P.sw].map(p=>[p[0],p[2]]);
@@ -343,19 +346,21 @@ export function reynoldsHall(b,world,k,paint){
     }
   }
   // Terrace walls and the way down to the river walk.
-  for(const {line:[p,q],tops:[a,b],kind} of retaining){
+  for(const {line:[p,q],tops:[a,b],kind,cap=1.15} of retaining){
     const f=wall(p,q),foot=Math.min(world.groundAt(p[0]-1.2,p[1]),world.groundAt(q[0]-1.2,q[1]))-1.4,uv=kind==='block'?2.4:3;
-    k.quad(kind==='block'?'reyBlock':'reyStone',f.at(0,foot),f.at(f.L,foot),f.at(f.L,b),f.at(0,a),kind==='block'?0xbdb8ac:stone,1,1,
+    k.quad(kind==='block'?'reyBlock':'reyStone',f.at(0,foot),f.at(f.L,foot),f.at(f.L,b),f.at(0,a),kind==='block'?0xd3cec2:kind==='cast'?0xa9a49a:stone,1,1,
       (x,y)=>[x*f.L/uv,(y?lerp(a,b,x):foot)/uv]);
-    k.quad('plain',f.at(0,a,.05),f.at(f.L,b,.05),f.at(f.L,b,-1.15),f.at(0,a,-1.15),0xd8cfbd);
+    k.quad('plain',f.at(0,a,.05),f.at(f.L,b,.05),f.at(f.L,b,-cap),f.at(0,a,-cap),0xd8cfbd);
     k.quad('plain',f.at(0,a-.16,.05),f.at(f.L,b-.16,.05),f.at(f.L,b,.05),f.at(0,a,.05),0xcfc5b1);
-    k.quad('plain',f.at(0,a-1,-1.15),f.at(f.L,b-1,-1.15),f.at(f.L,b,-1.15),f.at(0,a,-1.15),0xcfc5b1);
+    k.quad('plain',f.at(0,a-1,-cap),f.at(f.L,b-1,-cap),f.at(f.L,b,-cap),f.at(0,a,-cap),0xcfc5b1);
     for(const h of [.38,.74,1.08])k.quad('plain',f.at(0,a+h,-.3),f.at(f.L,b+h,-.3),f.at(f.L,b+h+.05,-.3),f.at(0,a+h+.05,-.3),steel);
     near(()=>{for(let u=0;u<=f.L;u+=1.5)f.box(u,lerp(a,b,u/f.L)+.54,-.3,.05,1.08,.05,steel);});
   }
   {
     const [p,q,lo,hi]=louvrePanel,f=wall(q,p);
-    f.quad('reyLouvre',0,f.L,lo,hi,.04,0xb9b8b2,[1.3,.64]);f.box(f.L/2,hi,.03,f.L+.1,.1,.12,metal);
+    f.quad('reyLouvre',0,f.L,lo,hi,.04,0xf2f1ec,[1.3,.64]);
+    for(const y of [lo,hi])f.box(f.L/2,y,.03,f.L+.1,.1,.12,0x8a8a86);
+    for(let i=0;i<=4;i++)f.box(i*f.L/4,(lo+hi)/2,.05,.09,hi-lo,.1,0x8a8a86);
     const {from:a,to:z,width,count}=steps49,g=k.edge([[a[0],a[1]],[z[0],z[1]]],0),run=g.width;
     for(let i=0;i<count;i++){
       const y=lerp(a[2],z[2],(i+1)/count);
