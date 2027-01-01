@@ -53,6 +53,7 @@ import {createPrtRoute} from './prt-route.js';
 import {receive} from './assets53.js';
 import {arenaObstacles} from './arenas.js';
 import {stadiumHoles} from './stadium59.js';
+import {yardHoles} from './gates60.js';
 import {prepareUnderpasses} from './underpasses.js';
 import {fitCampusLink,link} from './params/engineering.js';
 import {createTowersRoute} from './towers-route.js';
@@ -273,7 +274,7 @@ export function mergeRegion(core,region,cityWide=false){
     origin:core.origin,central,core,outside,forest,region,prt};
   if (waterForData !== region.water) gradePonds(data,ponds);
   data.channels=(region.creeks??[]).flatMap(r=>r.banks??[]);
-  data.cuts=cuts.holes.concat(stadiumHoles());
+  data.cuts=cuts.holes.concat(stadiumHoles(),yardHoles());
   data.blockers=arenaObstacles().concat(cuts.barriers,canopySupports(outside),plaza.blocks,stationObstacles(prt.stations.filter((s,i)=>i!==1&&i!==3),bare));
   data.blockers.push(salonBlock);
   fitCampusLink(survey,data.blockers);

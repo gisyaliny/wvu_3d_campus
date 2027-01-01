@@ -1,6 +1,7 @@
 import {sight} from './params/lens.js';
 import * as T from './vendor/three.module.min.js';
 import {ANGLE as theta,FIELD as field,stadium,stadiumBlocks,toWorld} from './stadium59.js';
+import {gateBlocks,gatesAndTunnels} from './gates60.js';
 
 // The measured centre of way 96974711.
 const dome = [-2287.28,-1550.69];
@@ -14,7 +15,7 @@ const annexes=[
   [[[230,180],[352,110],[462,78],[470,195],[400,205],[335,235],[290,280],[245,310],[187,238]],4.2,'#8c5a45','#3d4249'],
 ];
 const navy='#082b4c', gold='#ffc629', glass='#3e6779';
-export const arenaObstacles=stadiumBlocks;
+export const arenaObstacles=()=>stadiumBlocks().concat(gateBlocks());
 
 // One static mesh per structure, plus separate emissive surfaces for night.
 function batch(root, name, luminous=false) {
@@ -214,8 +215,8 @@ function coliseum(root) {
 const info=[
   {
     id:'milan-puskar',name:'Mountaineer Field at Milan Puskar Stadium',zh:'米兰·普斯卡尔体育场',
-    description:'This 60,000-seat football stadium opened in 1980. Find the press box above the west sideline and compare the two end-zone screens. The seating follows a laser survey; the interiors are left out.',
-    descriptionZh:'这座可容纳 6 万人的美式橄榄球场于 1980 年启用。西侧看台上方是媒体席，南北端的大屏幕尺寸也不相同。看台按激光测量数据重建，包厢内部没有制作。',
+    description:'This 60,000-seat football stadium opened in 1980. Find the press box above the west sideline and compare the two end-zone screens. The seating follows a laser survey; the interiors are left out. Two tunnels under the south corners lead from the field to the yards beside the Puskar Center.',
+    descriptionZh:'这座可容纳 6 万人的美式橄榄球场于 1980 年启用。西侧看台上方是媒体席，南北端的大屏幕尺寸也不相同。看台按激光测量数据重建，包厢内部没有制作。南端两角的看台下各有一条通道，从球场通往 Puskar Center 两侧的院子。',
     url:'https://wvusports.com/facilities/milan-puskar-stadium/8',
   },{
     id:'hope-coliseum',name:'Hope Coliseum',zh:'西弗吉尼亚大学体育馆',alias:'WVU Coliseum',
@@ -245,7 +246,9 @@ export function createArenas(scene,region,world) {
     root.name=info[index].id;
     root.position.set(center[0],world.heightAt(...center),center[1]);
     if(index===0)root.rotation.y=theta;
-    const lamps=index?coliseum(root):stadium(root,{batch,paint},(x,z)=>world.heightAt(...toWorld([x,z]))-root.position.y);
+    const ground=(x,z)=>world.heightAt(...toWorld([x,z]))-root.position.y;
+    const lamps=index?coliseum(root):stadium(root,{batch,paint},ground);
+    if(!index)gatesAndTunnels(root,{batch,paint},ground);
     groups.push({root,lamps});
     scene.add(root);
     skip.add(id);

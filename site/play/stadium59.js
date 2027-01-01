@@ -30,7 +30,7 @@ const west=sideRays(-1),east=sideRays(1);
 const end=[...corner(-1),...[-24.5,-14.7,-4.9,4.9,14.7,24.5].map(x=>ray(x,64,Math.PI/2)),...corner(1).reverse()];
 const at=(q,r)=>[q.p[0]+q.d[0]*r,q.p[1]+q.d[1]*r];
 // First row of each strip round the south end: the corners and the end zone are cut back to field level.
-const starts=[2.3,2.3,2.3,2.3,2.3,10,11,11,23,23,23,23,23,11,11,10,2.3,2.3,2.3,2.3,2.3];
+const starts=[2.3,2.3,2.3,2.3,2.3,11,11,11,23,23,23,23,23,11,11,11,2.3,2.3,2.3,2.3,2.3];
 const suite=[[-48.5,-76],[-42,-82.8],[-34,-86],[-25,-87.5],[25,-87.5],[34,-86],[42,-82.8],[48.5,-76],[62.5,-84],[55,-91],[47,-97],[38,-102],[20,-104],[-20,-104],[-38,-102],[-47,-97],[-55,-91],[-62.5,-84]];
 const service=[[99,28],[121,33],[121,83],[90,75]];
 const services=both.flatMap(x=>both.map(z=>service.map(([a,b])=>[a*x,b*z])));
@@ -44,7 +44,7 @@ export function toWorld([x,z]) {
   const c=Math.cos(ANGLE),s=Math.sin(ANGLE);
   return [FIELD[0]+x*c+z*s,FIELD[1]-x*s+z*c];
 }
-const toField=(x,z)=>{
+export const toField=(x,z)=>{
   const c=Math.cos(ANGLE),s=Math.sin(ANGLE),u=x-FIELD[0],v=z-FIELD[1];
   return [u*c-v*s,u*s+v*c];
 };
@@ -94,9 +94,13 @@ export function stadiumHoles() {
   });
 }
 // Concrete round the stands, as in the orthophoto. It also keeps grass blades off the turf.
-const paving=[[-121,-101],[-66,-92],[-62,-84],[-25,-88],[25,-88],[62,-84],[66,-92],[121,-101],[121,-30],[114,-28],[114,28],[121,32],[121,103],[70,103],[62,113],[-62,113],[-70,103],[-121,100]].map(toWorld);
-const span=(f,k)=>f(...paving.map(p=>p[k]));
-export const plaza59={bounds:[span(Math.min,0),span(Math.min,1),span(Math.max,0),span(Math.max,1)],lines:[['stadium','pave',paving]]};
+const paving=[[-120.6,-129],[-101,-129],[-101,-114],[-70,-107],[-62,-90],[-62,-84],[-25,-88],[25,-88],[62,-84],[62,-90],[70,-107],[101,-114],[101,-129],[120.6,-129],[120.6,-31],[122,-29],[122,29],[120.6,31],[120.6,83],[113,92],[116,112],[-118,112],[-118,99],[-121,99],[-121,31],[-122,29],[-122,-29],[-121,-31]].map(toWorld);
+const northPlaza=[[-20,-157],[20,-157],[20,-149],[15,-138],[12,-131],[-12,-131],[-17,-137],[-24,-138],[-24,-143],[-20,-146]].map(toWorld);
+// Service drives from the yards at the tunnel mouths to the street.
+const drives=[[[-57.3,112.4],[-28,112.4],[-28,122],[-45,122],[-45,137],[-53.5,155.5],[-52,166],[-64,166],[-62,150],[-58,135]],
+  [[23,112.4],[57.3,112.4],[57.5,121],[59,131],[65,147],[71,148],[62,161],[59.5,158],[53.5,138],[45.2,137],[45.2,122],[29,122]]].map(r=>r.map(toWorld));
+const span=(f,k)=>f(...[...paving,...northPlaza,...drives.flat()].map(p=>p[k]));
+export const plaza59={bounds:[span(Math.min,0),span(Math.min,1),span(Math.max,0),span(Math.max,1)],lines:[['stadium','pave',paving],['stadium-north','pave',northPlaza],...drives.map(r=>['stadium-drive','road',r])]};
 
 export function stadium(root,{batch,paint},ground) {
   const {quad,box,finish}=batch(root,'Milan Puskar Stadium'),light=batch(root,'Field lights',true);
@@ -152,7 +156,7 @@ export function stadium(root,{batch,paint},ground) {
   const pairs=rays=>rays.slice(1).map((q,i)=>[rays[i],q]);
 
   // Field-level turf out to the front walls, then the markings.
-  const rim=[...west.map(q=>at(q,.4)),[-30,66],[-32,75.5],[-24.6,75.5],[-24.6,87],[24.6,87],[24.6,75.5],[32,75.5],[30,66],...east.toReversed().map(q=>at(q,.4)),[31,-69.6],[-31,-69.6]];
+  const rim=[...west.map(q=>at(q,.4)),[-30,66],[-32.6,73.6],[-31,75.6],[-25.6,75.6],[-25.6,87.2],[25.6,87.2],[25.6,75.6],[31,75.6],[32.6,73.6],[30,66],...east.toReversed().map(q=>at(q,.4)),[31,-69.6],[-31,-69.6]];
   for(const f of T.ShapeUtils.triangulateShape(rim.map(p=>new T.Vector2(...p)),[])) {
     const [a,b,c]=f.map(i=>[rim[i][0],.07,rim[i][1]]);
     quad(c,b,a,a,'#3a6740');
@@ -203,14 +207,16 @@ export function stadium(root,{batch,paint},ground) {
   const loop=[west.at(-1),...end,east.at(-1)],first=[0,...starts,0];
   pairs(loop).forEach(([a,b],i)=>{
     const from=first[i]||.5,mid=(i===4||i===9||i===11||i===13||i===18);
-    strip(a,b,from-.1,325,seatHeight(lower,from)+.5,from>1?concrete:navy);rail(a,b,from,seatHeight(lower,from)+.2);
+    // The field tunnels (gates60.js) open below the rows that start 11 m back.
+    strip(a,b,from-.1,from===11?331.2:325,seatHeight(lower,from)+.5,from>1?concrete:navy);rail(a,b,from,seatHeight(lower,from)+.2);
     seats(a,b,from,40.6,lower,mid?[25,31.6,337]:null);
-    for(const [lo,hi,color] of [[328,340.6,tan],[340.6,341.5,'#22384c'],[341.5,343.9,pale]])strip(a,b,41,lo,hi,color);
+    for(const [lo,hi,color] of [[333.25,340.6,tan],[340.6,341.5,'#22384c'],[341.5,343.9,pale]])strip(a,b,41,lo,hi,color);
     quad(pt(a,40.6,343.9),pt(b,40.6,343.9),pt(b,41,343.9),pt(a,41,343.9),pale);
     const next=first[i+1]||.5;
     if(i<loop.length-2&&Math.abs(next-from)>1) {
       const [r,s]=[Math.min(from,next),Math.max(from,next)];
-      quad(pt(b,r,325),pt(b,s,325),pt(b,s,seatHeight(lower,s)+.4),pt(b,r,seatHeight(lower,r)+.4),concrete);
+      const sill=s>20?[331.2,333.2]:[325,325];
+      quad(pt(b,r-.12,sill[0]),pt(b,s,sill[1]),pt(b,s,seatHeight(lower,s)+.4),pt(b,r-.12,seatHeight(lower,r)+.4),concrete);
     }
   });
 

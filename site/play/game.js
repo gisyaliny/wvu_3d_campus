@@ -370,7 +370,7 @@ export async function start() {
     const {x,y,z,yaw,bike}=player;
     const a=yaw+.28;
     let d=1.61;
-    while(d>.6&&!world.canStand(x+Math.sin(a)*d,z-Math.cos(a)*d))d-=.1;
+    while(d>.6&&!world.canStand(x+Math.sin(a)*d,z-Math.cos(a)*d,world.covered(x,z,y)?y:undefined))d-=.1;
     camera.position.set(x+Math.sin(a)*d,y+(player.lawn?.99:player.seated?1.36:1.76),z-Math.cos(a)*d);
     camera.fov=bike?56:44;camera.updateProjectionMatrix();
     photoYaw=a+Math.PI;photoPitch=-.17;
@@ -526,7 +526,8 @@ export async function start() {
       const limit=bus?9.31:car?7.6:lensSpec.boom*(1-narrow);
       for(let i=1;i<=Math.ceil(limit/.245);i++){
         const d=Math.min(i*.245,limit);
-        if(!world.canStand(x-fx*d,z-fz*d))break;
+        // Under the stadium seats the camera needs the walker's level.
+        if(!world.canStand(x-fx*d,z-fz*d,world.covered(x,z,y)?y:undefined))break;
         max=d;
       }
     }
