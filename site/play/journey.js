@@ -3,6 +3,7 @@ import * as T from './vendor/three.module.min.js';
 import {vistas,vista} from './params/vistas.js';
 import {createMap} from './map.js';
 import {campusPlaces} from './campus-guide.js';
+import {createFacts} from './facts64.js';
 
 const $=id=>document.getElementById(id);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -13,6 +14,7 @@ const button=(title,action)=>{
 export function createJourney({scene,data,world,nav,life,gallery,racks,rail,player,route,ui,close,announce,warp,trial}) {
   const {places,tours}=nav, {art}=gallery,{busStops}=life;
   const campus=campusPlaces(data);
+  const facts=createFacts(data.buildings,campus);
   // An outdoor observation point can be closer to the next building.
   // Preserve the chosen subject for the arrival label and Read action.
   let focus=null;
@@ -197,6 +199,8 @@ export function createJourney({scene,data,world,nav,life,gallery,racks,rail,play
     }
     return best;
   }
+  // The building in front of the visitor, with what the data say about it.
+  const ahead=()=>facts(player);
   const labels=Array.from({length:7},()=>{const tag=document.createElement('span');$('labels').append(tag);return tag;});
   const pos=new T.Vector3();
   function names(camera){
@@ -214,7 +218,7 @@ export function createJourney({scene,data,world,nav,life,gallery,racks,rail,play
       tag.textContent=name(o);tag.style.left=x+'px';tag.style.top=y+'px';boxes.push([x,y]);
     }
   }
-  return {update,refresh,open,clear,target,guide,name,nearby,names,
+  return {update,refresh,open,clear,target,guide,name,nearby,ahead,names,
     focusCampus:id=>{focus=campus.find(p=>p.id===id)??null;},viewing,
     hideMarkers:()=>{markers.visible=false;},
     resize:()=>choice?show(choice):refresh(),translate:()=>open(category,choice),

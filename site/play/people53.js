@@ -147,8 +147,9 @@ export function createCast(parent,size){
     m.frustumCulled=false;m.castShadow=level<3;m.receiveShadow=true;
     parent.add(m);meshes.set(key,m);return m;
   }
+  // `outfit` is a number from the list of the figure, or the colours themselves.
   function dye(row,look,outfit){
-    const {tints,outfits}=list[look],suit=outfits[outfit%outfits.length];
+    const {tints,outfits}=list[look],suit=typeof outfit==='object'?outfit:outfits[outfit%outfits.length];
     const o=(row*WIDTH+BONES)*4;
     for(const [name,slot] of Object.entries(SLOTS)){
       const at=o+slot*4,tint=name==='bag'?bag:tints[name];

@@ -14,7 +14,7 @@ export function lineName(line,zh=false){
 // Local curb offsets in metres along each service, blended over 12 m.
 const stewart=[[2743,2757,-.8],[3435,3437,1.25],[3449,3451,-.8],[3492,3495,1.75],
   [3827,3830,-1.5],[3847,3872,-3.75],[4049,4052,-2.25],[4070,4083,-1.5]];
-const bends=[[...stewart,[4519,4522,-.6],[5297,5301,-.6]],[],[],
+const bends=[[...stewart,[4519,4522,-.6],[5297,5301,-.6]],[[4763,4781,-.8]],[],
   [...stewart.map(([a,b,m])=>[a-2460,b-2460,m]),[2145,2149,-.75],[3541,3545,1.25]]];
 
 // GTFS shapes are measured along the direction of travel. Keep both legs distinct

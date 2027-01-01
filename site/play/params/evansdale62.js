@@ -31,9 +31,9 @@ export const hedge62=[[-1308.6,-1006.5],[-1305,-978],[-1300.6,-951]];
 const shift=([x,z],[a,b],s=1)=>[x+a*s,z+b*s];
 const row=(p,q,n,d,kind='gold')=>Array.from({length:n},(_,i)=>{const t=i/(n-1),a=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];return ['62',kind,[a,shift(a,d)]];});
 // Two rows back to back on a common line.
-const pair=(p,q,n,d)=>[['62','gold',[p,q]],...row(shift(p,d,-1),shift(q,d,-1),n,[2*d[0],2*d[1]])];
+export const pair=(p,q,n,d)=>[['62','gold',[p,q]],...row(shift(p,d,-1),shift(q,d,-1),n,[2*d[0],2*d[1]])];
 // Stalls square to a curved kerb; a positive depth lies right of the direction of travel.
-const along=(kerb,gap,depth,kind='gold')=>{
+export const along=(kerb,gap,depth,kind='gold')=>{
   const out=[];let left=0;
   for(let i=1;i<kerb.length;i++){
     const [a,b]=kerb[i-1],[c,d]=kerb[i],l=Math.hypot(c-a,d-b),u=(c-a)/l,v=(d-b)/l;
@@ -44,7 +44,7 @@ const along=(kerb,gap,depth,kind='gold')=>{
 };
 // Hatched access aisles between two neighbouring stall lines.
 const aisles=(list,...at)=>at.map(i=>['62','hatchBlue',[...list[i][2],...[...list[i+1][2]].reverse()]]);
-const strip=(line,w)=>{
+export const strip=(line,w)=>{
   const side=s=>line.map(([x,z],i)=>{const [a,b]=line[Math.max(0,i-1)],[c,d]=line[Math.min(line.length-1,i+1)],l=Math.hypot(c-a,d-b);return [x-(d-b)/l*s*w/2,z+(c-a)/l*s*w/2];});
   return [...side(1),...side(-1).reverse()];
 };
@@ -140,13 +140,13 @@ const engineering=[
   // Rain garden in the lawn east of Agricultural Sciences.
   bed([[-1185,-1212],[-1182,-1218],[-1172,-1222],[-1158,-1221.5],[-1148,-1218],[-1144,-1211],[-1149,-1203],[-1158,-1199],[-1172,-1200],[-1181,-1205]]),
 ];
-const sheet=lines=>{
+export const sheet=lines=>{
   const list=lines.flatMap(l=>typeof l[0]==='string'?[l]:l),all=list.flatMap(l=>l[2]),x=all.map(p=>p[0]),z=all.map(p=>p[1]);
   return {bounds:[Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)],lines:list};
 };
 export const patches62=[library,agriculture,research,glass,north,crossing,arts,health,engineering].map(sheet);
 
-const inside=(x,z,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[p,q]=r[j];if(b>z!==q>z&&x<(p-a)*(z-b)/(q-b)+a)c=!c;}return c;};
+export const inside=(x,z,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[p,q]=r[j];if(b>z!==q>z&&x<(p-a)*(z-b)/(q-b)+a)c=!c;}return c;};
 // Columns of the canopy stand in pairs under its edges.
 export const columns62=[0,2,4,6,8].flatMap(i=>{
   const [a,b]=canopy.line[Math.max(0,i-1)],[c,d]=canopy.line[i+1],l=Math.hypot(c-a,d-b),[x,z]=canopy.line[i];

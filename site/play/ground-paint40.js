@@ -70,6 +70,16 @@ export function paintSurvey(c,list){
   const fill=(p,color)=>{path(p);c.fillStyle=color;c.fill()};
   const line=(p,color,w=.125)=>{path(p);c.strokeStyle=color;c.lineWidth=w;c.stroke()};
   const white='#e3ded0',gold='#d9b264',blue='#4f8fe6';
+  // A planted island inside a lot has a kerb; a lawn outside the lots has none.
+  const lots=list.filter(l=>l[1]==='lot'||l[1]==='road').map(l=>l[2]);
+  const island=p=>{
+    c.save();c.beginPath();
+    for(const ring of lots){
+      const turn=ring.reduce((s,[a,b],i)=>{const [u,v]=ring.at(i-1);return s+u*b-a*v;},0);
+      (turn<0?ring.slice().reverse():ring).forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();
+    }
+    c.clip();path(p);c.closePath();c.strokeStyle='#c6c2b9';c.lineWidth=.42;c.stroke();c.restore();
+  };
   for(const [g,k,p] of list)if(k==='bay'){
     fill(p,'#65666b');line(p,'#65666b',.55);
   }
@@ -119,7 +129,7 @@ export function paintSurvey(c,list){
       c.restore();continue
     }
     const col={pond:'#275a96',stripe:'#ede6d5',brick:'#944f43',bed:'#675043',grass:'#86ab55',lot:'#64666b',road:'#61646a',walk:'#aaa69e',pave:'#c9c4b8',pale:'#dcd8ce',paver:'#b8a088',gravel:'#a3a19b',pad:'#33638f',sand:'#c8b48f',clay:'#47604f',plaza:'#978a83',slab:'#8b9a9c',court58:'#5c93cc',play:'#51667a',turf:'#447d40'}[k];
-    if(col){fill(p,col);continue}
+    if(col){if(k==='grass'&&lots.length)island(p);fill(p,col);continue}
     if(k.startsWith('hatch')){
       const color=k==='hatchGold'?gold:k==='hatchBlue'?blue:white;
       c.save();path(p);c.closePath();c.clip();c.strokeStyle=color;c.lineWidth=.25;c.stroke();

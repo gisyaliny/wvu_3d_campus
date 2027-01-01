@@ -1,6 +1,7 @@
 import {addDetails45} from './details45.js';
 import {addDetails44} from './details44.js';
 import {loadPeople,loadCrowd} from './people53.js';
+import {createStands} from './crowd64.js';
 import {loadVehicles} from './vehicles53.js';
 import * as T from './vendor/three.module.min.js';
 import {arrivalView,explorationLens,followLift,sight} from './params/lens.js';
@@ -117,6 +118,10 @@ export async function start() {
   const coach=createCoach(ui);
   const t=(en,zh)=>ui.zh?zh:en;
   const audio=ambience();
+  const stands=createStands(scene,world,low);
+  // Browsers hold sound back until the first click or key.
+  for(const type of ['pointerdown','keydown'])addEventListener(type,()=>{if(ui.sound)audio.enable(true);},{once:true});
+  document.addEventListener('visibilitychange',()=>audio.enable(ui.sound&&!document.hidden,true));
   const racks=createRacks(scene,world,nav,data.streets?.nearRoad);
   await stage(.54,'Bringing people and shuttles','安排行人和校车');
   const life=createLife(scene,data,world,nav,low,textures.library);
@@ -287,7 +292,7 @@ export async function start() {
     if(life.mode==='bus'&&route.active)journey.clear();
     if(action.target)journey.guide(action.target);
     if(action.message){announce(action.message);return;}
-    const place=journey.nearby();
+    const place=journey.nearby()??(drive.on?null:journey.ahead());
     if(place)menu('map',place);
   }
   function leave(){
@@ -583,8 +588,8 @@ export async function start() {
       mark.style.left=left*100+'%';
       setText(mark,i%2?'·':['N','NE','E','SE','S','SW','W','NW'][i/2]);
     }
-    const obj=journey.nearby();
-    const action=drive.on?t('Get out','下车'):carNear()?t('Drive','驾驶'):player.lawn?t('Stand up','起身'):((life.mode==='free'&&rail.near()?t('Ride PRT','搭乘 PRT'):'')||(life.mode==='free'&&racks.prompt(player,ui.zh))||life.prompt(player,ui.zh))||(obj?t('Read · ','查看 · ')+journey.name(obj):'');
+    const obj=journey.nearby(),wall=obj||drive.on?null:journey.ahead();
+    const action=drive.on?t('Get out','下车'):carNear()?t('Drive','驾驶'):player.lawn?t('Stand up','起身'):((life.mode==='free'&&rail.near()?t('Ride PRT','搭乘 PRT'):'')||(life.mode==='free'&&racks.prompt(player,ui.zh))||life.prompt(player,ui.zh))||(obj?t('Read · ','查看 · ')+journey.name(obj):wall?t('About · ','建筑资料 · ')+journey.name(wall):'');
     $('interact').hidden=!action;
     setText($('interact'),'E   '+action);
     $('leave').hidden=life.mode==='free'&&!player.lawn;
@@ -655,7 +660,7 @@ export async function start() {
     const dt=Math.min(.16,delta);
     last=time;elapsed+=dt;
     const paused=panel.open||ui.photo;
-    if(ui.sound)audio.update(player,ui.weather,paused);
+    if(ui.sound)audio.update(player,ui.weather,paused,stands.near);
     if(panel.open&&section!=='weather'&&section!=='rail'){meter?.(time,false);return;}
     controls();
     updateClock(dt);
@@ -687,6 +692,7 @@ export async function start() {
     else if(ui.photo)fly(dt);else follow(paused?0:dt);
     night=light(camera,player,dt,ui);
     racks.update(player);
+    stands.update(renderer,rail.active||ui.photo?camera.position:player,paused?0:dt,ui.hour,ui.weather);
     gallery.update(paused?0:dt,night);
     rail.update(paused?0:dt,night);
     if(ready&&!paused&&!rail.active&&!bridge.active){

@@ -82,7 +82,9 @@ function animateStudent(a,p,world,dt,time) {
     yaw=facing(a,a.path.sample(ahead));
   }
   const delta=yaw-a.yaw;
-  a.yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-8*dt));
+  // Nobody spins round on the spot: 6 rad/s on the move, half of that standing (as in UCA).
+  const most=dt*(a.path&&!a.paused?6:3.1);
+  a.yaw+=clamp(Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-15*dt)),-most,most);
 }
 
 function updateSign(bus, stopRequested = false) {

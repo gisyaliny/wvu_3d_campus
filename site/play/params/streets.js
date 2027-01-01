@@ -1,6 +1,7 @@
 import {creekPoint} from './creek-bridges.js';
 import {coordinateSignals,corridorPlan,crossSection,sourceArms} from './corridors.js';
 import {prepareSteps} from './steps.js';
+import {shift65} from './kerbs65.js';
 
 // x east / z south. Positive offset means to the right of the OSM way.
 // Do not multiply traffic streams by guessing from the pavement width.
@@ -198,7 +199,8 @@ function shopfronts(data,world,near){
 export function streetPlan(data,world){
   const near=streetIndex(data.roads);
   const signals=[],stops=[],crossings=[],lamps=[];
-  for(const [id,x,z,kind] of data.region.nodes??[]){
+  for(let [id,x,z,kind] of data.region.nodes??[]){
+    const moved=shift65[x+','+z];if(moved){x+=moved[0];z+=moved[1];}      // signals and crossings stay on their street
     if(kind==='street_lamp'){lamps.push({id,x,z});continue;}
     const edges=near(x,z),e=edges[0];
     if(!e)continue;

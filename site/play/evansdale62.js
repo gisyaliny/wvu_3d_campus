@@ -97,13 +97,30 @@ export function greenhouse62(b,world,k,paint){
   return true;
 }
 
-export function buildEvansdale62(scene,world,{box,post,leaf},low){
-  const g=world.groundAt,pos=[],col=[];
+// Coloured prisms and pipes gathered into one mesh.
+export function solid62(low){
+  const pos=[],col=[];
   const quad=(a,b,c,d,color)=>{const t=new T.Color(color).toArray();for(const p of [a,b,c,a,c,d]){pos.push(...p);col.push(...t);}};
   const extrude=(ring,y0,y1,side,top)=>{
     ring.forEach((p,i)=>{const q=ring[(i+1)%ring.length];quad([p[0],y0,p[1]],[q[0],y0,q[1]],[q[0],y1,q[1]],[p[0],y1,p[1]],side);});
     for(const t of T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]))for(const [y,c] of [[y1,top],[y0,0xc9cdcc]]){const q=t.map(i=>[ring[i][0],y,ring[i][1]]);quad(q[0],q[1],q[2],q[2],c);}
   };
+  const mesh=(scene,name)=>{
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+    const m=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.name=name;m.castShadow=m.receiveShadow=true;scene.add(m);
+  };
+  // Round bar between two points.
+  const tube=(a,b,r,color)=>{
+    const d=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),u=new T.Vector3(-d.z,0,d.x).normalize(),v=new T.Vector3().crossVectors(d,u),n=low?5:8;
+    const at=(p,i)=>{const s=i*2*Math.PI/n;return [0,1,2].map(k=>p[k]+r*(cos(s)*u.getComponent(k)+sin(s)*v.getComponent(k)));};
+    for(let i=0;i<n;i++)quad(at(a,i),at(b,i),at(b,i+1),at(a,i+1),color);
+  };
+  return {quad,extrude,mesh,tube};
+}
+
+export function buildEvansdale62(scene,world,{box,post,leaf},low){
+  const g=world.groundAt,{extrude,mesh}=solid62();
   // Curved canopy from the Statler entrance to the Engineering Research Building.
   const side=C.line.map(([x,z],i)=>{const [a,b]=C.line[max(0,i-1)],[c,d]=C.line[min(C.line.length-1,i+1)],l=hypot(c-a,d-b);return [x,z,-(d-b)/l,(c-a)/l];});
   const ribbon=both.map(s=>side.map(([x,z,a,b])=>[x+a*s*C.width/2,z+b*s*C.width/2]));
@@ -129,9 +146,7 @@ export function buildEvansdale62(scene,world,{box,post,leaf},low){
     const [x,z]=hedge62[i-1],[a,b]=hedge62[i],n=Math.round(hypot(a-x,b-z)/(low?2.2:1.3));
     for(let j=0;j<n;j++){const t=(j+.5)/n,u=x+(a-x)*t,v=z+(b-z)*t,h=3.1+.5*sin(j*2.4+i);for(const [e,w] of [[.28,1.9],[.62,1.6],[.92,.9]])leaf(u,g(u,v)+h*e,v,w*(low?1.4:1),h*.5,w,j%2?0x3f5a30:0x4a6636,j*1.7);}
   }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.computeVertexNormals();
-  const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));mesh.name='Evansdale entrance canopy and laboratory';mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
+  mesh(scene,'Evansdale entrance canopy and laboratory');
   // Name on the fascia, facing the drop-off.
   const c=document.createElement('canvas');c.width=1024;c.height=96;const x=c.getContext('2d');
   x.fillStyle='#b9c4cc';x.fillRect(0,0,1024,96);x.fillStyle='#4b545b';x.font='600 46px Georgia';x.textAlign='center';x.textBaseline='middle';x.fillText('College of Engineering and Mineral Resources',512,50,980);

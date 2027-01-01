@@ -40,6 +40,29 @@ const pressBox=[-108.4,0,12.2,55];
 const pier=(x,z,w,d)=>[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]];
 const north=[[-24.5,-69.5],[24.5,-69.5],[33,-70.5],[39.5,-78],[38,-85],[25,-88],[-25,-88],[-38,-85],[-39.5,-78],[-33,-70.5]];
 
+// Places on the benches: field x, tread elevation, field z, and the way the sitter looks.
+export function seats59(pitch=.62) {
+  const out=[],rows=(a,b,from,to,profile,portal)=>{
+    const n=Math.max(1,Math.round((to-from)/.82)),run=(to-from)/n,top=[at(a,to),at(b,to)],span=Math.hypot(top[0][0]-top[1][0],top[0][1]-top[1][1]);
+    for(let i=0;i<n;i++) {
+      const r=from+i*run,e=seatHeight(profile,r+run/2)-.35,p=at(a,r+.45),q=at(b,r+.45),width=Math.hypot(p[0]-q[0],p[1]-q[1]);
+      // Aisle steps and portals stay free.
+      const gap=Math.max(.95,.95*width/span),seats=Math.floor((width-2*gap)/pitch),open=portal&&r>=portal[0]-.1&&r<portal[1];
+      for(let k=0;k<seats;k++) {
+        const t=(gap+(k+.5)*(width-2*gap)/seats)/width;
+        if(open&&Math.abs(t-.5)*width<1.7)continue;
+        out.push([p[0]+(q[0]-p[0])*t,e,p[1]+(q[1]-p[1])*t,-(a.d[0]+b.d[0])/2,-(a.d[1]+b.d[1])/2]);
+      }
+    }
+  };
+  for(const rays of [west,east])for(let i=1;i<rays.length;i++) {
+    rows(rays[i-1],rays[i],.5,34,lower);rows(rays[i-1],rays[i],34.2,62,upper,(i-1)%2?[35.5,39.5]:null);
+  }
+  const loop=[west.at(-1),...end,east.at(-1)],first=[0,...starts,0];
+  for(let i=1;i<loop.length;i++)rows(loop[i-1],loop[i],first[i-1]||.5,40.6,lower,[4,9,11,13,18].includes(i-1)?[25,31.6]:null);
+  return out;
+}
+
 export function toWorld([x,z]) {
   const c=Math.cos(ANGLE),s=Math.sin(ANGLE);
   return [FIELD[0]+x*c+z*s,FIELD[1]-x*s+z*c];

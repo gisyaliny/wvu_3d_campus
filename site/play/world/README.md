@@ -261,6 +261,8 @@ CC BY 4.0, https://doi.org/10.6084/m9.figshare.5722711 and
 https://doi.org/10.6084/m9.figshare.4543435 (resampled for the game).
 Further clips: Mesh2Motion, CC0 1.0. Backpack: Google Scanned Objects,
 CC BY 4.0, simplified and dyed.
+Stadium crowd: "Free Crowd Cheering Sounds" by Gregor Quendel, CC BY 4.0, cut and
+looped, https://opengameart.org/content/free-crowd-cheering-sounds
 
 Microsoft Rocketbox Avatar Library, Mar Gonzalez-Franco, Eyal Ofek and contributors.
 https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9

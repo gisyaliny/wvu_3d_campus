@@ -20,13 +20,13 @@ export function preferences(){
   const zh=typeof saved.zh==='boolean'?saved.zh:navigator.language.startsWith('zh');
   return {zh,style:[0,1,2,3,4,5].includes(saved.style)?saved.style:0,
     quality:modes.includes(saved.quality)?saved.quality:'auto',
-    hour:9.75,clock:0,weather:1,season:2,photo:false,names:false,sound:false};
+    hour:9.75,clock:0,weather:1,season:2,photo:false,names:false,sound:saved.sound!==false};
 }
 export function settings(ui,actions) {
   const t=(a,b)=>ui.zh?b:a;
   const labels=[...document.querySelectorAll('[data-zh]')].map(el=>[el,el.innerHTML]);
   function save(){
-    try{localStorage.setItem('wvu.settings.2',JSON.stringify({zh:ui.zh,style:ui.style,quality:ui.quality}));}catch{}
+    try{localStorage.setItem('wvu.settings.2',JSON.stringify({zh:ui.zh,style:ui.style,quality:ui.quality,sound:ui.sound}));}catch{}
   }
   function options(id,items,fn,current){
     $(id).replaceChildren(...items.map((s,i)=>{
@@ -86,7 +86,7 @@ export function settings(ui,actions) {
   $('hours').oninput=e=>{ui.hour=Number(e.target.value)/60;ui.clock=0;$('clockMode').value='0';};
   $('quality').onchange=e=>{ui.quality=e.target.value;save();actions.resize();};
   $('names').onclick=()=>{ui.names=!ui.names;flags();actions.close();};
-  $('sound').onclick=()=>{ui.sound=!ui.sound;actions.audio();flags();};
+  $('sound').onclick=()=>{ui.sound=!ui.sound;save();actions.audio();flags();};
   translate();
   const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   let prev='';
@@ -106,11 +106,22 @@ export function settings(ui,actions) {
   };
 }
 
-// Optional wind, rain and movement sounds are generated from noise, with no streamed audio.
+// Wind, rain and movement sounds are generated from noise. The stadium crowd is a recording
+// (Gregor Quendel, CC BY 4.0), fetched when the visitor first comes near.
 export function ambience(){
-  let ctx,level,wind,when=0;
-  function enable(on){
-    if(!ctx&&on){
+  let ctx,level,wind,when=0,stands=null;
+  async function murmur(){
+    const file=await fetch('./sound/crowd-murmur.mp3');
+    if(!file.ok)throw Error('crowd sound '+file.status);
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    source.buffer=await ctx.decodeAudioData(await file.arrayBuffer());
+    // Half a second off both ends hides the silence that mp3 puts there.
+    source.loop=true;source.loopStart=.5;source.loopEnd=source.buffer.duration-.5;
+    gain.gain.value=0;source.connect(gain).connect(ctx.destination);source.start(0,.5);
+    stands.gain=gain;
+  }
+  function enable(on,waking=false){
+    if(!ctx&&on&&!waking){
       ctx=new AudioContext();
       const data=ctx.createBuffer(1,3*ctx.sampleRate,ctx.sampleRate);
       const channel=data.getChannelData(0);
@@ -123,9 +134,11 @@ export function ambience(){
     }
     if(ctx){if(on)ctx.resume();else ctx.suspend();}
   }
-  return {enable,update(p,weather,paused){
+  return {enable,update(p,weather,paused,crowd=0){
     if(!ctx||ctx.currentTime<when)return;
     when=ctx.currentTime+.055;
+    if(crowd>.02&&!stands){stands={gain:null};murmur().catch(e=>console.warn('No crowd sound',e));}
+    stands?.gain?.gain.setTargetAtTime(paused?0:crowd*.34,ctx.currentTime,.4);
     const rain=weather===3||weather===4,speed=Math.abs(p.speed);
     wind.frequency.setTargetAtTime((rain?3450:430)+speed*80,ctx.currentTime,.05);
     const steps=!p.bike&&speed>.3&&Math.sin(ctx.currentTime*Math.min(30,speed*6.5))>.65;

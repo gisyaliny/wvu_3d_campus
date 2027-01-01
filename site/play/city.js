@@ -11,9 +11,10 @@ import {paint} from './architecture.js';
 import {finishPaving} from './street-surface.js';
 import {patches} from './params/ground41.js';
 import {campusPatches as detail43} from './params/ground43.js';
-const surveyPatches=[...patches,...campusPatches,...detail43,...lots48,site54,...patches58];
+export const surveyPatches=[...patches,...campusPatches,...detail43,...lots48,site54,...patches58];
 import {paintSurvey} from './ground-paint40.js';
 import {leafAtlas} from './landscape.js';
+import {surfaces65,uncovered65,replaced65,kerbs65} from './kerbs65.js';
 import {cutTerrain} from './underpasses.js';
 import {lots48} from './params/lots48.js';
 import {site54} from './params/rec54.js';
@@ -132,7 +133,10 @@ export function localStreets(data,low){
   const crossings=(data.streets?.crossings??[]).slice();
   for(const m of markedCrossings(data.central.roads,data.roads))
     if(!crossings.some(c=>Math.hypot(c.x-m.x,c.z-m.z)<5))crossings.push(m);
-  const lines=data.roads.filter(r=>!r.bridge).map(road=>{
+  const surfaces=surfaces65(surveyPatches);
+  if(data.region?.parking)data.region.parking.polygons=data.region.parking.polygons.filter(p=>!replaced65(p,surfaces));
+  const surveyed=road=>road.kind==='service'?uncovered65(road.points,surfaces).map(points=>points===road.points?road:{...road,points}):[road];
+  const lines=data.roads.filter(r=>!r.bridge).flatMap(surveyed).map(road=>{
     const {points,kind,width}=road;
     const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
     const path=new Path2D();
@@ -165,6 +169,7 @@ export function localStreets(data,low){
       else{
         // A driveway has no kerb of its own inside the lot it serves.
         const service=subset.filter(r=>r.kind==='service');
+        kerbs65(ctx,surfaces,x,z,half);
         kerbs(service);
         for(const r of service)stroke(r,r.width,'#666976');
         ctx.save();parkingLots(ctx,data.region?.parking,x,z,half);ctx.restore();

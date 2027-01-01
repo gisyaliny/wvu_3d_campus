@@ -1,13 +1,14 @@
 // site/play/details44.js
 import * as T from './vendor/three.module.min.js';
 import { pieces } from './params/pieces44.js';
+import { kept65 } from './params/evansdale65.js';
 
 export function addDetails44(scene) {
   const meshes = [];
   const unitBox = new T.BoxGeometry(1, 1, 1);
 
   for (const site in pieces) {
-    const prisms = pieces[site];
+    const prisms = site === 'engineering' ? pieces[site].filter(kept65) : pieces[site];
     if (!prisms || prisms.length === 0) continue;
 
     const material = new T.MeshStandardMaterial({

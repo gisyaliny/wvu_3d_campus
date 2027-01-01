@@ -5,6 +5,7 @@ import { campusPatches as paving43 } from './params/ground43.js';
 // All datasets share Woodburn's local UTM frame. This packet can live beside
 // the original 64 MiB research site or travel inside the standalone HTML.
 import {registerBuilding,registerPath,outsideHalls} from './params/campus.js';
+import {road65} from './params/kerbs65.js';
 import {canopySupports,registerRuby} from './params/health-sciences.js';
 import {rubyPlaza} from './params/ruby-plaza.js';
 import {crossingId,crossingParams,calibratedCrossingRing,toLocal,bridge} from './params/crossing.js';
@@ -37,6 +38,8 @@ import {footprint,blocks49,clear49,bank49,trees49} from './params/reynolds49.js'
 import {ground61} from './params/ground61.js';
 import {blocks61,trees61} from './params/plaza61.js';
 import {blocks62,trees62} from './params/evansdale62.js';
+import {blocks64,trees64} from './params/evansdale64.js';
+import {blocks65,artsOutline} from './params/evansdale65.js';
 import {rings61} from './params/downtown61.js';
 import {ground48} from './params/ground48.js';
 import {ground54} from './params/ground54.js';
@@ -227,14 +230,14 @@ export function mergeRegion(core,region,cityWide=false){
   // covers a bare verge. Exclude only this measured centre from the merger.
   const clearHonors=([x,z])=>(x+145.251)**2+(z+290.747)**2>.25;
   const clearBrooks=([x,z])=>!(x===-157.25&&z===-126.25||x===-158.75&&z===-131.75);
-  core={...core,buildings:core.buildings.map(fitHall).map(registerRoof20),roads:core.roads.map(registerPath),
+  core={...core,buildings:core.buildings.map(fitHall).map(registerRoof20),roads:core.roads.map(registerPath).map(road65),
     trees:core.trees.filter(tree=>outsideHalls(tree)&&clear49(tree)&&clearBrooks(tree)&&clearHonors(tree)).concat(region.inset?[...bank49,...trees49]:[])};
   const first=new Set(core.buildings.map(b=>b.id));
   const central={...core,trees:core.trees.filter(clearTrack),buildings:core.buildings.filter(b=>!omit.has(b.id))};
   const outside=region.buildings.filter(b=>!omit.has(b.id)&&!first.has(b.id)).map(registerCrossing).map(registerRuby).map(registerRoof20);
   for(const b of outside){
     if(region.inset&&envelope19[b.id]?.[0][0]==='shelter')b.postsOnly=true;
-    const outline=downtown19Ring(b)??health19Ring(b)??(region.inset&&(health18Ring(b)??health17Ring(b)));
+    const outline=downtown19Ring(b)??health19Ring(b)??(region.inset&&(b.id==='way_276916616'?artsOutline(b.ring):health18Ring(b)??health17Ring(b)));
     if(outline)b.collisionRing=outline;
   }
   const crossing=outside.find(b=>b.id===crossingId);
@@ -276,7 +279,7 @@ export function mergeRegion(core,region,cityWide=false){
     : region.water;
 
   const data={...survey,water:waterForData,waterLevel:core.waterLevel,
-    roads:(crossing?crossingWalks(roads,crossing):roads).map(plaza.walk).concat(walks63),
+    roads:(crossing?crossingWalks(roads,crossing):roads).map(plaza.walk).concat(walks63).map(road65),
     buildings:[...central.buildings,...outside],trees:[...central.trees,...forest],
     origin:core.origin,central,core,outside,forest,region,prt};
   if (waterForData !== region.water) gradePonds(data,ponds);
@@ -313,8 +316,8 @@ export function mergeRegion(core,region,cityWide=false){
     const [deck]=walkwayRuns(bare.groundAt);
     for(const [x,z] of concourse.piers.map(u=>deck.at(u)))data.streetObjects.push([x,z,.522]);
     for(const {p:[x,z],wide} of supports51(prt,bare.groundAt))data.streetObjects.push([x,z,wide?.72:.5]);
-    data.streetObjects.push(...blocks51,...carBlocks,...blocks58(),...blocks61(),...blocks62(),...blocks54(survey17(rec)));
-    data.trees=trees62(trees61(planted54(data.trees)));
+    data.streetObjects.push(...blocks51,...carBlocks,...blocks58(),...blocks61(),...blocks62(),...blocks64(),...blocks65(),...blocks54(survey17(rec)));
+    data.trees=trees64(trees62(trees61(planted54(data.trees))));
     central.trees=trees61(central.trees);
     const store=outside.find(b=>b.id===pharmacy.id);
     const west=central.buildings.find(b=>b.id===high485.id);

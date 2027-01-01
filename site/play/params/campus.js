@@ -29,6 +29,9 @@ export function registerBuilding(b){
 
 export function registerPath(road){
   road=path49(realign48(road));
+  // The mapped trail ran through the hut beside the pylon of the substation line.
+  if(road.points.some(p=>p[0]===-1648.02&&p[1]===-1032.79))
+    return {...road,points:road.points.map(p=>p[0]===-1648.02&&p[1]===-1032.79?[-1642.6,-1037]:p)};
   if(road.kind!=='footway')return road;
   const p=road.points.at(-1);
   if(p[0]===84.33&&p[1]===29.62)

@@ -103,7 +103,7 @@ export function overbridgeCuts(prt){
   const holes=[],barriers=[];
   for(const [north,edge] of overbridge.entries())for(let i=2;i<edge.length;i+=2){
     const ring=(o,v)=>[[edge[i-2],o],[edge[i],o],[edge[i],v],[edge[i-2],v]].map(([q,d])=>[q.x+q.nx*d,q.z+q.nz*d]);
-    barriers.push({ring:ring(0,north?1.1:.7)});
+    barriers.push({ring:ring(0,1.1)});
     if(![edge[i-2],edge[i]].some(q=>Math.abs(lateral(prt,q.x,q.z).u)<3.8))continue;
     // Keep to the track bed: the ground beside it stays whole.
     let r=ring(2.05,-1.75);
