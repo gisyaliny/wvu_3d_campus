@@ -36,6 +36,7 @@ import {wallBlocks,carBlocks} from './params/lots48.js';
 import {footprint,blocks49,clear49,bank49,trees49} from './params/reynolds49.js';
 import {ground61} from './params/ground61.js';
 import {blocks61,trees61} from './params/plaza61.js';
+import {blocks62,trees62} from './params/evansdale62.js';
 import {rings61} from './params/downtown61.js';
 import {ground48} from './params/ground48.js';
 import {ground54} from './params/ground54.js';
@@ -308,8 +309,8 @@ export function mergeRegion(core,region,cityWide=false){
     const [deck]=walkwayRuns(bare.groundAt);
     for(const [x,z] of concourse.piers.map(u=>deck.at(u)))data.streetObjects.push([x,z,.522]);
     for(const {p:[x,z],wide} of supports51(prt,bare.groundAt))data.streetObjects.push([x,z,wide?.72:.5]);
-    data.streetObjects.push(...blocks51,...carBlocks,...blocks58(),...blocks61(),...blocks54(survey17(rec)));
-    data.trees=trees61(planted54(data.trees));
+    data.streetObjects.push(...blocks51,...carBlocks,...blocks58(),...blocks61(),...blocks62(),...blocks54(survey17(rec)));
+    data.trees=trees62(trees61(planted54(data.trees)));
     central.trees=trees61(central.trees);
     const store=outside.find(b=>b.id===pharmacy.id);
     const west=central.buildings.find(b=>b.id===high485.id);

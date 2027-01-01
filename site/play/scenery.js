@@ -1,5 +1,6 @@
 import {buildSite58} from './site58.js';
 import {buildPlaza61} from './plaza61.js';
+import {buildEvansdale62} from './evansdale62.js';
 import {patches58} from './params/site58.js';
 import * as T from './vendor/three.module.min.js';
 import {paint, buildHalls} from './architecture.js';
@@ -283,7 +284,7 @@ export async function createScene(renderer,data,world,image,low,textures,step=()
     buildBrooksRamp(scene,world,shapes);
   }
   const entryYard=data.region.inset?buildEntryYard(scene,world,shapes,low,library):null;
-  if(data.region.inset){buildRecSite(scene,world,shapes,low,library);buildSite58(world,shapes,low);buildPlaza61(scene,world,shapes,low,library);}
+  if(data.region.inset){buildRecSite(scene,world,shapes,low,library);buildSite58(world,shapes,low);buildPlaza61(scene,world,shapes,low,library);buildEvansdale62(scene,world,shapes,low);}
   const fixtures=data.region.inset?buildStreetObjects(scene,world,shapes,low):null;
   const crossing=data.outside.find(b=>b.id==='way_468562625');
   detailed.delete(crossing.id);

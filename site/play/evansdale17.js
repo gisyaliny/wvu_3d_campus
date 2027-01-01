@@ -1,5 +1,6 @@
 import {canady,rec,museum,survey17} from './params/evansdale17.js';
 import {recCenter} from './rec54.js';
+import {teeth} from './params/evansdale62.js';
 
 const concrete=0xddd7c8,trim=0x595954,metal=0x8d918c,teal=0x30535b,brick=0xffe1cf;
 export function evansdale17(b,world,k,paint){
@@ -119,9 +120,15 @@ export function evansdale17(b,world,k,paint){
     block(a.back);block([40.54,60.26,-56.78,-50,328.51]);
     const annex=block(a.shop,0xe4dfd2,'plain',{2:[[4.7,7.1,323.45,326.02,2,true]]});
     for(const i of [0,1,3])ribbons(annex[i],a.studio,2.2);
-    for(const s of a.plant)for(const f of block(s,0xb4b2a9,'plain',{},337.35)){
-      for(let j=0;j<4;j++)f.box(f.width/2,337.79+j*.3,.028,f.width,.097,.1,trim);
+    {const [l,h,n,m]=a.east,y=teeth.low+.02;k.quad('plain',pt(l+.3,n+.3,y),pt(h-.3,n+.3,y),pt(h-.3,m-.3,y),pt(l+.3,m-.3,y),0x3b4049);}
+    // Seven north lights: white slopes, glass towards the north.
+    for(const v of teeth.v){
+      const [l,h]=teeth.u,{low:y,top:t,cap:c,run}=teeth,n=12,x=i=>l+(h-l)*i/n;
+      k.quad('plain',pt(l,v,t),pt(h,v,t),pt(h,v+c,t),pt(l,v+c,t),0xeceeec);k.quad('plain',pt(l,v+c,t),pt(h,v+c,t),pt(h,v+run,y),pt(l,v+run,y),0xeceeec);
+      for(let i=0;i<n;i++)k.quad('pane',pt(x(i),v,y),pt(x(i+1),v,y),pt(x(i+1),v,t),pt(x(i),v,t),0xa9b8c0,1,1,k.windowUV(4));
+      for(const u of [l,h])k.quad('plain',pt(u,v,y),pt(u,v+run,y),pt(u,v+c,t),pt(u,v,t),0xdfe1de);
     }
+    block([39,57,-53,-46.6,339.55],0xb4b2a9,'plain',{},337.35);
   }
 
   if(spec===museum){
