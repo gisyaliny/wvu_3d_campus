@@ -10,8 +10,10 @@ export function prepareUnderpasses(route,world){
   const clearances=route.line.map(p=>Math.min(...[-3.7,0,3.7].map(u=>p.y-world.heightAt(...point(p,u)))));
   for(const t of route.tunnels){
     let first=t.first,last=t.last;
-    while(first>0&&clearances[first]<3.44)first--;
-    while(last<route.line.length-1&&clearances[last]<3.44)last++;
+    // At Evansdale Drive the line runs on the ground outside a short cut.
+    const inCut=i=>t.surveyed?Math.abs(route.line[i].d-(t.start+t.end)/2)<40:clearances[i]<3.44;
+    while(first>0&&inCut(first))first--;
+    while(last<route.line.length-1&&inCut(last))last++;
     t.approach=first;
     t.departure=last;
     t.from=route.line[first].d;
@@ -115,6 +117,7 @@ export function drawUnderpasses(route,world,add,geometry,mats){
       const covered=i>=t.first&&i<t.last;
       const band=(x,h,y,k,c,key)=>quad(l(x,h),r(x,h),r(y,k),l(y,k),c,key);
       if(covered){
+        if(t.surveyed)continue;            // an oblique bridge: engineering-station.js
         band(-3.45,3.68,3.45,3.68,0x454743);
         for(const s of sides){
           band(3.38*s,.05,3.38*s,3.70,i%3?0x7c807e:0x707573);
@@ -138,7 +141,7 @@ export function drawUnderpasses(route,world,add,geometry,mats){
         }
       }
     }
-    for(const index of [t.first,t.last]){
+    if(!t.surveyed)for(const index of [t.first,t.last]){
       const at=section(route.line[index]);
       for(const s of sides){
         const u=3.37*s;

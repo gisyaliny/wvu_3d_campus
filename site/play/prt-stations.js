@@ -20,7 +20,7 @@ function campusHall({s,ground,box,quad,tube,screen,low,deck,board}){
   }
   const half=width/2,n=14;
   const along=(t,h,d,r,col)=>tube([a,h(a)+d,z+t],[b,h(b)+d,z+t],r,col,4);
-  sheet(a,b,-half,half,roof,0,stone);
+  sheet(a,b,-half,half,roof,0,0x33373c);
   sheet(a,b,-half,half,roof,-.209,pearl);
   sheet(a,b,-2.16,2.16,walk,-.366,smoke);
   for(const side of both){
@@ -146,6 +146,8 @@ export function buildStationHall({s,i,layout,low,ground,box,tube,quad,board}) {
     i===2?height(0,7.23):i===3?top+.219:height(0,4.24);
   const canopyTop=Math.min(lobbyTop-.14,threshold+[3.24,3.05,3.63,3.12,3.3][i]);
 
+  // Engineering has dark membrane roofs in the aerial photograph.
+  const cover=i===2?0x33373c:stone;
   function roofPatch(p,y,cut,key=rim,sides=both,bevel) {
     const points=bevel?clip(corners(p),...bevel):corners(p);
     const chunks=cut?sides.map(s=>clip(points,s,cut)):[points];
@@ -153,7 +155,7 @@ export function buildStationHall({s,i,layout,low,ground,box,tube,quad,board}) {
       if(pts.length<3)continue;
       const at=(j,h)=>[pts[j][0],h,pts[j][1]];
       for(let j=1;j<pts.length-1;j++){
-        quad(at(0,y),at(j,y),at(j+1,y),at(0,y),stone);
+        quad(at(0,y),at(j,y),at(j+1,y),at(0,y),cover);
         quad(at(0,y-.202),at(j,y-.202),at(j+1,y-.202),at(0,y-.202),iron);
       }
       for(let j=0;j<pts.length;j++){

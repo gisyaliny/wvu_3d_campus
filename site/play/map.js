@@ -537,7 +537,7 @@ export function createMap(data, world, mini, full, { busStops=[], buses=[], stan
         stroke(map,WHITE,5);
         stroke(map,PRT,3);
       }
-      if(resolution>.36)for(const line of data.prt.towers?.yard||[]){
+      if(resolution>.36)for(const line of [...data.prt.towers?.yard||[],...data.prt.engineering?.yard||[]]){
         trace(map,line.map(project));
         stroke(map,WHITE,4);
         stroke(map,PRT,2.4);

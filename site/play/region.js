@@ -62,6 +62,8 @@ import {prepareUnderpasses} from './underpasses.js';
 import {fitCampusLink,link} from './params/engineering.js';
 import {createTowersRoute} from './towers-route.js';
 import {createBeechurstRoute} from './beechurst-route.js';
+import {createEngineeringRoute,overbridgeCuts,engineeringBlocks,workshop,walks63} from './engineering-route.js';
+import {ground63} from './params/ground63.js';
 import {supports51,cutBlocks51} from './beechurst-station.js';
 import {blocks51} from './params/beechurst51.js';
 
@@ -192,7 +194,8 @@ export function mergeRegion(core,region,cityWide=false){
   const prt=createPrtRoute(region,bare);
   prt.towers=createTowersRoute(region,prt,bare);
   prt.beechurst=createBeechurstRoute(prt);
-  const cuts=prepareUnderpasses(prt,bare);
+  prt.engineering=createEngineeringRoute(prt);
+  const cuts=prepareUnderpasses(prt,bare),over=overbridgeCuts(prt);
   const index=new Map();
   for(const p of prt.line){
     const key=Math.floor(p.x/16)+1024*Math.floor(p.z/16);
@@ -205,7 +208,7 @@ export function mergeRegion(core,region,cityWide=false){
       const pts=index.get(k+i+1024*j);
       if(pts&&pts.some(p=>(x-p.x)**2+(z-p.z)**2<(3.6+r)**2))return false;
     }
-    return prt.towers.clear(x,z,r)&&prt.beechurst.clear(x,z,r)&&!prt.stations.some(p=>(x-p.x)**2+(z-p.z)**2<19*19);
+    return prt.towers.clear(x,z,r)&&prt.beechurst.clear(x,z,r)&&prt.engineering.clear(x,z,r)&&!prt.stations.some(p=>(x-p.x)**2+(z-p.z)**2<19*19);
   };
   const omit=new Set(region.buildings.filter(b=>b.kind==='transportation').map(b=>b.id));
   // The Engineering skybridge occupies the fifth floor. Keep the plaza beneath open.
@@ -273,14 +276,15 @@ export function mergeRegion(core,region,cityWide=false){
     : region.water;
 
   const data={...survey,water:waterForData,waterLevel:core.waterLevel,
-    roads:(crossing?crossingWalks(roads,crossing):roads).map(plaza.walk),
+    roads:(crossing?crossingWalks(roads,crossing):roads).map(plaza.walk).concat(walks63),
     buildings:[...central.buildings,...outside],trees:[...central.trees,...forest],
     origin:core.origin,central,core,outside,forest,region,prt};
   if (waterForData !== region.water) gradePonds(data,ponds);
   data.channels=(region.creeks??[]).flatMap(r=>r.banks??[]);
-  data.cuts=cuts.holes.concat(stadiumHoles(),yardHoles());
-  data.blockers=arenaObstacles().concat(cuts.barriers,canopySupports(outside),plaza.blocks,stationObstacles(prt.stations.filter((s,i)=>i!==1&&i!==3),bare));
-  data.blockers.push(salonBlock);
+  data.underpass=walks63[1].points.map(([x,z])=>({x,z}));
+  data.cuts=cuts.holes.concat(over.holes,stadiumHoles(),yardHoles());
+  data.blockers=arenaObstacles().concat(cuts.barriers,over.barriers,canopySupports(outside),plaza.blocks,stationObstacles(prt.stations.filter((s,i)=>i!==1&&i!==3),bare));
+  data.blockers.push(salonBlock,{ring:workshop});
   fitCampusLink(survey,data.blockers);
   data.blockers.push(...beechurstBlocks(prt),...cutBlocks51(prt,bare.groundAt));
   if(region.inset)data.blockers.push(...entranceObstacles(data));
@@ -334,9 +338,11 @@ export function mergeRegion(core,region,cityWide=false){
     }
   }
   if(region.inset){
-    data.fine=[ground48,...ground54,ground58,ground61];
-    data.streetObjects.push(...towersBlocks(prt,data.fine.reduce((at,f)=>fineSampler(f,at),bare.groundAt)));
-  }
+    data.fine=[ground48,...ground54,ground58,ground61,ground63];
+  }else data.fine=[ground63];
+  const fineGround=data.fine.reduce((at,f)=>fineSampler(f,at),createWorld({...survey,trees:[],buildings:[],water:[]}).groundAt);
+  if(region.inset)data.streetObjects.push(...towersBlocks(prt,fineGround));
+  (data.streetObjects??=[]).push(...engineeringBlocks(prt,fineGround));
   data.trees=data.trees.map(crowns(data.buildings,clearTrack));
   const world=createWorld(data);
   return {data,world,prt};

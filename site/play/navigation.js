@@ -427,6 +427,19 @@ export function createNavigation(data, world) {
     // (e.g. Engineering to South Park). Retry on a connected campus path.
     if(!trail.length&&allowHub&&!preferHub)trail=viaDowntown();
     if (!trail.length && data.core) trail = search(a,b,512);
+    // The footpath below the Engineering PRT platforms is narrower than the grid's shoulders.
+    const pass=data.underpass;
+    if(trail.length&&pass&&pass.some(p=>distance(a,p)<250||distance(b,p)<250)){
+      const cost=line=>line.slice(1).reduce((sum,p,i)=>sum+distance(line[i],p),0);
+      for(const way of [pass,[...pass].reverse()]){
+        const [p,q]=[way[0],way.at(-1)];
+        if(distance(a,p)+cost(way)+distance(q,b)>cost(trail)-20)continue;
+        const head=distance(a,p)<12&&visible(world,a,p)?[a,p]:search(a,p,160),tail=head.length?distance(q,b)<12&&visible(world,q,b)?[q,b]:search(q,b,160):[];
+        if(!tail.length)continue;
+        const line=[...head,...way.slice(1,-1),...tail];
+        if(cost(line)<cost(trail)-20)trail=line;
+      }
+    }
     if (data.core) previous = trail.map(p => ({...p}));
     return trail;
   }

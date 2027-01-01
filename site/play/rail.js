@@ -154,7 +154,8 @@ export function createRail({scene,route,world,player,low,library,ui,camera,warp,
       else trip.sec+=dt*rates[rate];
     }
     const common=route.towers.pose(route.ride(from,to,trip.sec),from!==3&&to!==3);
-    const p=route.towers.stopping(route.beechurst?.pose(common,from,to)??common,from,to);
+    const side=route.towers.stopping(route.beechurst?.pose(common,from,to)??common,from,to);
+    const p=route.engineering?.stopping(side,from,to)??side;
     if(p.arrived){arrive();return;}
     position(car,p);
     locality(p);
@@ -172,6 +173,7 @@ export function createRail({scene,route,world,player,low,library,ui,camera,warp,
       const direction=Math.sign(to-from);
       eyeD=p.d-direction*8.1;
       const passing=route.beechurst&&from!==1&&to!==1?[route.beechurst.low]:[];
+      if(route.engineering&&from!==2&&to!==2)passing.push(route.engineering.low);
       const cut=[...route.tunnels,...passing].find(t=>eyeD>t.from-26&&eyeD<t.to+26);
       if(cut){
         const mix=T.MathUtils.smoothstep(Math.min(eyeD-cut.from,cut.to-eyeD),-26,0);

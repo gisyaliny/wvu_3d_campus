@@ -8,6 +8,7 @@ import {projectConcrete} from './scenery-assets.js';
 import {beamSpan,beamBay,beamPier} from './beechurst-span.js';
 import {buildBeechurst} from './beechurst-station.js';
 import {buildTowersStation} from './towers-station.js';
+import {upper,buildEngineeringTracks,engineeringPlatforms,engineeringVehicles} from './engineering-station.js';
 import {flyingWV} from './banner23.js';
 
 // Metres. Local -Z follows the route, +X is the right-hand side.
@@ -313,7 +314,7 @@ function guideway(route,world,low,add,mats) {
           (a,b,c,d,t)=>quad(a,b,c,d,t,'pier'):quad);
       for(const s of both) {
         if(!span)strip(3.22*s,-.45,2.47*s,-.91,steelwork?0x453833:0x878378);
-        const open=route.towers?.open(d-run/2,s)||route.beechurst?.open(d-run/2,s);
+        const open=route.towers?.open(d-run/2,s)||route.beechurst?.open(d-run/2,s)||route.engineering?.open(d-run/2,s);
         if(!span)strip(3.22*s,0,3.22*s,-.45,steelwork?0x5b4a41:0xb8b3a7);
         if(!open&&!span){
           strip(3.22*s,.57,3.22*s,0,steelwork?0x6a574c:0xb8b3a7);
@@ -390,7 +391,9 @@ function entrance(s,world,preferred) {
   return result;
 }
 
-function station(s,i,world,low,add,mats) {
+function station(s,i,world,low,add,mats,raised) {
+  // The platforms of Engineering stand across the line, above the through tracks.
+  if(raised)s={...s,y:upper};
   const group=add('PRT / '+s.name,s,low?335:560);
   group.position.set(s.x,s.y,s.z);
   group.rotation.y=-s.yaw;
@@ -416,7 +419,8 @@ function station(s,i,world,low,add,mats) {
       for(const u of [-.32,.32])box(x-sign*.069,y+h+.134,z+w*u,.04,.36,.047,iron);
     }
   };
-  for(const sign of both) {
+  if(raised)engineeringPlatforms({s,world,box,quad,tube,board,low});
+  else for(const sign of both) {
     const x=sign*5.242;
     box(x,.29,0,4.17,.68,2*half,pale);
     box(sign*3.48,.638,0,.306,.023,half*2-.16,gold);
@@ -514,13 +518,16 @@ export function createPrtModels(scene,route,world,low=false,library) {
   const updateBypass=route.towers&&buildTowersGuideway(scene,route.towers,world,low);
   const yard=route.beechurst&&buildBeechurst({route,world,low,add,geometry,mats,car});
   const towers=route.towers&&buildTowersStation({route,world,low,add,geometry,mats,car});
-  const entries=route.stations.map((s,i)=>i===1&&yard?yard.entry:i===3&&towers?towers.entry:station(s,i,world,low,add,mats));
+  const entries=route.stations.map((s,i)=>i===1&&yard?yard.entry:i===3&&towers?towers.entry:station(s,i,world,low,add,mats,i===2&&!!route.engineering));
+  const berths=route.engineering&&engineeringVehicles({route,car,add,low});
+  if(route.engineering)buildEngineeringTracks({route,world,low,add,geometry,mats});
   // The berths are cleared while a trip starts or ends at that station.
   function update(eye,night=0,trip=[]) {
     updateBypass?.(eye);
     for(const r of ranges)r.group.visible=(eye.x-r.x)**2+(eye.z-r.z)**2<r.radiusSq;
     if(yard&&trip.includes(1))yard.parked.visible=false;
     if(towers&&trip.includes(3))towers.parked.visible=false;
+    if(berths&&trip.includes(2))berths.visible=false;
     const n=T.MathUtils.clamp(night,0,1);
     mats.lamp.emissiveIntensity=.38+1.24*n;
     mats.board.emissiveIntensity=.24+.71*n;

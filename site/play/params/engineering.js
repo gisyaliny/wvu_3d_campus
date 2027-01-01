@@ -3,7 +3,7 @@
 export const link={
  id:'way_1293330599',z:24.74,top:x=>341.9282+.058119*x,
  start:15.95,end:35.9,width:4.62,deck:x=>339.48+.0235*Math.max(0,x-15.95),
- piers:[18.7,24.6],bank:27.2,landing:339.96
+ piers:[22.2,26],bank:27.2,landing:339.96
 };
 const yaw=2.2380081,c=Math.cos(yaw),s=Math.sin(yaw);
 const point=(u,v)=>[-1561.203+c*u-s*v,-1309.567+s*u+c*v];
