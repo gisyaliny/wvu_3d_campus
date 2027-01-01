@@ -320,6 +320,7 @@ export function buildBeamStreet(scene,world,{box,post,leaf},low,textures){
     return mesh;
   }
   for(const [i,[a,b,h,count]] of B.faces.entries()){
+    if(i===2)continue; // Hodges Hall has its own base: downtown61.js
     const w=Math.hypot(a[0]-b[0],a[1]-b[1]),s=i<2?1:-1;
     const yaw=Math.atan2(a[1]-b[1],b[0]-a[0]),dx=Math.sin(yaw)*s,dz=Math.cos(yaw)*s;
     const at=(u,y,v)=>{

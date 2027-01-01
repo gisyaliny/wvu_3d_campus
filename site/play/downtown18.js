@@ -1,11 +1,11 @@
 import {halls18,frame18,stair18} from './params/downtown18.js';
 
-const stone=0xd6caba,cream=0xe6decf,red=0xefcdbe,metal=0x343a3c,slate=0x535961;
+const stone=0xd6caba,cream=0xe6decf,red=0xefcdbe,metal=0x343a3c;
 const range=(x,d,n)=>Array.from({length:n},(_,i)=>x+d*i);
 export function downtown18(b,world,k,paint){
   const h=halls18[b.id];
   if(!h)return false;
-  const {point:p}=frame18(h),{eaves,crest}=h;
+  const {point:p}=frame18(h),{eaves,crest}=h,slate=h.tile??0x535961;
   const low=Math.min(b.base,...b.ring.map(a=>world.heightAt(...a)))-2.5;
   const xyz=([u,v,y])=>{const [x,z]=p(u,v);return [x,y,z]};
   const edges=(a,b)=>k.edge([p(...a),p(...b)],0);
@@ -203,7 +203,7 @@ export function downtown18(b,world,k,paint){
   }else if(h.key==='clark'){
     const [a,b,c,d]=h.shell,[A,,C,D,T]=h.low;
     const [r,s]=h.ridge;
-    top([a,b,r,s],crest);
+    top([a,b,r,s],crest,h.deck??slate);
     for(const [v,q] of [[c,r],[d,s]])face([[a,v,eaves],[b,v,eaves],[b,q,crest],[a,q,crest]],slate);
     for(const u of [a,b])face([[u,c,eaves],[u,r,crest],[u,s,crest],[u,d,eaves]],0x8a5747);
     for(const [l,j,m,n,y] of h.equipment){

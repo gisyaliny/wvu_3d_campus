@@ -34,6 +34,9 @@ import {courtBlocks,courtOutline,fitCourt} from './params/brooks-court.js';
 import {fitService} from './params/brooks-north22.js';
 import {wallBlocks,carBlocks} from './params/lots48.js';
 import {footprint,blocks49,clear49,bank49,trees49} from './params/reynolds49.js';
+import {ground61} from './params/ground61.js';
+import {blocks61,trees61} from './params/plaza61.js';
+import {rings61} from './params/downtown61.js';
 import {ground48} from './params/ground48.js';
 import {ground54} from './params/ground54.js';
 import {towersBlocks} from './params/towers-station.js';
@@ -209,7 +212,7 @@ export function mergeRegion(core,region,cityWide=false){
   omit.add(link.id);
   omit.add('way_1293330598');omit.add('relation_8555343');
   const fitHall=b=>{
-    const collisionRing=downtown19Ring(b)??(region.inset&&downtownRing(b));
+    const collisionRing=(region.inset&&rings61[b.id])||(downtown19Ring(b)??(region.inset&&downtownRing(b)));
     if(collisionRing)return {...b,collisionRing};
     if(region.inset&&b.id==='way_117906318')return {...b,collisionRing:courtOutline(b)};
     if(b.id!=='way_1204559522')return registerBuilding(b);
@@ -305,8 +308,9 @@ export function mergeRegion(core,region,cityWide=false){
     const [deck]=walkwayRuns(bare.groundAt);
     for(const [x,z] of concourse.piers.map(u=>deck.at(u)))data.streetObjects.push([x,z,.522]);
     for(const {p:[x,z],wide} of supports51(prt,bare.groundAt))data.streetObjects.push([x,z,wide?.72:.5]);
-    data.streetObjects.push(...blocks51,...carBlocks,...blocks58(),...blocks54(survey17(rec)));
-    data.trees=planted54(data.trees);
+    data.streetObjects.push(...blocks51,...carBlocks,...blocks58(),...blocks61(),...blocks54(survey17(rec)));
+    data.trees=trees61(planted54(data.trees));
+    central.trees=trees61(central.trees);
     const store=outside.find(b=>b.id===pharmacy.id);
     const west=central.buildings.find(b=>b.id===high485.id);
     if(west){
@@ -329,7 +333,7 @@ export function mergeRegion(core,region,cityWide=false){
     }
   }
   if(region.inset){
-    data.fine=[ground48,...ground54,ground58];
+    data.fine=[ground48,...ground54,ground58,ground61];
     data.streetObjects.push(...towersBlocks(prt,data.fine.reduce((at,f)=>fineSampler(f,at),bare.groundAt)));
   }
   data.trees=data.trees.map(crowns(data.buildings,clearTrack));

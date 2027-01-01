@@ -2,7 +2,7 @@
 // Photos constrain the repeating groups; see docs/game/downtown18.md.
 export const halls18={
   way_154524274:{
-    key:'colson',axis:[-.35329,.93552],origin:[-9.54,118.19],
+    key:'colson',tile:0x8f4d42,axis:[-.35329,.93552],origin:[-9.54,118.19],
     shell:[1.68,46.56,1.53,18.54],eaves:294.18,crest:297.44,
     bays:[5.85,11.04,16.22,31.86,37.05,42.23],
     dormers:[5.58,10.81,16.08,21.1,26.92,32.03,37.3,42.61],
@@ -11,7 +11,7 @@ export const halls18={
       start:-6.91,end:-1.93,sill:283.26,count:12}
   },
   way_276916236:{
-    key:'clark',origin:[9.91,144.94],axis:[.859496,.511142],
+    key:'clark',tile:0x8f4d42,deck:0x3b3f45,origin:[9.91,144.94],axis:[.859496,.511142],
     shell:[15.02,93.39,-24.5,-1.43],eaves:305.38,crest:309.66,ridge:[-14.28,-11.26],
     low:[.36,15.02,-24.03,-2.91,292.63],
     portals:[[21.8,286.91],[81.05,289.79]],

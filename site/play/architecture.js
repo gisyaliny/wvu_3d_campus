@@ -22,6 +22,7 @@ import {downtown18} from './downtown18.js';
 import {evansdale18} from './evansdale18.js';
 import {residence18} from './residence18.js';
 import {health18} from './health18.js';
+import {downtown61} from './downtown61.js';
 import {downtown19} from './downtown19.js';
 import {health19} from './health19.js';
 import {evansdale19} from './evansdale19.js';
@@ -688,7 +689,7 @@ export function buildHalls(scene,data,world,shapes,textures={}) {
   const circle=new Set(['way_154524440','way_154524516','way_154927088',wesley.id,corner.id]);
   for(const b of data.buildings) {
     lots.select(b);
-    if(downtown19(b,world,kit,paint)||health19(b,world,kit,paint)||evansdale19(b,world,kit,paint)||summitHall(b,world,kit,paint)){
+    if(downtown61(b,world,kit,paint)||downtown19(b,world,kit,paint)||health19(b,world,kit,paint)||evansdale19(b,world,kit,paint)||summitHall(b,world,kit,paint)){
       replaced.add(b.id);
       continue;
     }

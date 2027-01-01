@@ -27,7 +27,7 @@ function materials() {
   const brick=tile(512,512,c=>{
     c.fillStyle='#906854';c.fillRect(0,0,512,512);
     for(let j=0;j<32;j++)for(let i=-1;i<14;i++){
-      c.fillStyle='hsl('+(8+10*rnd())+' 39% '+(29+rnd()*14)+'%)';
+      c.fillStyle='hsl('+(12+9*rnd())+' 37% '+(35+rnd()*14)+'%)';
       c.fillRect((i+j%2*.5)*512/14,j*16,35.4,14.73);
     }
   });
@@ -76,11 +76,33 @@ function materials() {
     c.fillStyle='#f7f3de'; c.font='bold 38px Georgia';
     c.fillText('Mountainlair',256,33,466);
   });
+  // The entrance curtain wall mirrors the open sky, the treetops and the towers of Woodburn Circle.
+  const mirror=tile(768,512,c=>{
+    const g=c.createLinearGradient(0,0,0,512);
+    for(const [t,h] of [[0,'#5f93c4'],[.45,'#a9cbe4'],[.72,'#dfe9ec'],[1,'#8fa9a8']])g.addColorStop(t,h);
+    c.fillStyle=g;c.fillRect(0,0,768,512);
+    for(let i=0;i<26;i++){
+      const x=rnd()*768,y=90+rnd()*210,r=26+rnd()*60,f=c.createRadialGradient(x,y,0,x,y,r);
+      f.addColorStop(0,'#ffffffb0');f.addColorStop(1,'#ffffff00');c.fillStyle=f;c.fillRect(x-r,y-r,r*2,r*2);
+    }
+    for(let i=0;i<1500;i++){const x=rnd()*768,h=70+45*Math.sin(x*.021)+30*Math.sin(x*.067+2);c.fillStyle=['#3c5836','#50703f','#2c4730'][i%3];c.beginPath();c.arc(x,512-rnd()*h,3+rnd()*7,0,7);c.fill();}
+  });
+  const banner=tile(512,768,c=>{
+    const g=c.createLinearGradient(0,0,0,768);g.addColorStop(0,'#0d4f9e');g.addColorStop(.7,'#0a4a95');g.addColorStop(1,'#062f63');
+    c.fillStyle=g;c.fillRect(0,0,512,768);c.textBaseline='alphabetic';
+    c.fillStyle='#fff';c.textAlign='left';c.font='26px Georgia';c.fillText('West Virginia University',176,62,300);
+    c.strokeStyle='#f0b323';c.lineWidth=7;c.beginPath();c.moveTo(118,44);c.lineTo(130,66);c.lineTo(141,50);c.lineTo(152,66);c.lineTo(164,44);c.stroke();
+    for(const [text,y,size,ink] of [['BEFORE PRIDE. BEFORE RECOGNITION.',118,23],['AT WEST VIRGINIA UNIVERSITY WE ARE',150,24],['DETERMINED TO GO FIRST.',190,36],['IT’S IN OUR BLOOD.',236,45],
+      ['HERE, GOING FIRST MEANS WE’RE BOLD',268,23],['DREAM BIG.',344,78],['TO TAKE RISKS. IT’S WHY WE GO',380,27],['KEEP GOING.',452,74],['SO WE WILL GO ABOVE. WE WILL GO BEYOND.',488,23],
+      ['MOUNTAINEERS',540,55],['GO FIRST.',596,58,'#f0b323']]){c.fillStyle=ink??'#eaf1f8';c.font='900 '+size+'px Arial';c.fillText(text,36,y,440);}
+  });
   const wall=map=>new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true});
   const window=wall(glass), signage=wall(signs);
   window.emissive.setHex(0xffffff);window.emissiveMap=glow;window.emissiveIntensity=0;
   signage.emissive.setHex(0xffffff);signage.emissiveMap=signs;signage.emissiveIntensity=.18;
-  return [wall(brick),window,signage,wall(null)];
+  const sky=wall(mirror);
+  sky.emissive.setHex(0xffffff);sky.emissiveMap=glow;sky.emissiveIntensity=0;
+  return [wall(brick),window,signage,wall(null),sky,wall(banner)];
 }
 
 export function buildMountainlair(scene,data,world) {
@@ -184,7 +206,7 @@ export function buildMountainlair(scene,data,world) {
     for(const v of columnsV)column(street,-v,e.plazaY-.22,copingY,-frontU,m.columnWidth,m.columnDepth);
     panel(3,mid,bottom,-m.doorU-.14,span,threshold-bottom,gray);
     panel(1,mid,threshold,-m.doorU-.122,span,lintelY-threshold,0x8a959e,0,1,.1,.76);
-    panel(1,mid,glassBottom,-glazingU,span,eave-glassBottom,0xf8fcff);
+    panel(4,mid,glassBottom,-glazingU,span,eave-glassBottom,0xffffff);
     for(const y of [...transomsY,eave])box(mid,y,-glazingU+.024,span,.055,.086,aluminum);
     for(const {start,end,pitch} of bays){
       const x=-(start+end)/2;
@@ -205,7 +227,12 @@ export function buildMountainlair(scene,data,world) {
       for(const t of [0,.5,1])box(mid,ya+(yb-ya)*t,-ua-(ub-ua)*t,span,.09,.106,aluminum,pitch);
     }
     rake(frontU,lintelY,m.canopyBackU,m.canopyBackY,1,0xe6f2ff,12);
-    rake(u0,eave,u1,ridge,3,0xb0b8bb,26);
+    rake(u0,eave,u1,ridge,3,0x6f97bd,26);
+    // A half-round metal vault sits in the glass slope, its straight side to the plaza.
+    {
+      const r=span*.45,vm=(v0+v1)/2,at=(a,k)=>{const u=u0+.5+Math.min(u1-u0-.6,r)*Math.sin(a)*k,h=heightAt(u)+.14+.55*(1-k*k);return point(u,h,vm+r*Math.cos(a)*k);};
+      for(let i=0;i<20;i++)for(let j=0;j<4;j++){const a=Math.PI*i/20,b=Math.PI*(i+1)/20;quad(3,at(a,j/4),at(b,j/4),at(b,(j+1)/4),at(a,(j+1)/4),(i+j)%2?0xc9cfd2:0xbcc4c8);}
+    }
     panel(3,mid,roof,-u1,span,ridge-roof,sill);
     box(mid,glassBottom,-(glazingU+m.canopyBackU)/2,span,.115,.18,sill);
     for(const v of [v0,v1]){
@@ -291,6 +318,8 @@ export function buildMountainlair(scene,data,world) {
   wall(planter[3],planter[0],e.plazaY+.657);
   cap(planter,e.plazaY+.657,0x465337);
   entrance();
+  // Blue banner over the brick beside the entrance, as in the photographs since 2019.
+  {const f=localFrame([-.3,4.85],[-.3,-2.35]);f.panel(5,f.width/2,e.plazaY+.75,.07,f.width,roof-e.plazaY-1.45,0xffffff);}
 
   const south=wings.south,sf=frame(south.edge);
   const axisV=q[south.edge][1],endV=q[south.edge+1][1];
@@ -365,7 +394,7 @@ export function buildMountainlair(scene,data,world) {
     geo.setAttribute('color',new T.Float32BufferAttribute(c,3));
     geo.computeVertexNormals();
     const mesh=new T.Mesh(geo,mats[i]);
-    mesh.name='Mountainlair / '+['brick','glazing','letters','shell'][i];
+    mesh.name='Mountainlair / '+['brick','glazing','letters','shell','curtain wall','banner'][i];
     mesh.castShadow=i===0||i===3;
     mesh.receiveShadow=true;
     group.add(mesh);
@@ -375,6 +404,7 @@ export function buildMountainlair(scene,data,world) {
     group.visible=(eye.x-117)**2+(eye.z-39)**2<sight.landmark**2;
     const n=T.MathUtils.clamp(night,0,1);
     mats[1].emissiveIntensity=n*1.132;
+    mats[4].emissiveIntensity=n*1.132;
     mats[2].emissiveIntensity=.19+n*.737;
   }};
 }

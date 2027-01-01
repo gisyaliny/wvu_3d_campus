@@ -118,7 +118,7 @@ export function paintSurvey(c,list){
       }
       c.restore();continue
     }
-    const col={pond:'#275a96',stripe:'#ede6d5',brick:'#944f43',bed:'#675043',grass:'#86ab55',lot:'#64666b',road:'#61646a',walk:'#aaa69e',pave:'#c9c4b8',pale:'#dcd8ce',paver:'#b8a088',gravel:'#a3a19b',pad:'#33638f',sand:'#c8b48f',clay:'#47604f',plaza:'#978a83',court58:'#5c93cc',play:'#51667a',turf:'#447d40'}[k];
+    const col={pond:'#275a96',stripe:'#ede6d5',brick:'#944f43',bed:'#675043',grass:'#86ab55',lot:'#64666b',road:'#61646a',walk:'#aaa69e',pave:'#c9c4b8',pale:'#dcd8ce',paver:'#b8a088',gravel:'#a3a19b',pad:'#33638f',sand:'#c8b48f',clay:'#47604f',plaza:'#978a83',slab:'#8b9a9c',court58:'#5c93cc',play:'#51667a',turf:'#447d40'}[k];
     if(col){fill(p,col);continue}
     if(k.startsWith('hatch')){
       const color=k==='hatchGold'?gold:k==='hatchBlue'?blue:white;

@@ -103,7 +103,7 @@ function streetLoop(data, via) {
     const p = nodes[i], a = nodes.at(i-1), b = nodes[(i+1)%nodes.length];
     const enter = mix(p,a,Math.min(.42,5/distance(a,p)));
     const exit = mix(p,b,Math.min(.42,5/distance(p,b)));
-    const lane = p.z >= -28 && p.z < 118 && p.x >= 8 && p.x <= 57 ? 1.35 : 0;
+    const lane = p.z >= -28 && p.z < 118 && p.x >= 8 && p.x <= 57 ? 1.35+2.1*Math.max(0,Math.min(1,(p.z+26)/8,(56-p.z)/8)) : 0;
     for (let j=0; j<=5; j++) {
       const t = j/5, u = mix(enter,p,t), v = mix(p,exit,t);
       const pt = mix(u,v,t), yaw = facing(u,v);

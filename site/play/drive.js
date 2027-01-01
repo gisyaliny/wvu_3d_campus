@@ -1,6 +1,7 @@
 // Drivable cars and ambient road traffic on the surveyed street network.
 // Cars are game props: volumes, colours and routes are not observed traffic.
 import * as T from './vendor/three.module.min.js';
+import {median61} from './params/plaza61.js';
 import {aspect,laneLayout} from './params/streets.js';
 import {cars48} from './params/lots48.js';
 import {cars54} from './params/rec-site54.js';
@@ -43,7 +44,8 @@ export function streetGraph(roads){
     for(let i=1;i<road.points.length;i++){
       const a=node(road.points[i-1]),b=node(road.points[i]);
       if(a===b)continue;
-      const f=flow>=0?lane(a,b,road,offset,spec):null,r=flow<=0?lane(b,a,road,offset,spec):null;
+      const out=offset+median61(road.points[i-1],road.points[i]);
+      const f=flow>=0?lane(a,b,road,out,spec):null,r=flow<=0?lane(b,a,road,out,spec):null;
       if(f&&r){f.reverse=r;r.reverse=f;}
     }
   }
