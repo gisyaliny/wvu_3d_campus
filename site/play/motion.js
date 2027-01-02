@@ -15,6 +15,7 @@ import {downtown18Layers} from './params/downtown18.js';
 import {residenceLayers} from './params/residence18.js';
 import {stadiumSteps} from './stadium59.js';
 import {tunnelLayers} from './gates60.js';
+import {dockLayer} from './params/yards66.js';
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const CELL = 16;
@@ -224,7 +225,8 @@ export function createWorld(data) {
   const courts=data.courts20?courtSurfaces(floor,groundAt):floor;
   const cityFloor=data.arnold20?arnoldFloor(data.arnold20,courts):courts;
   const upper=stadiumSteps(data.courtBank&&data.region?.inset?rampSurface(cityFloor):cityFloor);
-  const {heightAt,obstacleAt,covered}=tunnelLayers(upper,data.streetObjects?.length?streetObstacles(data.streetObjects,groundAt,base):base);
+  const lower=tunnelLayers(upper,data.streetObjects?.length?streetObstacles(data.streetObjects,groundAt,base):base);
+  const {heightAt,obstacleAt}=data.region?.inset?dockLayer(lower.heightAt,lower.obstacleAt):lower,{covered}=lower;
   const canPave = (x,z,y) => !base(x,z,y);
   const canStand = (x, z, y) => !obstacleAt(x, z, y);
   // Outdoor waypoints on pedestrian ground around Woodburn Circle.

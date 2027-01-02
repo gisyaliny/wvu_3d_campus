@@ -2,6 +2,7 @@ import {sight} from './params/lens.js';
 import * as T from './vendor/three.module.min.js';
 import {ANGLE as theta,FIELD as field,stadium,stadiumBlocks,toWorld} from './stadium59.js';
 import {gateBlocks,gatesAndTunnels} from './gates60.js';
+import {concourse66} from './yards66.js';
 
 // The measured centre of way 96974711.
 const dome = [-2287.28,-1550.69];
@@ -63,7 +64,7 @@ function batch(root, name, luminous=false) {
 }
 
 // Text and yard markers are drawn from scratch. No external logos or textures.
-function paint(root,text,w,h,x,y,z,yaw=0,background=navy,ink=gold) {
+export function paint(root,text,w,h,x,y,z,yaw=0,background=navy,ink=gold) {
   if (typeof document==='undefined') return;
   const turf=!text;
   const canvas=document.createElement('canvas');
@@ -248,7 +249,7 @@ export function createArenas(scene,region,world) {
     if(index===0)root.rotation.y=theta;
     const ground=(x,z)=>world.heightAt(...toWorld([x,z]))-root.position.y;
     const lamps=index?coliseum(root):stadium(root,{batch,paint},ground);
-    if(!index)gatesAndTunnels(root,{batch,paint},ground);
+    if(!index){gatesAndTunnels(root,{batch,paint},ground);concourse66(root,{batch,paint},ground);}
     groups.push({root,lamps});
     scene.add(root);
     skip.add(id);

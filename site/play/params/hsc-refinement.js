@@ -1,4 +1,5 @@
 import {hscSouthWings} from './hsc-south.js';
+import {yard66} from './yards66.js';
 export {hscMass,hscChamfers} from './hsc-south.js';
 
 // Robert C. Byrd Health Sciences Center, way_1431102988 only.
@@ -37,6 +38,7 @@ export const hscWings=[
   [135,70,205,92,358.9],
 
   ...hscSouthWings,
+  ...yard66.wings,
 ];
 
 // Approximate rooftop units [u, v, count]. All four corners of each pad

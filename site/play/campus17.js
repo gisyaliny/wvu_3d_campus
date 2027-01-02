@@ -11,6 +11,7 @@ import {halls47,doors47} from './params/halls47.js';
 import {roofs47} from './params/roofs47.js';
 import {chimney,cladding,dormer,fittings,panelDoor,portico,rollDoor,towerStep,towerWall} from './halls47.js';
 import {arnoldFront} from './arnold20.js';
+import {clinicFront} from './clinic67.js';
 import {arnoldStep} from './params/arnold20.js';
 import * as T from './vendor/three.module.min.js';
 
@@ -273,7 +274,8 @@ export function campusHall(b,world,k,trim){
     k.tri('plain',p2,p1,q1,gCol);
   }
   band(shared);
-  for(const [j,f,offset,left,right,deck] of elevations(edges,spec,topLevel)){
+  const sided=e=>{const side=look?.sides?.[e[0]];return side?[...e,{...look,...side},{...dress,...side}]:[...e,look,dress];};
+  for(const [j,f,offset,left,right,deck,look,dress] of elevations(edges,spec,topLevel).map(sided)){
     const roof=Math.min(left,right),stair=roof-bottom;
     const n=spec?.style==='tiers'||pitched?Math.max(1,Math.round((roof-b.base)/spacing)):levels;
     const floor=(roof-b.base)/n;
@@ -482,5 +484,6 @@ export function campusHall(b,world,k,trim){
     }else k.quad('plain',p(-a,left-.14,.034),p(a,right-.14,.034),p(a,right,.034),p(-a,left,.034),lintel);
     band(shared);
   }
+  if(b.id==='way_280940781')clinicFront(k,ring,ground,band);
   return true;
 }

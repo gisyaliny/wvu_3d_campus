@@ -4,7 +4,8 @@ import { extras } from './params/extras45.js';
 export function addDetails45(scene) {
   const meshes = [];
 
-  sites: for (const obj of extras) {
+  // 'R45 cross' held a slab in the air at the planter of corner68.js and a second kerb wall with rail 1.3 m out in the street.
+  sites: for (const obj of extras.filter(e => e.name !== 'R45 cross')) {
     const { name, xyz, tri, colors } = obj;
 
     // Validate xyz is a flat array of finite numbers

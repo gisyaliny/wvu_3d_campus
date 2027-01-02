@@ -40,16 +40,19 @@ export const arts65={
   north:-29.5,westBlock:[-24.3,-15.4,-38.8,-29,328.55],link:[16.3,21.9,-28.95,-16.7,337.35],
   east:[[25.8,-54.6],[57.75,-54.6],[57.75,-11.12],[21.8,-11.12],[21.8,-50.3],[25.8,-50.3]],
   // Light full-height strips: along the north wall (u), on the two west faces (v).
-  strips:{north:[16.2,12.6,9.2,2.6,-3.9,-10,-12.8],east:[-49.9,-46.1,-38.7,-31.7],back:[-64.9,-57.8,-50.7]},
+  strips:{north:[16.2,12.6,9.2,2.6,-3.9,-10,-12.8],east:[-49.9,-46.1,-38.7,-31.7],back:[-61.8,-55.8,-50.7]},
   // Steel doors .95 x 2.05 m with a lamp above and bumper posts beside them.
   doors:{north:[4.75,-5.95],back:[-51.6],block:[-21.5]},
-  collectors:[-63.6,-59.2],ducts:[-63.5,-60.9,-59.2,-56.6],
-  skip:[24.6,-54.4],container:[19.9,-43.9,-31.7]
+  collectors:[-61,-56.7],ducts:[-61,-58.4,-57,-54.5],
+  // Roofed steel gallery on the north wall of the annex: u0, u1, outer edge, wall, deck, roof. Read from
+  // panoramas 5676 and 8936 (they agree within .5 m); the laser roof has the same outer edge.
+  gallery:[25.8,40.65,-65.1,-62,324.45,328.62],
+  skip:[24.6,-53.4],container:[19.9,-43.9,-31.7]
 };
 const P=([u,v])=>{const m=Math.hypot(.9177,.3973);return [-1797+(.9177*u-.3973*v)/m,-1421+(.3973*u+.9177*v)/m];};
 export const artsPoint=P;
-export const artsOutline=r=>[...r.slice(0,7),...[[-24.2,-28.4],[-24.3,-38.8],[-15.4,-38.8],[-15.4,-29.5],[21.8,-29.5],[21.8,-50.3],[25.9,-50.3],[25.9,-65.1],
-  [40.65,-65.1],[40.65,-56.78],[60.15,-56.78],[60.15,-65],[70.2,-65],[70.2,-47.15],[57.75,-47.15],[57.75,-11.12]].map(P),...r.slice(21)];
+export const artsOutline=r=>[...r.slice(0,7),...[[-24.2,-28.4],[-24.3,-38.8],[-15.4,-38.8],[-15.4,-29.5],[21.8,-29.5],[21.8,-50.3],[25.9,-50.3],[25.9,-62],
+  [40.65,-62],[40.65,-56.78],[60.15,-56.78],[60.15,-65],[70.2,-65],[70.2,-47.15],[57.75,-47.15],[57.75,-11.12]].map(P),...r.slice(21)];
 
 // ---- 138 kV line of the substation: gantry, lattice tower, wooden pole, tower beyond the river.
 // Wire ends [x, z, y] per span; sags from the laser returns along each span.

@@ -12,10 +12,12 @@ export function lineName(line,zh=false){
 }
 
 // Local curb offsets in metres along each service, blended over 12 m.
-const stewart=[[2743,2757,-.8],[3435,3437,1.25],[3449,3451,-.8],[3492,3495,1.75],
-  [3827,3830,-1.5],[3847,3872,-3.75],[4049,4052,-2.25],[4070,4083,-1.5]];
-const bends=[[...stewart,[4519,4522,-.6],[5297,5301,-.6]],[[4763,4781,-.8]],[],
-  [...stewart.map(([a,b,m])=>[a-2460,b-2460,m]),[2145,2149,-.75],[3541,3545,1.25]]];
+const stewart=[[2743,2757,-.8],[3393,3398,-.45],[3435,3437,1.25],[3449,3451,-.8],[3492,3495,1.75],
+  [3827,3830,-1.5],[3847,3872,-3.75],[4034,4036,-.5],[4049,4052,-2.25],[4070,4083,-1.9]];
+// The planters in the middle of University Avenue (plaza61.js) part the two directions.
+const bends=[[...stewart,[4519,4522,-.6],[5297,5301,-.6],[5428,5447,.9],[5494,5500,.5],[7292,7331,4.5],[7344,7364,2.7]],
+  [[1561,1567,-.4],[1885,1892,.6],[4763,4781,-3],[4801,4807,-.5]],[[1340,1347,.55]],
+  [...stewart.map(([a,b,m])=>[a-2460,b-2460,m]),[2139,2149,-.9],[3541,3545,1.25]]];
 
 // GTFS shapes are measured along the direction of travel. Keep both legs distinct
 // when a corridor is shared, and place the sign at an accessible curb nearby.
@@ -46,7 +48,7 @@ export function cityLines(world){
       // of the bus turnaround, then rejoin the survey on University Avenue.
       const t=u>length/2 ? u-length : u;
       if(line<3 && t>-40 && t<25){
-        const knots=[[-40,raw(-40)],[-26,{x:-1005,z:-1517}],[-13,{x:-1001,z:-1528}],
+        const knots=[[-40,raw(-40)],[-26,{x:-1005.5,z:-1517}],[-13,{x:-1003,z:-1527.5}],
           [-6,{x:-997,z:-1532}],[2,{x:-990,z:-1535}],[10,{x:-987,z:-1539}],[25,raw(25)]];
         const j=knots.findIndex(([time])=>time>=t);
         const [a,p]=knots[j-1],[b,r]=knots[j],f=(t-a)/(b-a);

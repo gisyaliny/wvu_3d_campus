@@ -1,9 +1,11 @@
 import {sight} from './params/lens.js';
 import * as T from './vendor/three.module.min.js';
 import {rubyFront} from './ruby-front.js';
+import {hscYard,singles66,yardWall} from './yards66.js';
 import {roofProfile} from './roof-chamfer.js';
 
 import {healthSites,healthLocal,healthRoofZones,matchesHealthFootprint} from './params/health-sciences.js';
+import {yard66} from './params/yards66.js';
 
 const pale=0xe4ded0, steel=0x465a60, blue=0x153d5a, zinc=0xb3bfc3, graphite=0x384147;
 const legends=[...new Set(healthSites.flatMap(site=>[
@@ -362,6 +364,9 @@ function build(scene,b,site,world,mats) {
         panel(2,.53,w-.53,h,h+.084,.021,steel);
       return;
     }
+    const own=hospital?null:yardWall(u,v,bottom);
+    if(own==='own'||own==='blank')return;
+    if(own==='single')return singles66({panel,beam},.5,w-.5,bottom,top);
     const f=site.facade[style];
     // Align lintels along each wing even when the ground drops below it.
     const datum=hospital?(v>=68?332.15:341.8):(v>100?344.3:345.6);
@@ -434,6 +439,7 @@ function build(scene,b,site,world,mats) {
     for(let i=0;i<3;i++)ribbon(.6,w-.6,333.01+i*4.13,3.62,.072,'glass');
   }
   if(site.south?.front)rubyFront(site.south.front,{face,box,grade,surface});
+  if(!hospital&&site.wings?.includes(yard66.wings[0]))hscYard({face,box,brick:site.mass.brick});
   const roofAt=profile.height;
   for(const [u,v,count] of site.plant)for(let j=0;j<count;j++){
     const x=u+j*3.45,y=roofAt(x,v);

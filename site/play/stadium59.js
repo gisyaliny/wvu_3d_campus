@@ -4,6 +4,8 @@
 import * as T from './vendor/three.module.min.js';
 export const FIELD=[-26.485,-1661.957], ANGLE=Math.atan2(53.953,99.179)+.0073;
 const LEVEL=327.35, both=[-1,1], rad=Math.PI/180;
+// Round columns of the south video board, from the laser survey.
+export const BOARD={x:31.95,z:114.9};
 const tan='#b9ab8f',pale='#cfc7b4',concrete='#b4b4ae',tread='#979ea2',riser='#7f868a',bench='#bfc8ce',
   navy='#0b2a4c',blue='#1d5b98',glass='#2f414e',metal='#7d8a96',dark='#575a5c',roof='#dfe3e5',slate='#40454b',gold='#f0b323';
 
@@ -29,6 +31,7 @@ const corner=side=>[28,36,44,52,60,70,80,90].map(q=>{
 const west=sideRays(-1),east=sideRays(1);
 const end=[...corner(-1),...[-24.5,-14.7,-4.9,4.9,14.7,24.5].map(x=>ray(x,64,Math.PI/2)),...corner(1).reverse()];
 const at=(q,r)=>[q.p[0]+q.d[0]*r,q.p[1]+q.d[1]*r];
+export const southLoop=[west.at(-1),...end,east.at(-1)], rowPoint=at;
 // First row of each strip round the south end: the corners and the end zone are cut back to field level.
 const starts=[2.3,2.3,2.3,2.3,2.3,11,11,11,23,23,23,23,23,11,11,11,2.3,2.3,2.3,2.3,2.3];
 const suite=[[-48.5,-76],[-42,-82.8],[-34,-86],[-25,-87.5],[25,-87.5],[34,-86],[42,-82.8],[48.5,-76],[62.5,-84],[55,-91],[47,-97],[38,-102],[20,-104],[-20,-104],[-38,-102],[-47,-97],[-55,-91],[-62.5,-84]];
@@ -92,7 +95,7 @@ export function stadiumBlocks() {
   }
   const joints=[[west.at(-1),end[0]],[end.at(-1),east.at(-1)]].map(([a,b])=>[at(a,0),at(b,0),at(b,41),at(a,41)]);
   return [stand(west),stand(east),...joints,...bowl,north,suite,pier(0,-107,40,7),...services,
-    ...pavilions.map(([x,z,w,d])=>pier(x,z,w,d)),pier(...pressBox),facility,...both.map(x=>pier(x*20,114.5,1.8,1.8)),
+    ...pavilions.map(([x,z,w,d])=>pier(x,z,w,d)),pier(...pressBox),facility,...both.map(x=>pier(x*BOARD.x,BOARD.z,2.5,2.5)),
     ...both.flatMap(side=>both.map(o=>[[stair.from[side],0],[stair.to,0],[stair.to,.3],[stair.from[side],.3]].map(([d,w])=>stairPoint(side,d,o*(stair.half+w)))))]
     .map((ring,i)=>({id:'stand-'+i,ring:ring.map(toWorld)}));
 }
@@ -233,7 +236,7 @@ export function stadium(root,{batch,paint},ground) {
     // The field tunnels (gates60.js) open below the rows that start 11 m back.
     strip(a,b,from-.1,from===11?331.2:325,seatHeight(lower,from)+.5,from>1?concrete:navy);rail(a,b,from,seatHeight(lower,from)+.2);
     seats(a,b,from,40.6,lower,mid?[25,31.6,337]:null);
-    for(const [lo,hi,color] of [[333.25,340.6,tan],[340.6,341.5,'#22384c'],[341.5,343.9,pale]])strip(a,b,41,lo,hi,color);
+    for(const [lo,hi,color] of [[333.25,337,tan],[341.5,343.9,pale]])strip(a,b,41,lo,hi,color);
     quad(pt(a,40.6,343.9),pt(b,40.6,343.9),pt(b,41,343.9),pt(a,41,343.9),pale);
     const next=first[i+1]||.5;
     if(i<loop.length-2&&Math.abs(next-from)>1) {
@@ -331,22 +334,27 @@ export function stadium(root,{batch,paint},ground) {
     for(const e of [377.8,379.5])light.box(px+pw/2-.1,Y(e),z,.35,.7,1.2,'#fff8ce');
   }
 
-  // South video board on its raked frame.
-  slab(0,113.3,348.4,359,48,1.2,navy);
-  paint(root,'MOUNTAINEERS',46,9.8,0,Y(353.8),112.62,Math.PI);
-  for(const e of [348.2,353.6,359.2])slab(0,114.6,e,e+.5,64,.5,navy);
-  for(let x=-32;x<=32;x+=8) {
-    slab(x,114.6,348.2,359.6,.45,.45,navy);
-    quad([x-.2,Y(359.4),114.8],[x+.2,Y(359.4),114.8],[x+.2,Y(347.5),117.6],[x-.2,Y(347.5),117.6],navy);
-    if(x<32)for(const [a,b] of [[348.4,353.8],[359.2,353.8]])
-      quad([x,Y(a),114.7],[x,Y(a)+.35,114.7],[x+8,Y(b)+.35,114.7],[x+8,Y(b),114.7],navy);
+  // South video board: a box truss between the two columns (concourse66 in yards66.js), the screen with two side
+  // panels on its front and a small crown. Outline from the laser survey; what the screen shows is not.
+  {
+    const [lo,hi,z0,z1,end]=[349,355.5,113.7,117.1,33];
+    for(const z of [z0,z1])for(const e of [lo,hi])slab(0,z,e-.18,e+.18,end*2,.36,navy);
+    for(let x=-30;x<=30;x+=6) {
+      for(const z of [z0,z1])slab(x,z,lo,hi,.24,.24,navy);
+      for(const e of [lo,hi])slab(x,(z0+z1)/2,e-.1,e+.1,.2,z1-z0,navy);
+      if(x<30)for(const z of [z0,z1])for(const [a,b] of [[lo,hi],[hi,lo]])
+        quad([x,Y(a)-.11,z],[x,Y(a)+.11,z],[x+6,Y(b)+.11,z],[x+6,Y(b)-.11,z],navy);
+    }
+    slab(0,112.9,348.7,358.4,25.7,1,'#10161f');for(const s of both)slab(s*15.4,112.95,349,355.5,5,.9,'#27415f');
+    for(const s of both)quad([0,Y(358.4),112.6],[s*6,Y(358.4),112.6],[s*2.9,Y(360.5),112.6],[0,Y(360.5),112.6],navy);
+    for(const x of [-6,-2,2,6])quad([x-.12,Y(358),113.4],[x+.12,Y(358),113.4],[x+.12,Y(355.5),z1],[x-.12,Y(355.5),z1],navy);
+    paint(root,'MOUNTAINEERS',24.6,8.6,0,Y(353.5),112.36,Math.PI);
   }
-  for(const side of both)slab(side*20,114.5,326,349,1.7,1.7,'#1c2a38');
 
   // Puskar Center behind the south end. Wall heights of the newer wings are estimated from the street view.
-  block(facility,[[322,331.2,concrete],[331.2,334.4,glass],[334.4,335.4,metal],[335.4,338.8,glass],[338.8,341,metal]],roof);
+  block(facility,[[322,331.2,concrete],[331.2,334.4,glass],[334.4,335.4,metal],[335.4,338.8,glass],[338.8,340.4,metal]],roof);
   for(const [x,z,w,d,h] of [[-14,122,13,8,2.4],[8,133,9,6,1.8],[20,146,8,9,2],[-18,148,10,5,1.6],[36,130,6,6,1.5],[-42,146,7,6,1.4]])
-    slab(x,z,340.8,341+h,w,d,'#bfc5c9');
+    slab(x,z,340.2,340.4+h,w,d,'#bfc5c9');
   const wing=[[45,137],[56.5,137],[63,158.5],[47.5,165.5],[41,163.8]];
   block(wing,[[341,341.9,slate]],slate);
   finish();

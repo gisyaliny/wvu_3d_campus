@@ -20,6 +20,7 @@
 //   ptac             dark louvre panels beside the windows
 //   pane             glass tint
 //   faces            {edge:[finish,tone]} for single walls
+//   sides            {edge:{...}} replaces entries for single walls
 //   shutters,roof    tones
 //   family           replaces a family the photographs contradict
 //   porticos         [edge,offset,width,height,depth,columns,tone,'rail'|'gable']
@@ -53,7 +54,9 @@ export const halls47={
   way_280940783:{skin:'archConcrete',tone:0xe2d2b2,pitch:3.6,glass:.42,tall:[.2,.84],piers:[3.6,.42,.28,0xd8c8a8]},
   // Precast fins above a plain ground floor.
   way_280940785:{skin:'archConcrete',tone:0xcabfa8,pitch:3,glass:.3,piers:[1.5,.2,.34,0xd3c9b4,4]},
-  way_280940781:{skin:'archConcrete',tone:0xd3c4aa,base:[1.2,'stone',0xd9cdb6],pitch:3.2,glass:.95,tall:[.14,.9],shades:[0xc9cccd,.75]},
+  way_280940781:{skin:'archConcrete',tone:0xd3c4aa,base:[1.2,'stone',0xd9cdb6],pitch:3.2,glass:.95,tall:[.3,.8],
+    // The south front and the glazed wing are drawn by clinic67.js on plain walls.
+    sides:Object.fromEntries([6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].map(j=>[j,{blind:true,base:null}]))},
   way_1295130379:{skin:'tonedBrick',tone:0x96503f,base:[4.2,'stone',0xe0d9ca],top:[2,'siding',grey],bays:[6,2,'siding',grey],bands:[stone,.2],shop:[0x33383c,0]},
   // Vandalia: brick piers alternate with white panel bays over an arcade.
   way_545331750:{skin:'tonedBrick',tone:0x96503f,bays:[2,1,'siding',white],shop:[0x3c4248,0x9fb5a5],fascia:[.4,white,.5]},

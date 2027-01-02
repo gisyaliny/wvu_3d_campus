@@ -1,6 +1,6 @@
 // Southern part of way_1431102988. Local u,v, absolute elevations in metres.
 // See docs/game/hsc-refinement.md for edge profiles and withheld strips.
-export const hscMass={plinth:347.9,brick:0xd1b999,screen:{base:381.5,top:391.2}};
+export const hscMass={plinth:344.1,brick:0xd9cfbc,screen:{base:381.5,top:391.2}};
 
 // The left side of a directed diagonal is the high part of its rectangle.
 // Here u-v = -80.6 separates the two continuous terraces.

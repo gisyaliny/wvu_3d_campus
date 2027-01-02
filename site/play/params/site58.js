@@ -4,6 +4,8 @@ import {patch61} from './plaza61.js';
 import {patches62} from './evansdale62.js';
 import {patches64} from './evansdale64.js';
 import {patches65} from './evansdale65.js';
+import {patches66} from './yards66.js';
+import {patches68} from './corner68.js';
 // The parking deck beside the Mountainlair. Its roof is the plaza with the court and the turf.
 export const deck58={
   top:295.72,rail:1.05,
@@ -79,7 +81,7 @@ const yard63={bounds:bounds(-1615,-1408,-1530,-1315),lines:[
   ['63','pave',[[-1607,-1406],[-1580.5,-1399.8],[-1578.5,-1395],[-1566,-1385.5],[-1570.5,-1378.5],[-1578,-1381],[-1585,-1383.5],[-1592,-1380.5],[-1597,-1374.5],[-1600,-1373],[-1613,-1379],[-1609.5,-1394],[-1608,-1401]]],
   ['63','lot',[[-1594,-1377],[-1588,-1382],[-1580,-1382],[-1572,-1378],[-1565,-1370.5],[-1572.7,-1362],[-1552,-1344.7],[-1549,-1349],[-1544.6,-1345],[-1537,-1351],[-1533,-1344],[-1537,-1330],[-1545,-1318],[-1553,-1326],[-1563,-1333],[-1573,-1341],[-1585,-1341],[-1588,-1348],[-1592,-1357],[-1597,-1368]]],
 ]};
-export const patches58=[plaza,coliseum,birch,alley,plaza59,patch61,...patches62,yard63,...patches64,...patches65];
+export const patches58=[plaza,coliseum,birch,alley,plaza59,patch61,...patches62,yard63,...patches64,...patches65,...patches66,...patches68];
 
 export const furniture58={
   // Knee-high steel posts at the Rec Center crossing.

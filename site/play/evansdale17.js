@@ -98,7 +98,33 @@ export function evansdale17(b,world,k,paint){
       for(const h of [4.3,5.9])local.post(25.45,foot+h,-v,r+.03,.07,0x3b4144);
       on(25.45,v,foot+3.25,.5,.3,.6,0x525e60);
     });
-    on(25.45,-62.2,foot+7.25,.36,.36,2.6,zinc);
+    on(25.45,-59.7,foot+7.25,.36,.36,2.6,zinc);
+    {
+      const [a,b,out,wall,deck,roof]=A.gallery,m=(a+b)/2,w=b-a,c=(out+wall)/2,d=wall-out;
+      on(m,c,deck-.14,w,.28,d,0xcfcabb);on(m,c,deck-.45,w-.6,.34,.25,0x59605f);
+      on(m,c-.2,roof+.02,w+.4,.24,d+.4,0xe2e0d8);on(m,c-.2,roof-.16,w+.1,.12,d+.1,0xb9b4a6);
+      // Thin hangers, rails and two columns below.
+      for(let i=0;i<=12;i++)on(a+.1+(w-.2)*i/12,out+.06,(deck+roof)/2,.07,roof-deck,.07,light);
+      for(const v of [out+1.05,out+2.1])on(a+.1,v,(deck+roof)/2,.07,roof-deck,.07,light);
+      for(const h of [.4,.75,1.1]){on(m,out+.06,deck+h,w,.045,.045,steel);on(a+.1,c,deck+h,.045,.045,d,steel);on(b-.1,c,deck+h,.045,.045,d,steel);}
+      for(const u of [a+4,b-3]){const y=g(u,out+.8);local.post(u,(y+deck)/2-.15,-(out+.8),.11,deck-y,0x6d7472);}
+      // Plant on the deck: a cabinet with a bent duct, wrapped pallets, a line along the wall (estimated).
+      on(a+2,wall-1,deck+1.2,1.3,2.4,1.1,0xa3a8a8);on(a+1.1,wall-.9,deck+3.2,1.2,.9,.9,0x8c9292);
+      local.post(a+4.1,deck+1.6,-(wall-.9),.22,2.6,zinc);on(a+3.2,wall-.9,deck+2.95,1.8,.42,.42,zinc);
+      for(const [x,h] of [[7,1.05],[8.3,1.2],[9.7,.95]])on(a+x,wall-1.1,deck+h/2,1.15,h,1.1,0xc3c5c4);
+      on(a+7.5,wall-.2,deck+2.2,9,.14,.14,0x3b4144);
+      // Service doors behind it, under the deck.
+      for(const x of [3.4,7.6]){const y=g(a+x,wall-.8);on(a+x,wall-.02,y+1.15,1.9,2.3,.1,0x6f7a78);on(a+x,wall-.08,y+1.1,1.7,2.15,.05,0x59625f);on(a+x,wall-.2,y+2.55,.4,.2,.3,0xfff3cf);}
+    }
+    // Studio windows with teal spandrels and two louvres high on the wall above the annex.
+    for(const [a,b] of [[32.5,38],[26.1,28.4]]){
+      const w=b-a,m=(a+b)/2,v=-54.66,n=Math.round(w/1.35);
+      on(m,v,333.6,w,4.1,.1,0x2f8f8d);on(m,v-.04,333.7,w-.15,2.6,.1,0x46525a);
+      for(let i=0;i<=n;i++)on(a+w*i/n,v-.08,333.6,.09,4.1,.08,0x5b9d9a);for(const y of [332.4,333.7,335])on(m,v-.08,y,w,.08,.08,0x5b9d9a);
+    }
+    for(const [a,b,y,h] of [[45,47.7,335.5,1.1],[50.5,51.6,336.3,.45]]){
+      on((a+b)/2,-54.65,y,b-a,h,.08,0x6e7579);for(let t=.1;t<h;t+=.16)on((a+b)/2,-54.7,y-h/2+t,b-a-.1,.05,.06,0x3c4347);
+    }
     const [su,sv]=A.skip,s=g(su,sv);on(su,sv,s+.75,1.5,1.25,1.85,0x24478c);on(su,sv,s+1.42,1.6,.12,1.95,0x1c2f5c);
     const [cu,c0,c1]=A.container,c=Math.max(g(cu,c0),g(cu,c1)),m=(c0+c1)/2;
     on(cu,m,c+1.33,2.4,2.5,c1-c0-.1,0xd5d8d8);

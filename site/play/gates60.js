@@ -51,7 +51,9 @@ const PORTAL=112.3, YARD=328.75, END=122, OUTER=57.3, CEILING=333.2;
 const inner=[[24.6,87.3],[33,99],[33,PORTAL]], outer=[[32.3,73.5],[45,88],[45.4,99],[45.4,PORTAL]];
 const hall=[[23.8,74.4],[32,74.2],...outer.slice(1,-1),[45.4,PORTAL+.8],[33,PORTAL+.8],...inner.toReversed().slice(1),[23.8,87.3]];
 const pier=[[24.3,75],[25.6,75],[25.6,76.3],[24.3,76.3]];
-const stairTower=[[45.4,PORTAL],[49.4,PORTAL],[49.6,117.5],[47.5,118.7],[45.4,117.5]];
+export const stairTower=[[45.4,PORTAL],[49.4,PORTAL],[49.6,117.5],[47.5,118.7],[45.4,117.5]];
+// Front and inner side of the terraces beside the corner stairs.
+export const terraces=[[[-119,99.5],[-74.3,99.5]],[[-74.3,99.5],[-74.3,86]],[[112,99.5],[74.3,99.5]],[[74.3,99.5],[74.3,86]]];
 const yardFrom={[-1]:27.6,1:22.7};
 const flip=(side,ring)=>ring.map(([x,z])=>[side*x,z]);
 const inside=(ring,x,z)=>{
@@ -68,6 +70,7 @@ const yardWalls=side=>[[[yardFrom[side],PORTAL],[33,PORTAL]],[[45.4,PORTAL],[OUT
 export function gateBlocks() {
   const rings=panels().map(p=>thin(p));
   for(const side of both)rings.push(...yardWalls(side).map(p=>flip(side,thin(p,.15))),flip(side,stairTower));
+  rings.push(...terraces.map(p=>thin(p,.2)),[[-28,112.5],[27.4,112.5],[27.4,115.4],[22.4,115.4],[22.4,113.9],[-28,113.9]]);
   return rings.map((ring,i)=>({id:'gate-'+i,ring:ring.map(toWorld)}));
 }
 // The yards lie as much as 8 m below the concourse; the 4 m survey terrain smears that drop.
@@ -217,9 +220,7 @@ export function gatesAndTunnels(root,{batch,paint},ground) {
       return [x,j===m?ground(x,z)-.12:ground(side*hold(Math.abs(x),x0,OUTER),hold(z,PORTAL,END))+.02,z];
     };
     for(let i=0;i<n;i++)for(let j=0;j<m;j++)quad(spot(i,j),spot(i+1,j),spot(i+1,j+1),spot(i,j+1),'#54575a');
-    stairTower.forEach((p,i)=>wall(p,stairTower[(i+1)%5],[Y(327),Y(327)],[Y(340.2),Y(340.2)],tan));
-    const [a,b,c,d,e]=stairTower.map(([x,z])=>[side*x,Y(340.2),z]);
-    quad(a,b,c,d,'#c9cbc8');quad(a,d,e,e,'#c9cbc8');
+    stairTower.forEach((p,i)=>wall(p,stairTower[(i+1)%5],[Y(327),Y(327)],[Y(337.2),Y(337.2)],tan));
   }
   finish();
 }

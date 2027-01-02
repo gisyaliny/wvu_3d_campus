@@ -159,26 +159,7 @@ export function buildEntryYard(scene,world,{box,post,leaf},low=false,library){
       }
     }
   }else if(kind==='garden')cluster(x,z,el.r,el.site!=='science');
-  else if(kind==='bed'){
-    const l=k-u,n=Math.ceil(l/.88);
-    for(let j=0;j<n;j++){
-      const t=(j+.5)*l/n,h=g(t);
-      block(t,h+.09,0,l/n,.477,.76,soil);
-      for(const d of [-.387,.387]){
-        block(t,h-.015,d,l/n,.711,.113,stone);
-        block(t,h+.364,d,l/n,.065,.15,light);
-        for(const H of [.097,.242])block(t,h+H,d,l/n,.011,.122,0x837563);
-      }
-      for(const d of [-.21,.21])cluster(...frames[el.site].pt(u+t+d,v),.424,true,.358);
-      for(let i=0;i<(low?6:13);i++){
-        const x=t-.31+rnd()*.62,d=.56*rnd()-.28,H=.42+.54*rnd();
-        const dx=rnd()*.52-.26;
-        beam([x,h+.298,d],[x+dx,h+.298+H,d+.14],.021,.024,i%3?0x879046:0xb7a05d);
-        if(i%4===0)beam([x+dx,h+.298+H,d+.14],[x+dx*1.2,h+.429+H,d+.159],.039,.051,0xc9af77);
-      }
-    }
-    for(const t of [.032,l-.032])block(t,g(t)-.012,0,.064,.779,.828,stone);
-  }else if(kind==='rock'){
+  else if(kind==='rock'){
     rocks.push([x,y+.235,z,1+rnd()*.42]);
     cluster(x-.35,z+.62,.492,true);
   }else if(kind==='bin'){
@@ -284,10 +265,10 @@ export function buildEntryYard(scene,world,{box,post,leaf},low=false,library){
     panel('glass',-.199,base+1.60,d+s*.549,.32,.26,front.a-Math.PI/2);
   }
   // Shared corners keep the concrete treads closed across a varying crossfall.
-  for(const [a,b] of north.stepRanges){
-    const n=Math.ceil((b-a)/.32),r=(b-a)/n,m=low?9:15,t=(north.stepSides[1]-north.stepSides[0])/m;
+  for(const [a,b,left,right] of north.stepRanges){
+    const n=Math.ceil((b-a)/.32),r=(b-a)/n,m=low?9:15,t=(right-left)/m;
     for(let i=0;i<n;i++)for(let j=0;j<m;j++){
-      const u=a+r*i,v=north.stepSides[0]+t*j;
+      const u=a+r*i,v=left+t*j;
       const p=(s,du,low=false)=>front.point(u+du,g(low?u:u+r,s)+(low&&!i?-.13:.029),s);
       const A=p(v,0),B=p(v+t,0),R=p(v,r),S=p(v+t,r);
       surface(A,B,p(v+t,.035),p(v,.035),0xc6bbb0);
@@ -302,21 +283,13 @@ export function buildEntryYard(scene,world,{box,post,leaf},low=false,library){
   // Mural, stone facing, corrugated service screen and coping.
   const wall=yard.find(o=>o.kind==='wall'),w=wall.k-wall.u,u=(wall.u+wall.k)/2;
   const v=wall.v,cap=north.cap;
-  const knee=north.muralKnee,end=north.muralEnd,drop=north.muralDrop;
-  const mid=(wall.k+knee)/2,span=wall.k-knee;
+  const mid=u,span=w;
   block(mid,cap-2.94,v,span,5.884,.293,stone);
   block(mid,cap+.015,v,span+.08,.13,.398,light);
-  // Triangular return. Clip the painted ridges at the descending cap.
-  beam([end,cap-drop,v],[knee,cap,v],.398,.13,light);
-  block((end+knee)/2,cap-drop-1.56,v,knee-end,3.12,.293,stone);
-  for(const z of [v+.143,v-.143])
-    surface(front.point(end,cap-drop,z),front.point(knee,cap,z),
-      front.point(knee,cap-drop,z),front.point(end,cap-drop-.02,z),stone);
-  for(const [a,b,h] of [[wall.k,knee,0],[knee,end,drop]]){
-    for(const [x,d] of [[a,3.31],[b,3.31],[b,h],[a,3.31],[b,h],[a,0]]){
-      labels.push(...front.point(x,cap-d,v+.151));
-      uv.push(.001+.998*(wall.k-x)/w,.332-.324*d/3.31);
-    }
+  // The concrete wing at its far end is in corner68.js.
+  for(const [x,d] of [[wall.k,3.31],[wall.u,3.31],[wall.u,0],[wall.k,3.31],[wall.u,0],[wall.k,0]]){
+    labels.push(...front.point(x,cap-d,v+.151));
+    uv.push(.001+.998*(wall.k-x)/w,.332-.324*d/3.31);
   }
   for(let j=0;j<5;j++)block(u,cap-3.34-j*.193,v+.115,w-.079,.171,.18,j%2?stone:0x958374);
   const sh=north.screenTop-cap;

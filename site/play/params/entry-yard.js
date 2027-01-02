@@ -16,11 +16,12 @@ export const yard=[],entryBlocks=[];
 // 2026-07, panorama 1170. Stone strip behind the coping. Follow the
 // street face continuously. Access is from the ends of the walk.
 export const kerb={runs:[[-6.1,46.58]],
-  back:6.39,edge:8.39,cap:321.05,joint:4.55,
+  // Face at v = 7.0 in the 2018 laser survey along its whole length.
+  back:5.5,edge:7.05,cap:321.05,joint:4.55,
   // 1170, R26. Rail mounted at outer coping, not the patio edge.
-  railV:8.21,railHeight:.88,postPitch:1.55};
-export const approachTrees=[[1.67,6.83,3.78,1.37],[8.32,7.02,4.82,2.05],
-  [16.61,7.06,4.65,1.84],[25.32,7.08,4.94,2.1],[38.35,7.09,4.4,1.59]]
+  railV:6.87,railHeight:.88,postPitch:1.55};
+export const approachTrees=[[1.67,5.9,4.28,1.37],[8.32,5.95,5.32,2.05],
+  [16.61,5.95,5.15,1.84],[25.32,5.95,5.44,2.1],[38.35,5.95,4.9,1.59]]
   .map(([u,v,h,r])=>[...frames.long.pt(u,v),h,r]);
 // Keep the retaining wall out of the building mask. It blocks walkers
 // at grade, leaving the rail, aerial connections and the ground map intact.
@@ -48,17 +49,17 @@ function line(site,kind,a,b,v,width=.08){
 for(const [a,b] of kerb.runs)line('long','rail',a,b,kerb.railV);
 for(const [a,b] of [[.84,10.87],[16.62,26.97]])line('book','rail',a,b,7.43);
 for(const u of [2.28,8.2,11.24,21.44,24.91,38.79,42.86])
- add('long','table',u,5.68,.84,false);
+ add('long','table',u,4.85,.84,false);
 for(const u of [.9,4.8,9.26,18.33,21.66,25.62])
  add('book','table',u,6.24,.84,u===9.26||u===21.66);
 for(const u of [4.6,23.97,41.98])add('long','bench',u,1.715,.32);
 for(const u of [4.62,23.58])add('book','bench',u,1.93,.32);
 for(const u of [14.82,39.95])add('long','twin',u,16.3,.21);
-for(const u of [27.04,45.67])add('long','hook',u,7.58,.18);
+for(const u of [27.04,45.67])add('long','hook',u,6.15,.18);
 add('book','hook',3.68,8.36,.18);
 add('book','hook',21.4,8.5,.18);
-add('long','ped',36.92,7.53,.1);
-add('long','bin',19.09,5.43,.325);
+add('long','ped',36.92,6.1,.1);
+add('long','bin',19.09,5.1,.325);
 add('book','bin',16.96,4.93,.325);
 add('book','bin',3.06,5.74,.325);
 add('court','meter',2.74,8.59,.26);
@@ -68,17 +69,15 @@ for(const u of [-5.75,.84,7.34])add('court','rock',u,21.3,.805);
 add('court','garden',-.9,21.9,.6);
 
 // North corner secondary door, siding and retaining wall.
-export const north={muralEnd:-26.4,muralKnee:-17.9,muralDrop:2.76,screenTop:328.01,cap:325.43,doorU:-2.19,portalTop:325.41,
- stepRanges:[[-14.6,-11.16],[-8.46,-5.92]],stepSides:[.82,5.48]};
+export const north={muralEnd:-19.2,screenTop:328.01,cap:325.43,doorU:-2.19,portalTop:325.41,
+ stepRanges:[[-14.6,-11.16,1.6,4.9],[-8.46,-5.92,-.8,5]]};
 line('long','wall',north.muralEnd,-4.89,-4.04,.174);
 for(const [u,v] of [[-4.37,-4.09],[-3.77,-4.09],
  [-5.04,-4.59],[-5.04,-5.16],[-5.04,-5.73],[-5.04,-6.11]])
  entryBlocks.push([...frames.long.pt(u,v),.11]);
-for(const [a,b] of north.stepRanges)for(const v of north.stepSides)line('long','grip',a,b,v,.064);
-for(const [a,b,v] of [[-15.74,-10.83,-1.52],[-10.8,-5.4,-2.48],[-13.52,-6.86,6.02]])
- line('long','bed',a,b,v,.402);
-for(const [u,v] of [[-17.6,6.56],[-13.21,-.15]])add('long','notice',u,v,.09);
-add('long','twin',-19.54,3.02,.2);
+for(const [a,b,c,d] of north.stepRanges)for(const v of [c+.15,d-.15])line('long','grip',a,b,v,.064);
+for(const [u,v] of [[-15.3,6.3]])add('long','notice',u,v,.09);
+add('long','twin',-36.9,2.48,.2);
 
 for(const [u,v] of [[-10.3,6.37],[-7.5,6.69],[-4.92,6.6],[-2.25,7.61]])
  add('science','garden',u,v,.6);
@@ -100,7 +99,8 @@ for(const {kind,site,u,v} of yard)if(kind==='bench'){
 
 // R45. Preserve the calibrated patio and narrow transition at the kerb.
 // Oblique street grade on the outside of the planter (panorama 1170).
-// The fitted plane is a smoothing target, not a new survey datum.
+// The fitted plane is a smoothing target, not a new survey datum. In the full world ground68.js
+// replaces it with laser levels: the street is flat across and .5 m lower at the north end.
 export const road27={base:320.18,rise:.012,fall:0.32,edge:8.4,inner:6.55,outer:21};
 export function settleCrossingRoad({x0,z0,terrain:{cols,rows,heights}}){
  const {base,rise,fall,edge,inner,outer}=road27;
