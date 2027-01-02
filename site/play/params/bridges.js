@@ -1,4 +1,4 @@
-import {creekLayer,creekElevation,prepareCreeks,paintCreeks,trailWalk} from './creek-bridges.js';
+import {creekLayer,creekCoords,creekPoint,creekElevation,prepareCreeks,paintCreeks,trailWalk} from './creek-bridges.js';
 // US 19, Pleasant Street to Westover. Metres in the existing game frame.
 // u follows the OSM chord to the west bank, v increases toward the sidewalk.
 // Projected rail centrelines drift slightly against the chord. The corrected
@@ -106,8 +106,8 @@ export function prepareBridges(data){
   // features meet across a shared cut. Trace the inside of the bend on both
   // features up to their common, westernmost seam vertex.
   if(!data.bridgeShore){
-    const edge=([x])=>x<=data.x0+3;
-    const halves=data.water.filter(r=>r.filter(edge).length>=2&&r.some(([,z])=>z>east[1]))
+    const cut=-3050,edge=([x])=>Math.abs(x-cut)<3; // The western edge before tools/widen69.py.
+    const halves=data.water.filter(r=>r.filter(edge).length>=2&&r.some(([,z])=>z>east[1])&&r.some(([x])=>x>cut+3))
       .sort((a,b)=>a.find(edge)[1]-b.find(edge)[1]);
     if(halves.length===2){
       const [north,south]=halves;
@@ -123,7 +123,21 @@ export function prepareBridges(data){
         }
         return line;
       }
-      if(seam)data.bridgeShore=[...bank(north,1),seam,...bank(south,-1).reverse()];
+      // West of the cut the river makes one more loop, by Star City. These mapped vertices lie on its west bank.
+      function trace([from,...stops]){
+        const line=[];
+        for(const to of stops){
+          const ring=data.water.find(r=>r.some(p=>equal(p,from))&&r.some(p=>equal(p,to)));
+          if(!ring)return [];
+          const n=ring.length,i=ring.findIndex(p=>equal(p,from)),rim=p=>edge(p)||p[0]<=data.x0+3||p[1]<=data.z0+3;
+          const d=rim(ring[(i+1)%n])?n-1:1;
+          for(let j=(i+d)%n;j!==i;j=(j+d)%n){line.push(ring[j]);if(equal(ring[j],to))break;}
+          from=to;
+        }
+        return line;
+      }
+      if(seam)data.bridgeShore=[...trace([[cut,-1484.8],[cut,-3059.5],[-2034.5,-4694]]).reverse(),...bank(north,1),seam,
+        ...bank(south,-1).reverse(),...trace([[cut,4974.5],[-3722,5109.3]]),[data.x0-1,5109.3],[data.x0-1,data.z0-1]];
     }
   }
   // The regional canopy includes vegetation measured underneath the deck.
@@ -206,6 +220,34 @@ export function paintBridgeRoutes(data,world,{bounds,weight,cols,step}){
   }
 }
 
+// US 19 at Star City, 3.3 km downstream: two one-way decks side by side. Walkers take it when it is the shorter way across.
+function starWalk(data,from,to,left,right,search){
+  const reach=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
+  let best;
+  for(const b of data.creekBridges??[]){
+    if(b.way!==331461253&&b.way!==918170593)continue;
+    const over=b.c>0?1:-1; // Direction from the west bank to the east bank.
+    const on=p=>{const {u,v}=creekCoords(b,p.x,p.z);return u>0&&u<b.length&&v>b.left&&v<b.right?u:undefined;};
+    const s=on(from),e=on(to);
+    if(s===undefined&&e===undefined&&left*right>=0)continue;
+    const gate=side=>side*over>0?-b.ramp:b.length+b.ramp;
+    const nearer=p=>reach(p,creekPoint(b,-b.ramp))<reach(p,creekPoint(b,b.length+b.ramp))?-b.ramp:b.length+b.ramp;
+    const p=s??(left?gate(left):nearer(from)),q=e??(right?gate(right):nearer(to));
+    const first=creekPoint(b,p),last=creekPoint(b,q),cost=reach(from,first)+Math.abs(p-q)+reach(last,to);
+    if(!best||cost<best.cost)best={b,p,q,first,last,cost};
+  }
+  if(!best)return;
+  const {b,p,q,first,last,cost}=best;
+  const middle=bridgePoint(length/2,westover.walk);
+  if(cost>reach(from,middle)+reach(middle,to))return;
+  const go=(u,v)=>{if(reach(u,v)<.3)return [u];const near=search(u,v,160);return near.length?near:search(u,v,512);};
+  const head=go(from,first),tail=go(last,to);
+  if(!head.length||!tail.length)return;
+  const result=head.slice(),n=Math.max(1,Math.ceil(Math.abs(q-p)/5));
+  for(let i=1;i<n;i++)result.push(creekPoint(b,p+(q-p)*i/n));
+  return result.concat(tail);
+}
+
 export function bridgeWalk(data,world,from,to,search){
   if(!data.bridges?.length)return;
   const trail=trailWalk(data,world,from,to,search);
@@ -224,6 +266,8 @@ export function bridgeWalk(data,world,from,to,search){
     return west?1:-1;
   }
   const left=shore(a,from),right=shore(b,to);
+  const star=starWalk(data,from,to,left,right,search);
+  if(star)return star;
   if(!on(a)&&!on(b)&&left*right>=0)return;
   if((!on(a)&&!left)||(!on(b)&&!right))return;
   const start=on(a)?a.u:left<0?-7:240,finish=on(b)?b.u:right<0?-7:240;

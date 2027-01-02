@@ -2,6 +2,7 @@ import {creekPoint} from './creek-bridges.js';
 import {coordinateSignals,corridorPlan,crossSection,sourceArms} from './corridors.js';
 import {prepareSteps} from './steps.js';
 import {shift65} from './kerbs65.js';
+import {drawn69} from './north69.js';
 
 // x east / z south. Positive offset means to the right of the OSM way.
 // Do not multiply traffic streams by guessing from the pavement width.
@@ -84,7 +85,7 @@ function approaches(edges){
 function flights(roads,ground){
   const out=[];
   for(const r of roads){
-    if(r.kind!=='steps'||r.bridge)continue;
+    if(r.kind!=='steps'||r.bridge||drawn69.has(r.way))continue;
     let total=0;
     const legs=r.points.slice(1).map(([a,b],i)=>{
       const [x,z]=r.points[i],len=Math.hypot(a-x,b-z);

@@ -6,6 +6,8 @@ import {brooksLayers} from './params/brooks-walk.js';
 import {bankSurface} from './params/brooks-court.js';
 import {serviceSurface} from './params/brooks-north22.js';
 import {wallSurface} from './params/lots48.js';
+import {stairGround} from './params/entry-yard.js';
+import {stairs69} from './params/north69.js';
 import {rampSurface} from './params/brooks-ramp22.js';
 import {courtSurfaces} from './params/courts20.js';
 import {arnoldFloor} from './arnold-walk20.js';
@@ -14,6 +16,7 @@ import {downtownLayers} from './params/downtown17.js';
 import {downtown18Layers} from './params/downtown18.js';
 import {residenceLayers} from './params/residence18.js';
 import {stadiumSteps} from './stadium59.js';
+import {bowlSteps,seatRows} from './params/ballpark69.js';
 import {tunnelLayers} from './gates60.js';
 import {dockLayer} from './params/yards66.js';
 
@@ -214,7 +217,7 @@ export function createWorld(data) {
   const downtown = data.buildings.some(b => b.id === 'way_154524440');
   const garden = downtown ? planting : [], poles = downtown ? lamps : [];
   const fixtures = downtown ? displays.map(displayFootprint) : [];
-  const groundAt=serviceSurface(data,bankSurface(data,data.fine?(data.region?.inset?wallSurface:f=>f)(data.fine.reduce((sample,fine)=>fineSampler(fine,sample),terrainSampler(data))):terrainSampler(data))), obstacles=obstacleIndex(data,garden,poles,fixtures);
+  const groundAt=serviceSurface(data,bankSurface(data,data.fine?(data.region?.inset?f=>stairs69(stairGround(wallSurface(f))):f=>f)(data.fine.reduce((sample,fine)=>fineSampler(fine,sample),terrainSampler(data))):terrainSampler(data))), obstacles=obstacleIndex(data,garden,poles,fixtures);
   const outer=data.bridges?.length?bridgeLayers(groundAt,obstacles,data.creekBridges):
     {heightAt:groundAt,obstacleAt:(x,z)=>obstacles(x,z)};
   const surface=data.concourse?concourseLayers(outer,groundAt):outer;
@@ -226,7 +229,7 @@ export function createWorld(data) {
   const cityFloor=data.arnold20?arnoldFloor(data.arnold20,courts):courts;
   const upper=stadiumSteps(data.courtBank&&data.region?.inset?rampSurface(cityFloor):cityFloor);
   const lower=tunnelLayers(upper,data.streetObjects?.length?streetObstacles(data.streetObjects,groundAt,base):base);
-  const {heightAt,obstacleAt}=data.region?.inset?dockLayer(lower.heightAt,lower.obstacleAt):lower,{covered}=lower;
+  const {heightAt,obstacleAt}=data.region?.inset?dockLayer(bowlSteps(lower.heightAt),seatRows(lower.obstacleAt)):lower,{covered}=lower;
   const canPave = (x,z,y) => !base(x,z,y);
   const canStand = (x, z, y) => !obstacleAt(x, z, y);
   // Outdoor waypoints on pedestrian ground around Woodburn Circle.

@@ -1,6 +1,7 @@
 // Corrections of round 65: Engineering Sciences wing, arts-center north side, power line, courtyard, tank.
 // Levels and plans from the 2018 laser survey, outlines from the 2026 county orthophoto, wall openings read off
 // street photographs (looked at only). Metres, x east, z south, absolute y. See docs/game/evansdale65.md.
+import {joint65} from './statler69.js';
 import {pair,along,strip,sheet} from './evansdale62.js';
 
 // ---- Engineering Sciences, low wing. Grey glazed brick, dark fascia, window strips in pairs.
@@ -9,7 +10,7 @@ export const science65={
   id:'way_106948875',origin:[-1687.8,-1202.4],axis:[.795,.606],check:[25,-1687.8,-1202.4,-1658.9,-1181],
   top:346.2,low:344.3,base:340.7,
   // Ring of the 346.2 m roof and of the strip along the courtyard, two metres lower.
-  plan:r=>[...r.slice(0,4),A,C,D,...r.slice(6)],
+  plan:r=>[...r.slice(0,4),A,C,D,...r.slice(6,16),...joint65,...r.slice(22)],
   strip:r=>[A,r[4],r[5],r[6],D,C],
   pitch:5.05,pane:.94,gap:.22,
   // Openings by the ring corner where the wall starts: [metres from it, width, kind]. Other walls get even bays.

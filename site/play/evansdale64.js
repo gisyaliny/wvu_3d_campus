@@ -2,7 +2,7 @@
 import * as T from './vendor/three.module.min.js';
 import {solid62} from './evansdale62.js';
 import {strip} from './params/evansdale62.js';
-import {halls64,fences64,blocks_,caps64,pipes64,steam64,bays64,porch64 as P,posts64,shrubs64} from './params/evansdale64.js';
+import {halls64,fences64,blocks_,caps64,pipes64,steam64,bays64,shrubs64} from './params/evansdale64.js';
 
 const {PI,cos,sin,hypot,atan2,min,max,ceil}=Math;
 const white=0xe9ebea,galv=0xa39f92,dark=0x343b45,door=0x8397a6;
@@ -96,8 +96,6 @@ export function buildEvansdale64(scene,world,{box,post,leaf},low){
     }
   }
 
-  extrude(strip(P.line,P.width),P.top-P.depth,P.top,0xddd7c8,dark);
-  for(const [x,z] of posts64){const y=g(x,z)-.2,t=P.top-P.depth;box(x,(y+t)/2,z,.6,t-y,.6,0xddd7c8,-atan2(z+1421,x+1797));}
   for(const [i,[x,z]] of shrubs64.entries()){
     const y=g(x,z),tall=i>14?1.5:.8;
     for(const [h,w] of [[.35,1.7],[.8,1.1]])leaf(x,y+tall*h,z,w,tall*.8,w,i%2?0x3f5a30:0x4a6636,i*1.7);

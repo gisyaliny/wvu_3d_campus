@@ -69,11 +69,8 @@ export const steam64=[
 ];
 // Two switchyard bays: lattice masts on a grid under crossing beams.
 export const bays64=[{x:[-1643,-1638.3,-1633.4],z:[-1083.6,-1076.4],top:341.1},{x:[-1631.2,-1626.4,-1621.6,-1616.8],z:[-1082.6,-1074.8],top:341.1}];
-// Lower roof over the arts-center entrance: centre line of the ring and its columns.
+// Lower roof over the arts-center entrance: centre line of the ring and its columns; arts69.js draws it.
 export const porch64={line:[[-1830.8,-1397],[-1838,-1391.6],[-1835.2,-1387.6],[-1827.6,-1381.3],[-1818.4,-1375],[-1808.4,-1371.3],[-1797,-1369.2],[-1788.8,-1369.9],[-1788.9,-1380]],width:5,top:328.15,depth:.85};
-export const posts64=[1,3,4,5,6].map(i=>{
-  const [x,z]=porch64.line[i],l=Math.hypot(x+1797,z+1421),k=(l+1.9)/l;return [-1797+(x+1797)*k,-1421+(z+1421)*k];
-});
 
 const S='64',fill=kind=>p=>[S,kind,p],lot=fill('lot'),grass=fill('grass'),gravel=fill('gravel'),pave=fill('pave'),bed=fill('bed'),road=fill('road');
 const zebra=([a,b],[c,d],w=2.6)=>{
@@ -118,7 +115,7 @@ export const shrubs64=[...shrub,[-1687.3,-1466],[-1688.4,-1461.8],[-1691.8,-1452
 
 const edges=(line,closed)=>line.flatMap((p,i)=>i||closed?[[line.at(i-1),p]]:[]);
 export function blocks64(){
-  const out=[...posts64,...shrubs64].map(p=>[...p,.4]);
+  const out=[...shrubs64].map(p=>[...p,.4]);
   const run=([x,z],[a,b],r)=>{const n=Math.ceil(Math.hypot(a-x,b-z)/.7);for(let k=0;k<=n;k++)out.push([x+(a-x)*k/n,z+(b-z)*k/n,r]);};
   for(const {plan} of Object.values(halls64))for(const [a,b] of edges(plan,true))run(a,b,.3);
   for(const [line,,,,closed] of fences64)for(const [a,b] of edges(line,closed))run(a,b,.25);

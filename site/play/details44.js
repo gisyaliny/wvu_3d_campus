@@ -8,7 +8,7 @@ export function addDetails44(scene) {
   const unitBox = new T.BoxGeometry(1, 1, 1);
 
   for (const site in pieces) {
-    const prisms = site === 'engineering' ? pieces[site].filter(kept65) : pieces[site];
+    const prisms = site === 'engineering' ? pieces[site].filter(p => kept65(p) && p[0] < -1620) : pieces[site];
     if (!prisms || prisms.length === 0) continue;
 
     const material = new T.MeshStandardMaterial({

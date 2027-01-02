@@ -266,7 +266,7 @@ export function buildEntryYard(scene,world,{box,post,leaf},low=false,library){
   }
   // Shared corners keep the concrete treads closed across a varying crossfall.
   for(const [a,b,left,right] of north.stepRanges){
-    const n=Math.ceil((b-a)/.32),r=(b-a)/n,m=low?9:15,t=(right-left)/m;
+    const n=Math.round(Math.max(.6,g(b,(left+right)/2)-g(a,(left+right)/2))/.135),r=(b-a)/n,m=low?9:15,t=(right-left)/m;
     for(let i=0;i<n;i++)for(let j=0;j<m;j++){
       const u=a+r*i,v=left+t*j;
       const p=(s,du,low=false)=>front.point(u+du,g(low?u:u+r,s)+(low&&!i?-.13:.029),s);
@@ -279,6 +279,11 @@ export function buildEntryYard(scene,world,{box,post,leaf},low=false,library){
         surface(p(s,0),p(s,r),front.point(u+r,h,s),front.point(u,h,s),stone);
       }
     }
+  }
+  // Landing and the strip before the patio lie over the one-metre ground.
+  for(const [a,b,left] of [[-11.16,-8.46,-.8],[-5.92,-5.5,-.8]]){
+    const q=(u,v)=>front.point(u,g(u+(u===-5.5?-.01:0),v)+.029,v);
+    surface(q(a,left),q(b,left),q(b,4.94),q(a,4.94),0xbcb3a7);
   }
   // Mural, stone facing, corrugated service screen and coping.
   const wall=yard.find(o=>o.kind==='wall'),w=wall.k-wall.u,u=(wall.u+wall.k)/2;

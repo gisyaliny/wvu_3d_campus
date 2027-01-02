@@ -153,7 +153,9 @@ export function evansdale17(b,world,k,paint){
     for(const [i,f]of shell(main,drum).entries()){
       if(i>=7&&i<=9)continue;
       ribbons(f,a.ribbon,2.08);
-      joints(f,330,drum-.12,2.75);
+      // White piers part the upper windows, in fours.
+      const n=Math.max(1,Math.round(f.width/2.08)),[y,t]=a.ribbon[1];
+      for(let j=0;j<=n;j++)f.box(f.width*j/n,(y+t)/2,.06,j%4?.5:1.15,t-y+.16,.26,0xeae4d3);
       f.box(f.width/2,332.98,.067,f.width+.04,.79,.39,0xeae4d3);
       f.box(f.width/2,326.95,.082,f.width+.05,1.68,.32,0xd3cbb8);
     }
@@ -169,18 +171,18 @@ export function evansdale17(b,world,k,paint){
       f.box(f.width/2,351.76,.07,f.width+.06,.45,.26,concrete);
     }
     const arc=[...r.slice(25),r[0],p(0,24)],doors={};
-    for(let i=1;i<=4;i++){
+    // Glass only behind the middle of the covered walk; white panels either side (arts69.js).
+    for(const [i,from,to] of [[2,.4,1],[3,0,.58]]){
       const w=k.edge(arc,i).width;
-      doors[i]=[[.32,w-.32,entry-.05,327.31,6,i===2||i===3]];
+      doors[i]=[[w*from+.3*(i===3),w*to-.3*(i===2),entry-.05,327.31,5,true]];
     }
     for(const [i,f]of shell(arc,lobby,concrete,'plain',doors).entries()){
       if(i>5)continue;
       const w=f.width;
-      f.box(w/2,327.4,.53,w+.32,.24,1.37,0xb3aa94);
+      if(i<1||i>4)f.box(w/2,327.4,.53,w+.32,.24,1.37,0xb3aa94);
       f.box(w/2,328.49,.34,w+.26,1.94,1.04,0xe1dbc9);
       f.box(w/2,329.53,.45,w+.36,.23,1.42,0x605e59);
       if(i>=1&&i<=4){
-        f.box(0,325.05,.24,.56,4.83,.72,concrete);
         for(let j=0;j<12;j++)f.box((j+.5)*w/12,328.49,.88,.046,1.81,.06,0xb9b19f);
       }
     }

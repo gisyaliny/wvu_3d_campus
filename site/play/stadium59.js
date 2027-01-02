@@ -2,12 +2,13 @@
 // the south facility outline and the roof tones follow the 2026 orthophoto, the walls follow street views.
 // x runs across the field, z towards the south end, elevations are metres above sea level.
 import * as T from './vendor/three.module.min.js';
+import {flying} from './flying69.js';
 export const FIELD=[-26.485,-1661.957], ANGLE=Math.atan2(53.953,99.179)+.0073;
 const LEVEL=327.35, both=[-1,1], rad=Math.PI/180;
 // Round columns of the south video board, from the laser survey.
 export const BOARD={x:31.95,z:114.9};
 const tan='#b9ab8f',pale='#cfc7b4',concrete='#b4b4ae',tread='#979ea2',riser='#7f868a',bench='#bfc8ce',
-  navy='#0b2a4c',blue='#1d5b98',glass='#2f414e',metal='#7d8a96',dark='#575a5c',roof='#dfe3e5',slate='#40454b',gold='#f0b323';
+  navy='#0b2a4c',blue='#1d5b98',glass='#2f414e',metal='#7d8a96',dark='#575a5c',roof='#dfe3e5',brick='#cdb78f',panel='#a99a84',seam='#1f4a78',seamDark='#173759',slate='#40454b',gold='#f0b323';
 
 // Height of the seating at distance r behind the front rail. One profile fits every section to 0.3 m.
 export const lower=[[0,328.9],[3,329.8],[17,334.1],[25,336.8],[33,339.8],[41,343]], upper=[[34,345],[62,358.6]],
@@ -39,7 +40,9 @@ const service=[[99,28],[121,33],[121,83],[90,75]];
 const services=both.flatMap(x=>both.map(z=>service.map(([a,b])=>[a*x,b*z])));
 const facility=[[-27.5,114],[22.5,114],[28.5,122],[45,122.5],[45,137],[53.5,138],[59.5,157.5],[47.5,163],[-26.5,164],[-32.5,158.5],[-53.5,155],[-44.5,137.5],[-32.5,138],[-32.5,122],[-27.5,120]];
 const pavilions=[[-111,-98,20,8],[111,-99,19,8],[-110.5,96.5,20,8],[100,94.5,20,7]];
-const pressBox=[-108.4,0,12.2,55];
+// West Tower, after the design rendering published by WVU Athletics: work began in November 2026 and it is due to open
+// for the 2028 season. Length and levels are read off the rendering against the surveyed stand, so they are estimates.
+const tower=[[-103,-27],[-119,-27],[-122.5,-21],[-124.5,-11],[-125,0],[-124.4,10],[-122.6,20],[-120,27.4],[-103,27.4]];
 const pier=(x,z,w,d)=>[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]];
 const north=[[-24.5,-69.5],[24.5,-69.5],[33,-70.5],[39.5,-78],[38,-85],[25,-88],[-25,-88],[-38,-85],[-39.5,-78],[-33,-70.5]];
 
@@ -94,8 +97,8 @@ export function stadiumBlocks() {
     bowl.push([at(a,starts[i]),at(b,starts[i]),at(b,41),at(a,41)]);
   }
   const joints=[[west.at(-1),end[0]],[end.at(-1),east.at(-1)]].map(([a,b])=>[at(a,0),at(b,0),at(b,41),at(a,41)]);
-  return [stand(west),stand(east),...joints,...bowl,north,suite,pier(0,-107,40,7),...services,
-    ...pavilions.map(([x,z,w,d])=>pier(x,z,w,d)),pier(...pressBox),facility,...both.map(x=>pier(x*BOARD.x,BOARD.z,2.5,2.5)),
+  return [stand(west),stand(east),...joints,...bowl,north,suite,pier(0,-104.5,39.6,13.4),...services,
+    ...pavilions.map(([x,z,w,d])=>pier(x,z,w,d)),pier(-108.7,0,11.6,54),...[-24,.5,25].map(z=>pier(-119.6,z,1.2,1.2)),facility,...both.map(x=>pier(x*BOARD.x,BOARD.z,2.5,2.5)),
     ...both.flatMap(side=>both.map(o=>[[stair.from[side],0],[stair.to,0],[stair.to,.3],[stair.from[side],.3]].map(([d,w])=>stairPoint(side,d,o*(stair.half+w)))))]
     .map((ring,i)=>({id:'stand-'+i,ring:ring.map(toWorld)}));
 }
@@ -283,17 +286,48 @@ export function stadium(root,{batch,paint},ground) {
       }
     }
   }
-  block(suite,[[325,335.6,tan],[335.6,338.4,glass],[338.4,339.6,pale],[339.6,342.4,glass],[342.4,345.5,metal]],slate);
-  slab(0,-106.5,326,345.2,24,7,glass);slab(0,-110.1,340.6,343.4,24,.5,pale);
-  paint(root,'MILAN PUSKAR STADIUM',22,2,0,Y(342),-110.4,Math.PI,'#d2cbb9',navy);
-  for(let x=-10;x<=10;x+=2.5)slab(x,-110.1,326,340.6,.18,.3,slate);
+  block(suite,[[325,338.9,brick],[338.9,339.9,panel],[339.9,342.3,glass],[342.3,345.5,panel]],slate);
+  // Louvres in the panel band and mullions of the glazed band on the outer wall.
+  pairs(suite.slice(8)).forEach(([p,q],i)=>{
+    const l=Math.hypot(q[0]-p[0],q[1]-p[1]),n=[(q[1]-p[1])/l*.06,-(q[0]-p[0])/l*.06],s=-Math.sign(n[1])*Math.sign(1),out=t=>{const m=mix(p,q,t);return [m[0]+n[0]*s,m[1]+n[1]*s];};
+    const plate=(t,u,lo,hi,color)=>{const [a,b]=[out(t),out(u)];quad([a[0],Y(lo),a[1]],[b[0],Y(lo),b[1]],[b[0],Y(hi),b[1]],[a[0],Y(hi),a[1]],color);};
+    if(l>30)return;
+    if(i%2)plate(.2,.8,343.2,344.4,slate);
+    for(let k=1;k<l/1.5;k++)plate(k*1.5/l,(k*1.5+.1)/l,339.9,342.3,slate);
+  });
+  // Entrance hall between two block towers with standing-seam roofs.
+  slab(0,-104.4,326,343.1,21.4,8.8,glass);slab(0,-104.4,343.1,345.8,21.4,9.2,panel);
+  paint(root,'MILAN PUSKAR STADIUM',18.6,1.5,0,Y(344.4),-109.03,Math.PI,panel,navy);
+  for(let x=-9.6;x<=9.7;x+=1.6)slab(x,-108.85,326,343.1,.14,.2,slate);
+  for(const e of [337.7,339.9,341.6])slab(0,-108.85,e,e+.12,21.4,.2,slate);
   for(const side of both) {
-    slab(side*16,-105.5,326,348.4,8,10,tan);slab(side*16,-105.5,336.5,337.6,8.1,10.1,'#8c7f73');
-    slab(side*12.5,-103.5,345,352,1,1.4,navy);
+    const x=side*15.25,wide=9.1;
+    slab(x,-105.5,326,347.6,wide,11.2,brick);slab(x,-105.5,337.5,338.3,wide+.08,11.28,'#a08567');slab(x,-105.5,335,336.4,wide+.08,11.28,'#a08567');
+    // The roof falls 1 m towards the field; its fascia carries the same seams.
+    const [l,r,f,b]=[x-wide/2-.25,x+wide/2+.25,-111.35,-99.65],top=z=>348.75-(z-f)/(b-f);
+    quad([l,Y(top(f)),f],[l,Y(top(b)),b],[r,Y(top(b)),b],[r,Y(top(f)),f],seam);
+    quad([l,Y(346.25),f],[l,Y(346.25),b],[r,Y(346.25),b],[r,Y(346.25),f],seamDark);
+    for(const z of [f,b])quad([l,Y(346.25),z],[r,Y(346.25),z],[r,Y(top(z)),z],[l,Y(top(z)),z],seam);
+    for(const e of [l,r])quad([e,Y(346.25),f],[e,Y(346.25),b],[e,Y(top(b)),b],[e,Y(top(f)),f],seam);
+    for(let i=0;i<=20;i++) {
+      const e=l+(r-l)*i/20,z=f+(b-f)*i/20;
+      quad([e-.03,Y(top(f)+.05),f],[e-.03,Y(top(b)+.05),b],[e+.03,Y(top(b)+.05),b],[e+.03,Y(top(f)+.05),f],seamDark);
+      for(const k of [f-.03,b+.03])quad([e-.04,Y(346.25),k],[e+.04,Y(346.25),k],[e+.04,Y(top(k)),k],[e-.04,Y(top(k)),k],seamDark);
+      for(const k of [l-.03,r+.03])quad([k,Y(346.25),z-.04],[k,Y(346.25),z+.04],[k,Y(top(z)),z+.04],[k,Y(top(z)),z-.04],seamDark);
+    }
+    flying(quad,(u,v,d)=>[x-u,Y(343.3)+v,-111.1-d],2.9,.12,navy);
+    slab(side*12.2,-104.2,347.5,350.6,.9,5,navy);
   }
-  slab(0,-103.5,350,363.6,30.6,1.8,navy);
-  paint(root,'WEST VIRGINIA',29,12.4,0,Y(356.8),-102.55);
-  paint(root,'MOUNTAINEERS',29,12.4,0,Y(356.8),-104.45,Math.PI);
+  // Panelled back of the video board: gold WV between two navy fields with the partners' names as plain text.
+  slab(0,-104.3,350.4,363,30.6,3.5,panel);slab(-.5,-103.4,363,363.9,11,1.6,navy);
+  for(let i=1;i<9;i++)slab(0,-106.07,350.4+1.4*i,350.43+1.4*i,30.6,.03,'#857662');
+  for(const x of [-10.2,-5.1,0,5.1,10.2])slab(x,-106.07,350.4,363,.03,.03,'#857662');
+  flying(quad,(u,v,d)=>[-u-.1,Y(356.9)+v,-106.05-d],9.4,.45,'#ffcb3a','#b98a1d');
+  for(const [x,w,lines] of [[10.3,8.8,[['Panhandle',5.9,1.3,359.6],['encova',5.6,1.5,354.7]]],[-10.1,9,[['HIGHMARK',6.2,1.3,359.5],['Farmer Cline',5.6,1.1,355.6],['& Campbell',5,1.1,354.2]]]]) {
+    slab(x,-106.1,352,361.6,w,.12,navy);
+    for(const [text,a,h,e] of lines)paint(root,text,a,h,x,Y(e),-106.2,Math.PI,navy,'#dfe5ea');
+  }
+  paint(root,'WEST VIRGINIA',29,12,0,Y(356.7),-102.5);
 
   // White-roofed concession blocks in the four corners, their pavilions and roof units.
   for(const ring of services) {
@@ -310,15 +344,61 @@ export function stadium(root,{batch,paint},ground) {
     for(const u of both)slab(x-s*(w/2-.4),z+u*(d/2-.4),342.3,349.1,.5,.5,metal);
   }
 
-  // Press box over the west stand: three glazed levels to the field, nearly blank to the west.
-  const [px,,pw,pd]=pressBox;
-  slab(px,0,357,375.4,pw,pd,tan);slab(px-.4,0,375.4,376.6,pw+1.6,pd+.8,tan);
-  for(const e of [362.6,366.8,371])slab(px+pw/2,0,e,e+2.7,.3,pd-3,glass);
-  for(let z=-24;z<=24;z+=3)slab(px+pw/2+.1,z,362.4,373.8,.3,.25,tan);
-  slab(px-pw/2,6,359.6,361.2,.3,pd-16,glass);
-  for(const e of [364,369])for(const z of [-23,23])slab(px-pw/2,z,e,e+2.2,.3,2,glass);
-  for(const z of [-22,22])slab(px-1,z,336,357,8,8,tan);
-  for(const z of [-11,0,11])slab(px-4,z,336,357,1.4,1.8,tan);
+  // West Tower over the west stand.
+  {
+    const bronze='#a08a6c',bronzeDark='#857257',frame='#1b2a44',warm='#c9b184',top=386.5,soffit=355.6;
+    const ring=(list,lo,hi,color,cap)=>{list.forEach((p,i)=>{const q=list[(i+1)%list.length];quad([p[0],Y(lo),p[1]],[q[0],Y(lo),q[1]],[q[0],Y(hi),q[1]],[p[0],Y(hi),p[1]],color);});
+      if(cap)for(const [u,v,w] of T.ShapeUtils.triangulateShape(list.map(p=>new T.Vector2(...p)),[]))for(const e of [lo,hi])quad(...[u,v,w,w].map(k=>[list[k][0],Y(e),list[k][1]]),e===hi?cap:slate);};
+    const push=(list,d)=>list.map(([x,z])=>{const l=Math.hypot(x+108,z);return [x+(x+108)/l*d,z];});
+    // Lobby core, open undercroft at the north end and the lifted body above the stand.
+    // At street level it keeps to the old press box, so that both west gates stay open below the body.
+    slab(-108.7,7,334,soffit,11.4,40,tan);
+    for(const z of [-8,0,8,16,23])slab(-114.45,z,338,soffit-1.4,.3,4.4,glass);
+    for(const z of [-24,.5,25])slab(-119.6,z,334,soffit,1.1,1.1,concrete);
+    for(const x of [-104,-109,-114])for(const z of [-26,-18])slab(x,z,334,soffit,1.1,1.1,concrete);
+    slab(-109,-22,344.4,344.9,11.5,9,concrete);slab(-109,-22,349.8,350.3,11.5,9,concrete);
+    const body=tower.slice();
+    ring(body,soffit,top-3,bronze,roof);
+    // Upper storeys step back behind a sloping parapet.
+    ring(push(body,-1.4).map(([x,z])=>[x,z*.94]),top-3,top,bronzeDark,roof);
+    const face=body.slice(1,8);
+    for(let e=soffit+1.25;e<top-3;e+=1.25)pairs(face).forEach(([p,q])=>quad([p[0]-.05,Y(e),p[1]],[q[0]-.05,Y(e),q[1]],[q[0]-.05,Y(e+.05),q[1]],[p[0]-.05,Y(e+.05),p[1]],bronzeDark));
+    // Lower wrap with the WV, cut back on a slant towards the glazed middle.
+    const along=(t,d)=>{const i=Math.min(5,Math.floor(t)),p=face[i],q=face[i+1],f=t-i,l=Math.hypot(q[0]-p[0],q[1]-p[1]);return [p[0]+(q[0]-p[0])*f-(q[1]-p[1])/l*d*Math.sign(q[1]-p[1]),p[1]+(q[1]-p[1])*f];};
+    for(let i=0;i<12;i++){
+      const [s,t]=[i*.25,(i+1)*.25],hi=u=>366.6,lo=356;
+      const [a,b]=[along(s,1.3),along(t,1.3)],[c,d]=[along(s,0),along(t,0)];
+      quad([a[0],Y(lo),a[1]],[b[0],Y(lo),b[1]],[b[0],Y(hi()),b[1]],[a[0],Y(hi()),a[1]],warm);
+      for(const e of [lo,hi()])quad([a[0],Y(e),a[1]],[b[0],Y(e),b[1]],[d[0],Y(e),d[1]],[c[0],Y(e),c[1]],bronzeDark);
+      if(i===0||i===11){const [m,n]=i?[b,d]:[a,c];quad([m[0],Y(lo),m[1]],[n[0],Y(lo),n[1]],[n[0],Y(hi()),n[1]],[m[0],Y(hi()),m[1]],bronzeDark);}
+    }
+    {
+      const p=along(.75,1.34),q=along(1.3,1.34),l=Math.hypot(q[0]-p[0],q[1]-p[1]),t=[(q[0]-p[0])/l,(q[1]-p[1])/l],m=mix(p,q,.5);
+      // The reader stands to the west, so the letters run from north to south.
+      const put=(size,dep,color,base)=>flying(quad,(u,v,d)=>[m[0]+t[0]*u-.1-base-d,Y(361.6)+v,m[1]+t[1]*u],size,dep,color);
+      put(6.7,.1,gold,0);put(6.1,.16,frame,.08);
+    }
+    // Glazed middle with louvres, and the glazed field side.
+    for(let i=0;i<10;i++){
+      const a=along(3.05+i*.2,.12),b=along(3.25+i*.2,.12);
+      quad([a[0],Y(358),a[1]],[b[0],Y(358),b[1]],[b[0],Y(381),b[1]],[a[0],Y(381),a[1]],glass);
+      for(let e=359;e<381;e+=1.1)quad([a[0]-.12,Y(e),a[1]],[b[0]-.12,Y(e),b[1]],[b[0]-.12,Y(e+.3),b[1]],[a[0]-.12,Y(e+.3),a[1]],warm);
+    }
+    for(const e of [357.6,362.4,367.2,372,376.8]){
+      slab(-102.8,0,e,e+3.5,.3,52,glass);slab(-102.4,0,e-.9,e-.5,1.2,54,pale);
+      for(let z=-24;z<=24;z+=4)slab(-102.6,z,e,e+3.5,.2,.18,tan);
+    }
+    // Open terraces at the north end in a dark frame.
+    for(const [i,e] of [356.4,361.2,366,370.8,375.6].entries()){
+      slab(-108.4,-27.2,e,e+3.6,9.2,.3,glass);slab(-108.2,-28.6,e-.6,e-.2,10.4,3.2,i<4?pale:frame);
+      slab(-108.2,-30.1,e-.2,e+.85,10.4,.08,'#a9b9c2');
+      for(const x of [-112,-108.4,-104.8])slab(x,-27.4,e,e+3.6,.16,.2,frame);
+    }
+    for(const x of [-113.6,-102.9])slab(x,-28.7,soffit-.6,375.2,.7,3.4,frame);
+    slab(-108.2,-28.7,374.6,375.5,11.4,3.5,frame);slab(-108.2,-28.7,soffit-.6,355.9,11.4,3.5,frame);
+    slab(-116.6,-27.2,368.4,378.8,4.6,.4,bronzeDark);
+  }
+  paint(root,'HAIL WEST VIRGINIA',9,3.2,-113.5,Y(341),-102.1,Math.PI,blue,gold);
 
   // Field lights: five masts and the row along the press box roof.
   for(const [x,z,h] of [[-87.5,-88,380.6],[-87,88,381],[112.5,-62.5,379.5],[112.8,-.5,378.2],[114,60.5,380]]) {
@@ -330,8 +410,8 @@ export function stadium(root,{batch,paint},ground) {
     }
   }
   for(let z=-19;z<=19;z+=1.9) {
-    slab(px+pw/2-.4,z,376.4,380,.12,.12,'#5b656b');
-    for(const e of [377.8,379.5])light.box(px+pw/2-.1,Y(e),z,.35,.7,1.2,'#fff8ce');
+    slab(-104.5,z,386.5,390,.12,.12,'#5b656b');
+    for(const e of [387.8,389.5])light.box(-104.2,Y(e),z,.35,.7,1.2,'#fff8ce');
   }
 
   // South video board: a box truss between the two columns (concourse66 in yards66.js), the screen with two side

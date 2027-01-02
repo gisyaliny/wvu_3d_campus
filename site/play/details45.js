@@ -5,7 +5,9 @@ export function addDetails45(scene) {
   const meshes = [];
 
   // 'R45 cross' held a slab in the air at the planter of corner68.js and a second kerb wall with rail 1.3 m out in the street.
-  sites: for (const obj of extras.filter(e => e.name !== 'R45 cross')) {
+  // Of 'R45 annex' only the yellow road dashes remain; statler69.js draws the building.
+  const dashes = e => { const keep = e.colors.flatMap((c, i) => c === 0xd5aa36 ? [i] : []); return { ...e, colors: keep.map(i => e.colors[i]), tri: keep.flatMap(i => e.tri.slice(3 * i, 3 * i + 3)) }; };
+  sites: for (const obj of extras.filter(e => e.name !== 'R45 cross').map(e => e.name === 'R45 annex' ? dashes(e) : e)) {
     const { name, xyz, tri, colors } = obj;
 
     // Validate xyz is a flat array of finite numbers

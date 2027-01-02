@@ -11,7 +11,7 @@ const COURSE=.2,dark=0x1d2635,concrete=0xbdb8ac,cap=0xcfcabd,soil=0x5b4a3a,turf=
 const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
 
 /** Upright panels with block courses, all in one mesh: colour by vertex, courses by texture. */
-function masonry(scene,name){
+export function masonry(scene,name){
   const at=[],uv=[],tint=[],c=new T.Color();
   return {
     panel([x,z],[a,b],lo,hi,color,lo2=lo,hi2=hi){
@@ -52,6 +52,11 @@ export function buildCorner68(scene,world,{box,post,leaf},low){
       }
     }
   }
+  // Mulch between the stone wall beside the stairs and the bed: the ground dips here under the flight.
+  {
+    const q=(u,v,y)=>{const [x,z]=P(u,v);return [x,y,z];};
+    for(let k=0;k<4;k++){const a=-14.6+k*.9,b=a+.9,y=u=>Math.max(g(...P(u,-1))+.05,320.02);top(q(a,1.15,320.06),q(b,1.15,320.06),q(b,-1,y(b)),q(a,-1,y(a)),soil);}
+  }
   // Wing of the mural wall: plain concrete, coping along the slope, lawn up to its west face.
   {
     const {from,to,top:[a,b],width}=wing68,w=normal(from,to,width/2),W=(p,s)=>[p[0]+w[0]*s,p[1]+w[1]*s];
@@ -74,9 +79,16 @@ export function buildCorner68(scene,world,{box,post,leaf},low){
     for(const v of [v0,v0+.18,v1-.18,v1])wall(u0,v,u1,v);for(const u of [u0,u0+.18,u1-.18,u1])wall(u,v0,u,v1);
     for(const [s,t,c,d] of [[u0,u1,v0,v0+.18],[u0,u1,v1-.18,v1],[u0,u0+.18,v0,v1],[u1-.18,u1,v0,v1]])quad(q(s,c,h(s)),q(t,c,h(t)),q(t,d,h(t)),q(s,d,h(s)),cap);
     quad(q(u0,v0+.1,h(u0)-.12),q(u1,v0+.1,h(u1)-.12),q(u1,v1-.1,h(u1)-.12),q(u0,v1-.1,h(u0)-.12),soil);
+    // Each clump: arching blades, then taller stalks with a pale plume.
     for(let i=0;i<n;i++){
-      const u=u0+.8+(u1-u0-1.6)*i/(n-1),v=(v0+v1)/2+(i%2?.25:-.25),[x,z]=P(u,v),y=h(u),tall=.55+.3*((i*5)%4)/3;
-      for(let k=0;k<(low?2:4);k++)leaf(x+.16*Math.cos(k*1.9+i),y+tall*(.35+.16*k),z+.16*Math.sin(k*1.9+i),.95-.14*k,tall,.95-.14*k,k>1?0xc9ad78:0x93994f,i+k*1.3);
+      const u=u0+.8+(u1-u0-1.6)*i/(n-1),v=(v0+v1)/2+(i%2?.22:-.22),[x,z]=P(u,v),y=h(u)-.12,tall=.95+.25*((i*5)%4)/3,m=low?12:34;
+      for(let k=0;k<m;k++){
+        const plume=k%3===0,a=k*2.399+i,lean=(plume?.3:.5)*(.35+.65*((k*7)%m)/m),H=tall*(plume?1:.66+.2*((k*3)%5)/5),c=Math.cos(a),s=Math.sin(a),w=plume?.008:.014;
+        const p=(t,e)=>{const r=.05+lean*t*t;return [x+c*r-s*e,y+H*(t-.16*t*t*t),z+s*r+c*e];};
+        const blade=(t,o,e,f,color)=>soft.quad(p(t,-e),p(o,-f),p(o,f),p(t,e),color);
+        if(plume){blade(0,.72,w,w,0xb39a63);blade(.7,.85,.012,.036,0xd6c08f);blade(.85,1,.036,.006,0xe2cfa4);}
+        else{const g=[0x7f8a48,0x97984f,0xaba35c][k%3];blade(0,.55,w,w,g);blade(.55,1,w,.002,g);}
+      }
     }
   }
   // Bus shelters: dark frame, smoked glass on three sides, two white domes, bench along the back.

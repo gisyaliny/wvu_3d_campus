@@ -70,12 +70,25 @@ add('court','garden',-.9,21.9,.6);
 
 // North corner secondary door, siding and retaining wall.
 export const north={muralEnd:-19.2,screenTop:328.01,cap:325.43,doorU:-2.19,portalTop:325.41,
- stepRanges:[[-14.6,-11.16,1.6,4.9],[-8.46,-5.92,-.8,5]]};
+ stepRanges:[[-14.6,-11.16,1.6,4.9],[-8.46,-5.92,-.8,4.9]],
+ // Levels along u: foot, landing, patio. The one-metre ground is too coarse for the flights.
+ levels:[[-14.7,318.97],[-11.16,320.03],[-8.46,320.2],[-5.92,321.02],[-5.5,321.05]]};
+export function stairGround(sample){
+ const {levels:l,stepRanges:[lower,upper]}=north,[x0,z0]=frames.long.pt(0,0),c=Math.cos(frames.long.a),s=Math.sin(frames.long.a);
+ return (x,z)=>{
+  const u=c*(x-x0)+s*(z-z0),v=s*(x-x0)-c*(z-z0);
+  // Ease onto the surrounding ground over the last .6 m at either end.
+  const w=Math.max(l[0][0]-u,u-l.at(-1)[0],0)/.6;
+  if(w>=1||v<(u<lower[1]?lower[2]:upper[2])||v>upper[3]+.05)return sample(x,z);
+  const i=l.findIndex(p=>u<=p[0]),y=i<0?l.at(-1)[1]:!i?l[0][1]:l[i-1][1]+(l[i][1]-l[i-1][1])*(u-l[i-1][0])/(l[i][0]-l[i-1][0]);
+  return w?y+(sample(x,z)-y)*w:y;
+ };
+}
 line('long','wall',north.muralEnd,-4.89,-4.04,.174);
 for(const [u,v] of [[-4.37,-4.09],[-3.77,-4.09],
  [-5.04,-4.59],[-5.04,-5.16],[-5.04,-5.73],[-5.04,-6.11]])
  entryBlocks.push([...frames.long.pt(u,v),.11]);
-for(const [a,b,c,d] of north.stepRanges)for(const v of [c+.15,d-.15])line('long','grip',a,b,v,.064);
+for(const [a,b,c,d] of north.stepRanges)for(const v of [c+.15,3.25,d-.15])line('long','grip',a,b,v,.064);
 for(const [u,v] of [[-15.3,6.3]])add('long','notice',u,v,.09);
 add('long','twin',-36.9,2.48,.2);
 

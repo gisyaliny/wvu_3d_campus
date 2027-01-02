@@ -12,7 +12,8 @@ export function registerStreets(city){
     if(kind)r={...r,footway:kind};
     if(q.pavement?.[r.way])r={...r,sidewalk:q.pavement[r.way]};
     if(q.aisles?.[r.way])r={...r,aisle:true,width:5.6};
-    const p=q.profiles[r.way]??q.additional?.[r.way];
+    // Fitted lines and lane stations belong to the part east of x -3050; tools/widen69.py added the continuations.
+    const p=r.points.every(p=>p[0]<=-3050)?null:q.profiles[r.way]??q.additional?.[r.way];
     const points=r.span?r.points:p?.points??r.points.map(tie);
     if(!p)return {...r,points};
     if(r.span)return {...r,profile:p,lanes:p.count,forward:p.forward};
@@ -118,6 +119,16 @@ export function sampleRoad(r){
     const a=pts.find(p=>p.end>=t)??pts.at(-1);
     const {x,z,dx,dz}=a;
     return {x:x+dx*(t-a.start)-dz*offset,z:z+dz*(t-a.start)+dx*offset,dx,dz};
+  },edge(t,offset){
+    // On a line beside the road whose corners are mitred, so that it neither opens nor overlaps at a bend.
+    const i=Math.max(0,pts.findIndex(p=>p.end>=t)),a=pts[i],f=(t-a.start)/(a.end-a.start);
+    const turn=b=>{
+      if(!b)return 0;
+      const cos=a.dx*b.dx+a.dz*b.dz,sin=b===pts[i+1]?a.dx*b.dz-a.dz*b.dx:b.dx*a.dz-b.dz*a.dx;
+      return cos>.3?sin/(1+cos):0;
+    };
+    const u=t-a.start+offset*(turn(pts[i-1])*(1-f)-turn(pts[i+1])*f);
+    return {x:a.x+a.dx*u-a.dz*offset,z:a.z+a.dz*u+a.dx*offset};
   }};
 }
 
@@ -133,7 +144,7 @@ export function corridorPlan(data,world,near,signals,crossings,walks){
   for(const r of data.roads){
     const p=r.profile??(r.sidewalk?{sidewalk:r.sidewalk}:null);
     if(!p||r.bridge)continue;
-    const {at,distance}=sampleRoad(r);
+    const {at,edge,distance}=sampleRoad(r);
     if(p.plain&&!p.m&&!p.f&&!p.b&&!p.parking&&!p.sidewalk)continue;
     const close=centers.filter(c=>r.points.some(([x,z],i)=>{
       const [a,b]=r.points[i+1]??[x,z];
@@ -144,7 +155,8 @@ export function corridorPlan(data,world,near,signals,crossings,walks){
       return x>Math.min(u,a)-20&&x<Math.max(u,a)+20&&z>Math.min(v,b)-20&&z<Math.max(v,b)+20;
     }));
     function open(q){
-      return !near(q.x,q.z).some(e=>e.r!==r&&Math.abs(q.dx*e.dx+q.dz*e.dz)<.94&&e.d<e.r.width/2+.6);
+      // Where a street merges at a small angle, only what stands well out on the other carriageway is left out.
+      return !near(q.x,q.z).some(e=>e.r!==r&&e.d<e.r.width/2+(Math.abs(q.dx*e.dx+q.dz*e.dz)<.94?.6:e.r.way===r.way?-1e3:-.8));
     }
     const clear=(q,radius)=>!close.some(j=>(j.x-q.x)**2+(j.z-q.z)**2<(j.arms?Math.max(radius,10):radius)**2);
     const seen=new Set();
@@ -156,7 +168,7 @@ export function corridorPlan(data,world,near,signals,crossings,walks){
       const w=p.sidewalk?.[side>0?1:0]??0;
       if(r.oneway&&side<0&&!parked&&!w&&r.name==='UNIVERSITY AVENUE')continue;
       for(let t=0;t<distance-.01;t+=stride){
-        const a=at(t,offset),b=at(t+stride,offset),q=at(t+stride/2,offset);
+        const a=edge(t,offset),b=edge(t+stride,offset),q=at(t+stride/2,offset);
         const {x,z,dx,dz}=q;
         if(!open(q)||!world.canStand(x,z))continue;
         const flank=at(t+stride/2,offset+side*(w||1.8)/2);
@@ -177,7 +189,9 @@ export function corridorPlan(data,world,near,signals,crossings,walks){
         if(len<.1||Math.abs(y-h)>len*.32)continue;
         if(north&&r.way===northWay)continue;
         const paint=r.way===106844507&&(side>0||p.at>=52.1);
-        kerbs.push({x,z,y:(y+h)/2,dx,dz,l:Math.hypot(len,y-h),slope:Math.atan2(h-y,len),paint});
+        // The chord follows the bend; on the inside of a sharp one nothing is left of the piece.
+        if((b.x-a.x)*dx+(b.z-a.z)*dz<.05||!world.canPave((a.x+b.x)/2,(a.z+b.z)/2))continue;
+        kerbs.push({x:(a.x+b.x)/2,z:(a.z+b.z)/2,y:(y+h)/2,dx:(b.x-a.x)/len,dz:(b.z-a.z)/len,l:Math.hypot(len,y-h),slope:Math.atan2(h-y,len),paint});
       }
       if(parked&&p.bays)for(let i=1;i<p.bays.length;i++){
         const u=p.bays[i-1];

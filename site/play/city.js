@@ -109,8 +109,42 @@ export function markedCrossings(roads,regional=[]){
 }
 
 // Right normal in the east/south frame. Bound the mitre at sharp turns.
-function stripe(points,offset){
-  const path=new Path2D();
+// White lines stop where another street runs over them. `inside(x,z)` tells whether a point lies on another carriageway.
+export function openEdges(line,inside,step=.4){
+  const runs=[];let run,cut=false;
+  for(let i=1;i<line.length;i++){
+    const [x,z]=line[i-1],[a,b]=line[i],n=Math.max(1,Math.ceil(Math.hypot(a-x,b-z)/step));
+    for(let k=i>1?1:0;k<=n;k++){
+      const p=[x+(a-x)*k/n,z+(b-z)*k/n];
+      if(inside(...p)){run=null;cut=true;continue;}
+      if(!run)runs.push(run=[]);
+      // Keep the corners and the ends, not every sample.
+      if(run.length>1&&run.at(-1).i===i)run.pop();
+      run.push(Object.assign(p,{i}));
+    }
+  }
+  // Scraps between two cuts are no edge.
+  const long=r=>r.reduce((s,p,i)=>i?s+Math.hypot(p[0]-r[i-1][0],p[1]-r[i-1][1]):0,0)>5;
+  return runs.filter(r=>r.length>1&&(!cut||long(r)));
+}
+export function carriageways(roads){
+  const cells=new Map(),size=32;
+  for(const r of roads)for(let i=1;i<r.points.length;i++){
+    const [x,z]=r.points[i-1],[a,b]=r.points[i],w=r.width/2,l=(a-x)**2+(b-z)**2;if(!l)continue;
+    const s={r,x,z,dx:a-x,dz:b-z,l,lim:(w-.3)**2};
+    for(let j=Math.floor((Math.min(x,a)-w)/size);j<=Math.floor((Math.max(x,a)+w)/size);j++)for(let k=Math.floor((Math.min(z,b)-w)/size);k<=Math.floor((Math.max(z,b)+w)/size);k++){
+      const id=j+4096*k;if(!cells.has(id))cells.set(id,[]);cells.get(id).push(s);
+    }
+  }
+  return road=>(x,z)=>!!cells.get(Math.floor(x/size)+4096*Math.floor(z/size))?.some(s=>{
+    if(s.r===road)return false;
+    const u=(x-s.x)*s.dx+(z-s.z)*s.dz;if(u<=0||u>=s.l)return false;
+    return ((x-s.x)*s.dz-(z-s.z)*s.dx)**2/s.l<s.lim;
+  });
+}
+
+function stripe(points,offset,inside){
+  const path=new Path2D(),line=[];
   const normals=points.slice(1).map(([x,z],i)=>{
     const [a,b]=points[i],d=Math.hypot(x-a,z-b)||1;
     return [(b-z)/d,(x-a)/d];
@@ -119,8 +153,9 @@ function stripe(points,offset){
     const a=normals[i-1]??normals[i],b=normals[i]??a;
     if(!a)return;
     const d=offset/Math.max(.6,1+a[0]*b[0]+a[1]*b[1]);
-    path.lineTo(x+(a[0]+b[0])*d,z+(a[1]+b[1])*d);
+    line.push([x+(a[0]+b[0])*d,z+(a[1]+b[1])*d]);
   });
+  for(const run of inside?openEdges(line,inside):[line])run.forEach((p,i)=>i?path.lineTo(...p):path.moveTo(...p));
   return path;
 }
 
@@ -144,6 +179,7 @@ export function localStreets(data,low){
     return {path,kind,width,road,walk:foot.has(kind),
       x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};
   });
+  const over=carriageways(lines.filter(l=>!l.walk&&l.kind!=='service').map(l=>l.road));
   function update(eye){
     if(Math.abs(eye.x-center.x)<30&&Math.abs(eye.z-center.y)<30)return;
     const x=Math.round(eye.x),z=Math.round(eye.z);
@@ -185,7 +221,7 @@ export function localStreets(data,low){
       }else{
         northSurface(ctx,corridors?.north,x,z);
         for(const r of subset){
-          r.marks??=(laneLayout(r.road)?.marks??[]).map(mark=>({...mark,path:stripe(r.road.points,mark.offset)}));
+          r.marks??=(laneLayout(r.road)?.marks??[]).map(mark=>({...mark,path:stripe(r.road.points,mark.offset,!mark.yellow&&over(r.road))}));
           for(const m of r.marks){
             ctx.setLineDash(m.dashed?[3,5.6]:[]);
             stroke(m,m.edge?.14:.175,m.yellow?'#ffca51':'#f8f4e3');

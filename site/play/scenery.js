@@ -5,6 +5,10 @@ import {buildEvansdale64} from './evansdale64.js';
 import {buildEvansdale65} from './evansdale65.js';
 import {buildYards66} from './yards66.js';
 import {buildCorner68} from './corner68.js';
+import {buildNorth69} from './north69.js';
+import {buildStatler69} from './statler69.js';
+import {buildArts69} from './arts69.js';
+import {buildBallpark69} from './ballpark69.js';
 import {patches58} from './params/site58.js';
 import * as T from './vendor/three.module.min.js';
 import {paint, buildHalls} from './architecture.js';
@@ -288,7 +292,7 @@ export async function createScene(renderer,data,world,image,low,textures,step=()
     buildBrooksRamp(scene,world,shapes);
   }
   const entryYard=data.region.inset?buildEntryYard(scene,world,shapes,low,library):null;
-  if(data.region.inset){buildRecSite(scene,world,shapes,low,library);buildSite58(world,shapes,low);buildPlaza61(scene,world,shapes,low,library);buildEvansdale62(scene,world,shapes,low);buildEvansdale64(scene,world,shapes,low);buildEvansdale65(scene,world,shapes,low);buildYards66(world,shapes,low);buildCorner68(scene,world,shapes,low);}
+  if(data.region.inset){buildRecSite(scene,world,shapes,low,library);buildSite58(world,shapes,low);buildPlaza61(scene,world,shapes,low,library);buildEvansdale62(scene,world,shapes,low);buildEvansdale64(scene,world,shapes,low);buildEvansdale65(scene,world,shapes,low);buildYards66(world,shapes,low);buildCorner68(scene,world,shapes,low);buildNorth69(scene,world,shapes,low);buildStatler69(scene,world,shapes,low);buildArts69(scene,world,shapes,low);buildBallpark69(scene,world,shapes,low);}
   const fixtures=data.region.inset?buildStreetObjects(scene,world,shapes,low):null;
   const crossing=data.outside.find(b=>b.id==='way_468562625');
   detailed.delete(crossing.id);
