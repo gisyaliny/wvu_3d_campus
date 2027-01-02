@@ -8,7 +8,7 @@ const HEIGHT=2.4, WAY=5.6, REACH=.55;
 
 // Each gate: ends of its canopy, name, outward normal. One wide bay stands open so that walkers can pass.
 export const gates=[
-  [[-14.5,-148.6],[8,-148.6],'NORTH GATE',[0,-1]],
+  [[-14.5,-148.6],[8,-148.6],'DIVERSIFIED ENERGY',[0,-1]],
   [[-114.5,-126.6],[-101,-126.6],'NORTHWEST GATE',[0,-1]],[[101.3,-126.6],[114.6,-126.6],'NORTHEAST GATE',[0,-1]],
   [[119,-28],[119,-5.6],'EAST GATE',[1,0]],[[119,3.5],[119,26],'EAST GATE',[1,0]],
   [[-118.5,-19],[-118.5,-6],'WEST GATE',[-1,0]],[[-118.5,8],[-118.5,19],'WEST GATE',[-1,0]],

@@ -3,7 +3,7 @@ import {high16Drops,high16Blocks,alley,northWall} from './high16.js';
 // direction of the lamp boom (clockwise from east, in radians).
 // Coordinates balance 2018 returns, panorama bearings and live curb edges.
 export const poles={
-  wesley:[137.46,251.37,9.15,.56,0,.57],
+  wesley:[136.21,251.37,9.15,.56,0,.57],
   shop:[163.46,239.14,12.75,-1.02,1,null],
   blue:[163.5,224.15,12.95,.56,0,-2.58],
   rise:[171.94,215.82,10.35,.56,0,null],
@@ -11,7 +11,7 @@ export const poles={
   bend:[185.5,254.5,11.68,-1.02,0,null],
   west:[61.36,313.25,11.72,-.99,3,null],
   loop:[86.36,330.43,10.52,-.99,0,-.99],
-  south:[106.43,344.78,11.65,-.99,1,-.99],
+  south:[107.15,344.97,11.65,-.99,1,-.99],
   east:[119.51,353.31,11.94,-.99,3,null],
   terminal:[134.08,362.89,11.8,-.99,2,-.99],
 };

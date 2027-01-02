@@ -14,11 +14,13 @@ export const beams69=[0,1,2,3,4,5,6,7].map(i=>{
   const [x,z]=outer[i],[a,b]=inner[i],l=Math.hypot(a-x,b-z),d=[(a-x)/l,(b-z)/l],p=s=>[x+d[0]*s,z+d[1]*s];
   return {out:p(.9),in:p(i?l:l*.8),wall:p(i===0||i===7?l:l+2.6),posts:i===3||i===4?[p(.9)]:[p(.9),p(l)]};
 });
-export const leaf69={at:[-1830.9,-1368],height:6,width:2.1,yaw:-.62};
-export const lamp69=[-1825.2,-1364.9],weeping69=[-1827,-1373];
-export const flowers69=[[[-1825.6,-1369.2],[-1824.2,-1368.4],[-1826.6,-1364.6],[-1828.2,-1365.3]],[[-1813.6,-1367.6],[-1806,-1366],[-1806.3,-1364.6],[-1813.2,-1366]]];
-export const blocksArts=()=>[...beams69.flatMap(b=>b.posts.map(p=>[...p,.2])),[...leaf69.at,1.2],[...lamp69,.15],[...weeping69,.3]];
+export const leaf69={at:[-1830.9,-1368],height:5.6,width:1.75,yaw:-.62};
+export const lamp69=[-1829,-1366],weeping69=[-1827,-1373];
+export const flowers69=[[[-1826.6,-1367.6],[-1828.4,-1368.6],[-1831.6,-1365.1],[-1830.6,-1363.9],[-1828,-1365.4]],[[-1813.6,-1367.6],[-1806,-1366],[-1806.3,-1364.6],[-1813.2,-1366]]];
+// Glazed porch in front of the doors: middle of its front, direction out of the building, width, depth, height.
+export const porch69={at:[-1814.5,-1377.7],out:[-.397,.918],width:5,depth:1.6,height:2.3};
+export const blocksArts=()=>[...[-1.7,0,1.7].map(o=>[porch69.at[0]-porch69.out[1]*o-porch69.out[0]*.8,porch69.at[1]+porch69.out[0]*o-porch69.out[1]*.8,.85]),...beams69.flatMap(b=>b.posts.map(p=>[...p,.2])),[...leaf69.at,1.2],[...lamp69,.15],[...weeping69,.3]];
 // Concrete forecourt between the doors, the lawn and the path along the slope.
-export const patchArts=sheet([['69','pave',[[-1822.5,-1372.8],[-1814.6,-1369.5],[-1810.5,-1362.3],[-1790,-1367.2],[-1789.5,-1365],[-1806,-1360],[-1821,-1355],[-1838,-1350.5],[-1846,-1342],[-1850,-1343.5],[-1841,-1354],[-1836.5,-1361],[-1827.5,-1363.5]]]]);
+export const patchArts=sheet([['69','pave',[[-1822.5,-1372.8],[-1814.6,-1369.5],[-1810.5,-1362.3],[-1790,-1367.2],[-1789.5,-1365],[-1806,-1360],[-1821,-1355],[-1838,-1350.5],[-1846,-1342],[-1850,-1343.5],[-1841,-1354],[-1836.2,-1361.2],[-1828,-1364.9],[-1823.4,-1373]]]]);
 // The small tree at the door is the weeping one drawn here.
 export const treesArts=list=>list.filter(([x,z])=>Math.hypot(x-weeping69[0],z-weeping69[1])>1.5);

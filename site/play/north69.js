@@ -2,7 +2,7 @@
 import {solid62} from './evansdale62.js';
 import {paint} from './arenas.js';
 import {inside} from './params/evansdale62.js';
-import {flights69,onFlight,beds69,sculpture69,mapSign69,lecterns69} from './params/north69.js';
+import {flights69,onFlight,beds69,hedges69,sculpture69,mapSign69,lecterns69} from './params/north69.js';
 import {flying} from './flying69.js';
 
 const concrete=0xc4beb1,nosing=0xd3cdc0,riser=0x77736b,steel=0xa9aeb1,navy='#14284b';
@@ -26,12 +26,12 @@ export function buildNorth69(scene,world,{box,post,leaf},low){
     }
   }
   // Low golden juniper and a few dark evergreens, by a fixed pattern inside each bed.
-  for(const [k,ring] of beds69.entries()){
-    const x=ring.map(p=>p[0]),z=ring.map(p=>p[1]),step=low?1.9:1.25;let n=0;
+  for(const [k,ring] of [...beds69,...hedges69].entries()){
+    const x=ring.map(p=>p[0]),z=ring.map(p=>p[1]),hedge=k>=beds69.length,step=hedge?.9:low?1.9:1.25;let n=0;
     for(let u=Math.min(...x)+.4;u<Math.max(...x);u+=step)for(let v=Math.min(...z)+.4;v<Math.max(...z);v+=step){
       const a=u+.35*Math.sin(u*9.1+v*5.3+k),b=v+.35*Math.cos(u*4.7-v*8.9);
       if(!inside(a,b,ring))continue;
-      const dark=(n++*7+k)%5===0,h=dark?.55:.75+.35*Math.abs(Math.sin(a*3.1+b)),w=dark?.8:1.45,y=g(a,b),c=dark?0x46592f:[0xb0a04a,0x9f9a45,0xc0ab50][n%3];
+      const dark=hedge||(n++*7+k)%5===0,h=hedge?1.05:dark?.55:.75+.35*Math.abs(Math.sin(a*3.1+b)),w=hedge?1.3:dark?.8:1.45,y=g(a,b),c=dark?0x46592f:[0xb0a04a,0x9f9a45,0xc0ab50][n%3];
       for(let i=0;i<(low?1:2);i++)leaf(a+i*.3,y+h*.42,b-i*.25,w,h,w*.9,c,n*1.7+i*1.3);
     }
   }

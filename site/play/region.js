@@ -72,7 +72,8 @@ import {ground66} from './params/ground66.js';
 import {ground68} from './params/ground68.js';
 import {blocks69,trees69} from './params/north69.js';
 import {blocksStatler,statlerOutline} from './params/statler69.js';
-import {buildings69,blocksBall,suites69} from './params/ballpark69.js';
+import {buildings69,blocksBall,suites69,trees70} from './params/ballpark69.js';
+import {buildings71,blocks71} from './params/ballpark71.js';
 import {blocksArts,treesArts} from './params/arts69.js';
 import {blocks68,road68,trees68,ticketWalls} from './params/corner68.js';
 import {supports51,cutBlocks51} from './beechurst-station.js';
@@ -196,7 +197,7 @@ export function mergeRegion(core,region,cityWide=false){
   const t=core.terrain;
   for(let j=0;j<t.rows;j++)for(let i=0;i<t.cols;i++)
     heights[(750+j)*cols+538+i]=t.heights[j*t.cols+i];
-  if(cityWide){heights=expandCity(region,heights);region.buildings=buildings69(region.buildings);}
+  if(cityWide){heights=expandCity(region,heights);region.buildings=buildings71(buildings69(region.buildings));}
   const {width,depth,x0,z0,rows}=region;
   cols=region.cols;
   const survey={width,depth,x0,z0,terrain:{cols,rows,heights}};
@@ -324,8 +325,8 @@ export function mergeRegion(core,region,cityWide=false){
     const [deck]=walkwayRuns(bare.groundAt);
     for(const [x,z] of concourse.piers.map(u=>deck.at(u)))data.streetObjects.push([x,z,.522]);
     for(const {p:[x,z],wide} of supports51(prt,bare.groundAt))data.streetObjects.push([x,z,wide?.72:.5]);
-    data.streetObjects.push(...blocks51,...carBlocks,...blocks58(),...blocks61(),...blocks62(),...blocks64(),...blocks65(),...blocks66(),...blocks68(),...blocks69(),...blocksStatler(),...blocksArts(),...blocksBall(),...blocks54(survey17(rec)));
-    data.trees=treesArts(trees69(trees68(trees66(trees64(trees62(trees61(planted54(data.trees))))))));
+    data.streetObjects.push(...blocks51,...carBlocks,...blocks58(),...blocks61(),...blocks62(),...blocks64(),...blocks65(),...blocks66(),...blocks68(),...blocks69(),...blocksStatler(),...blocksArts(),...blocksBall(),...blocks71(),...blocks54(survey17(rec)));
+    data.trees=treesArts(trees69(trees68(trees66(trees64(trees62(trees61(planted54(data.trees)))))))).concat(trees70);
     data.blockers.push({id:'tickets',ring:ticketWalls},{id:'suites',ring:suites69});
     central.trees=trees61(central.trees);
     const store=outside.find(b=>b.id===pharmacy.id);

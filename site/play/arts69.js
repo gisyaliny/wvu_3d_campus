@@ -2,7 +2,7 @@
 import * as T from './vendor/three.module.min.js';
 import {solid62} from './evansdale62.js';
 import {inside} from './params/evansdale62.js';
-import {walk69roof as R,wells,beams69,leaf69,lamp69,weeping69,flowers69} from './params/arts69.js';
+import {walk69roof as R,wells,beams69,leaf69,lamp69,weeping69,flowers69,porch69} from './params/arts69.js';
 
 const dark=0x26231f,white=0xf1efe8,wire=0xdfe3e5;
 // Half width of the leaf at height t (0 to 1), one at the widest place.
@@ -16,6 +16,16 @@ export function buildArts69(scene,world,{box,post,leaf},low){
     const l=Math.hypot(wall[0]-out[0],wall[1]-out[1]),yaw=-Math.atan2(wall[1]-out[1],wall[0]-out[0]),top=R.top-R.depth;
     box((out[0]+wall[0])/2,top-.16,(out[1]+wall[1])/2,l+.3,.32,.2,dark,yaw);
     for(const [x,z] of posts){const y=g(x,z)-.2;box(x,(y+top-.3)/2,z,.28,top-.3-y,.28,dark,yaw);}
+  }
+  // White porch with four grey glazed doors.
+  {
+    const {at:[x,z],out:[a,b],width,depth,height}=porch69,y=g(x,z),yaw=Math.atan2(a,b),on=(u,e,o,w,h,l,c)=>box(x+b*u+a*o,y+e,z-a*u+b*o,w,h,l,c,yaw),grey=0xa9aba8;
+    on(0,height+.14,-depth/2+.1,width+.3,.28,depth+.4,white);
+    for(const s of [-1,1]){on(s*width/2,height/2,-depth/2,.1,height,depth,grey);}
+    on(0,height/2,-.06,width,height,.05,0x35423f);
+    for(let i=0;i<=4;i++)on(-width/2+width*i/4,height/2,0,.16,height,.08,grey);
+    for(const e of [.14,height-.08])on(0,e,0,width,e<1?.28:.16,.07,grey);
+    for(let i=0;i<4;i++)on(-width/2+width*(i+(i%2?.14:.86))/4,1.05,.07,.04,.5,.05,0xd6d2c1);
   }
   // Shrubs in the two open beds and along them.
   for(const [k,ring] of wells.entries()){

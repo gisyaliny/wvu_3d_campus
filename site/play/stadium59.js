@@ -3,6 +3,7 @@
 // x runs across the field, z towards the south end, elevations are metres above sea level.
 import * as T from './vendor/three.module.min.js';
 import {flying} from './flying69.js';
+import {terrace70,towerPiers,westTower} from './tower70.js';
 export const FIELD=[-26.485,-1661.957], ANGLE=Math.atan2(53.953,99.179)+.0073;
 const LEVEL=327.35, both=[-1,1], rad=Math.PI/180;
 // Round columns of the south video board, from the laser survey.
@@ -40,9 +41,6 @@ const service=[[99,28],[121,33],[121,83],[90,75]];
 const services=both.flatMap(x=>both.map(z=>service.map(([a,b])=>[a*x,b*z])));
 const facility=[[-27.5,114],[22.5,114],[28.5,122],[45,122.5],[45,137],[53.5,138],[59.5,157.5],[47.5,163],[-26.5,164],[-32.5,158.5],[-53.5,155],[-44.5,137.5],[-32.5,138],[-32.5,122],[-27.5,120]];
 const pavilions=[[-111,-98,20,8],[111,-99,19,8],[-110.5,96.5,20,8],[100,94.5,20,7]];
-// West Tower, after the design rendering published by WVU Athletics: work began in November 2026 and it is due to open
-// for the 2028 season. Length and levels are read off the rendering against the surveyed stand, so they are estimates.
-const tower=[[-103,-27],[-119,-27],[-122.5,-21],[-124.5,-11],[-125,0],[-124.4,10],[-122.6,20],[-120,27.4],[-103,27.4]];
 const pier=(x,z,w,d)=>[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]];
 const north=[[-24.5,-69.5],[24.5,-69.5],[33,-70.5],[39.5,-78],[38,-85],[25,-88],[-25,-88],[-38,-85],[-39.5,-78],[-33,-70.5]];
 
@@ -98,7 +96,7 @@ export function stadiumBlocks() {
   }
   const joints=[[west.at(-1),end[0]],[end.at(-1),east.at(-1)]].map(([a,b])=>[at(a,0),at(b,0),at(b,41),at(a,41)]);
   return [stand(west),stand(east),...joints,...bowl,north,suite,pier(0,-104.5,39.6,13.4),...services,
-    ...pavilions.map(([x,z,w,d])=>pier(x,z,w,d)),pier(-108.7,0,11.6,54),...[-24,.5,25].map(z=>pier(-119.6,z,1.2,1.2)),facility,...both.map(x=>pier(x*BOARD.x,BOARD.z,2.5,2.5)),
+    ...pavilions.map(([x,z,w,d])=>pier(x,z,w,d)),pier(-108.7,0,11.6,54),...towerPiers.map(([a,b,c,d])=>[[a,b],[c,b],[c,d],[a,d]]),facility,...both.map(x=>pier(x*BOARD.x,BOARD.z,2.5,2.5)),
     ...both.flatMap(side=>both.map(o=>[[stair.from[side],0],[stair.to,0],[stair.to,.3],[stair.from[side],.3]].map(([d,w])=>stairPoint(side,d,o*(stair.half+w)))))]
     .map((ring,i)=>({id:'stand-'+i,ring:ring.map(toWorld)}));
 }
@@ -200,6 +198,8 @@ export function stadium(root,{batch,paint},ground) {
     for(const d of both)box(d*2.82,7.9,z,.14,9.8,.14,gold);
   }
   for(const [rays,side] of [[west,-1],[east,1]]) {
+    // The west stand as in the rendering of the tower: grey concrete, dark below; the east stand keeps its tones.
+    const [under,beam,bent]=side<0?['#7c7971','#aaa79f','#aeaba3']:[pale,pale,tan];
     pairs(rays).forEach(([a,b],i)=>{
       strip(a,b,.4,325,329.3,navy);strip(a,b,.38,329.1,329.3,gold);rail(a,b,.5,329.1);
       seats(a,b,.5,34,lower);
@@ -210,20 +210,20 @@ export function stadium(root,{batch,paint},ground) {
         mix(pt(a,48.9,344.8),pt(b,48.9,344.8),.8),mix(pt(a,48.9,344.8),pt(b,48.9,344.8),.2),'#dcdedd');
       strip(a,b,34,343.6,345.6,slate);rail(a,b,34.1,345.4);
       seats(a,b,34.2,62,upper,i%2?[35.5,39.5,344.9]:null);
-      quad(pt(a,34,343.6),pt(b,34,343.6),pt(b,62,356.6),pt(a,62,356.6),pale);
-      strip(a,b,62.2,356.4,359.2,tan);
-      quad(pt(a,62.2,359.2),pt(b,62.2,359.2),pt(b,61.8,359.2),pt(a,61.8,359.2),tan);rail(a,b,62,359.1);
+      quad(pt(a,34,343.6),pt(b,34,343.6),pt(b,62,356.6),pt(a,62,356.6),under);
+      strip(a,b,62.2,356.4,359.2,bent);
+      quad(pt(a,62.2,359.2),pt(b,62.2,359.2),pt(b,61.8,359.2),pt(a,61.8,359.2),bent);rail(a,b,62,359.1);
     });
     for(const q of rays) {
       // Raking bents and their two columns.
       const v=[-q.d[1]*.4,q.d[0]*.4],shift=([x,y,z],k)=>[x+v[0]*k,y,z+v[1]*k];
       const web=[pt(q,35,343.6),pt(q,61.6,356.4),pt(q,60.8,354.6),pt(q,37,342)];
-      for(const k of both)quad(...web.map(p=>shift(p,k)),pale);
-      quad(shift(web[3],-1),shift(web[3],1),shift(web[2],1),shift(web[2],-1),pale);
-      for(const [r,h,w] of [[38,344.2,1],[52,351.2,1.7]]){const [x,z]=at(q,r);slab(x,z,336,h,w,1,tan);}
+      for(const k of both)quad(...web.map(p=>shift(p,k)),beam);
+      quad(shift(web[3],-1),shift(web[3],1),shift(web[2],1),shift(web[2],-1),beam);
+      for(const [r,h,w] of [[38,344.2,1],[52,351.2,1.7]]){const [x,z]=at(q,r);slab(x,z,336,h,w,1,bent);}
     }
     for(const q of [rays[0],rays.at(-1)]) {
-      quad(pt(q,34,343.6),pt(q,62.2,356.4),pt(q,62.2,359.4),pt(q,34,345.8),tan);
+      quad(pt(q,34,343.6),pt(q,62.2,356.4),pt(q,62.2,359.4),pt(q,34,345.8),bent);
       quad(pt(q,49,338),pt(q,62,338),pt(q,62,343),pt(q,49,343),dark);
     }
     quad(pt(rays[0],.4,325),pt(rays[0],34,325),pt(rays[0],34,341.5),pt(rays[0],.4,329.9),concrete);
@@ -331,74 +331,25 @@ export function stadium(root,{batch,paint},ground) {
 
   // White-roofed concession blocks in the four corners, their pavilions and roof units.
   for(const ring of services) {
-    block(ring,[[326,342.4,concrete],[342.4,346.2,metal]],roof);
+    block(ring,[[326,342.4,concrete],[342.4,346.2,metal]],ring===services[0]?'#c6c5c7':roof);
+    if(ring===services[0])continue; // its roof units: tower70.js
     for(const [t,u] of [[.3,.3],[.35,.7],[.7,.45]]) {
       const [x,z]=mix(mix(ring[0],ring[1],t),mix(ring[3],ring[2],t),u);
       slab(x,z,346,347.1,1.6,2.2,'#aab0b4');
     }
   }
-  for(const [x,z,w,d] of pavilions) {
+  for(const [x,z,w,d] of pavilions.slice(1)) {
     slab(x,z,328,342.3,w,d,concrete);slab(x,z,349.1,350.1,w,d,roof);
     const s=Math.sign(x);
     slab(x+s*w*.36,z,342.3,349.1,w*.26,d-.4,metal);slab(x+s*w*.36,z,344,347,w*.265,d-.3,glass);
     for(const u of both)slab(x-s*(w/2-.4),z+u*(d/2-.4),342.3,349.1,.5,.5,metal);
   }
 
-  // West Tower over the west stand.
+  // The unbuilt West Tower and the terrace at its north-west corner (tower70.js).
   {
-    const bronze='#a08a6c',bronzeDark='#857257',frame='#1b2a44',warm='#c9b184',top=386.5,soffit=355.6;
-    const ring=(list,lo,hi,color,cap)=>{list.forEach((p,i)=>{const q=list[(i+1)%list.length];quad([p[0],Y(lo),p[1]],[q[0],Y(lo),q[1]],[q[0],Y(hi),q[1]],[p[0],Y(hi),p[1]],color);});
-      if(cap)for(const [u,v,w] of T.ShapeUtils.triangulateShape(list.map(p=>new T.Vector2(...p)),[]))for(const e of [lo,hi])quad(...[u,v,w,w].map(k=>[list[k][0],Y(e),list[k][1]]),e===hi?cap:slate);};
-    const push=(list,d)=>list.map(([x,z])=>{const l=Math.hypot(x+108,z);return [x+(x+108)/l*d,z];});
-    // Lobby core, open undercroft at the north end and the lifted body above the stand.
-    // At street level it keeps to the old press box, so that both west gates stay open below the body.
-    slab(-108.7,7,334,soffit,11.4,40,tan);
-    for(const z of [-8,0,8,16,23])slab(-114.45,z,338,soffit-1.4,.3,4.4,glass);
-    for(const z of [-24,.5,25])slab(-119.6,z,334,soffit,1.1,1.1,concrete);
-    for(const x of [-104,-109,-114])for(const z of [-26,-18])slab(x,z,334,soffit,1.1,1.1,concrete);
-    slab(-109,-22,344.4,344.9,11.5,9,concrete);slab(-109,-22,349.8,350.3,11.5,9,concrete);
-    const body=tower.slice();
-    ring(body,soffit,top-3,bronze,roof);
-    // Upper storeys step back behind a sloping parapet.
-    ring(push(body,-1.4).map(([x,z])=>[x,z*.94]),top-3,top,bronzeDark,roof);
-    const face=body.slice(1,8);
-    for(let e=soffit+1.25;e<top-3;e+=1.25)pairs(face).forEach(([p,q])=>quad([p[0]-.05,Y(e),p[1]],[q[0]-.05,Y(e),q[1]],[q[0]-.05,Y(e+.05),q[1]],[p[0]-.05,Y(e+.05),p[1]],bronzeDark));
-    // Lower wrap with the WV, cut back on a slant towards the glazed middle.
-    const along=(t,d)=>{const i=Math.min(5,Math.floor(t)),p=face[i],q=face[i+1],f=t-i,l=Math.hypot(q[0]-p[0],q[1]-p[1]);return [p[0]+(q[0]-p[0])*f-(q[1]-p[1])/l*d*Math.sign(q[1]-p[1]),p[1]+(q[1]-p[1])*f];};
-    for(let i=0;i<12;i++){
-      const [s,t]=[i*.25,(i+1)*.25],hi=u=>366.6,lo=356;
-      const [a,b]=[along(s,1.3),along(t,1.3)],[c,d]=[along(s,0),along(t,0)];
-      quad([a[0],Y(lo),a[1]],[b[0],Y(lo),b[1]],[b[0],Y(hi()),b[1]],[a[0],Y(hi()),a[1]],warm);
-      for(const e of [lo,hi()])quad([a[0],Y(e),a[1]],[b[0],Y(e),b[1]],[d[0],Y(e),d[1]],[c[0],Y(e),c[1]],bronzeDark);
-      if(i===0||i===11){const [m,n]=i?[b,d]:[a,c];quad([m[0],Y(lo),m[1]],[n[0],Y(lo),n[1]],[n[0],Y(hi()),n[1]],[m[0],Y(hi()),m[1]],bronzeDark);}
-    }
-    {
-      const p=along(.75,1.34),q=along(1.3,1.34),l=Math.hypot(q[0]-p[0],q[1]-p[1]),t=[(q[0]-p[0])/l,(q[1]-p[1])/l],m=mix(p,q,.5);
-      // The reader stands to the west, so the letters run from north to south.
-      const put=(size,dep,color,base)=>flying(quad,(u,v,d)=>[m[0]+t[0]*u-.1-base-d,Y(361.6)+v,m[1]+t[1]*u],size,dep,color);
-      put(6.7,.1,gold,0);put(6.1,.16,frame,.08);
-    }
-    // Glazed middle with louvres, and the glazed field side.
-    for(let i=0;i<10;i++){
-      const a=along(3.05+i*.2,.12),b=along(3.25+i*.2,.12);
-      quad([a[0],Y(358),a[1]],[b[0],Y(358),b[1]],[b[0],Y(381),b[1]],[a[0],Y(381),a[1]],glass);
-      for(let e=359;e<381;e+=1.1)quad([a[0]-.12,Y(e),a[1]],[b[0]-.12,Y(e),b[1]],[b[0]-.12,Y(e+.3),b[1]],[a[0]-.12,Y(e+.3),a[1]],warm);
-    }
-    for(const e of [357.6,362.4,367.2,372,376.8]){
-      slab(-102.8,0,e,e+3.5,.3,52,glass);slab(-102.4,0,e-.9,e-.5,1.2,54,pale);
-      for(let z=-24;z<=24;z+=4)slab(-102.6,z,e,e+3.5,.2,.18,tan);
-    }
-    // Open terraces at the north end in a dark frame.
-    for(const [i,e] of [356.4,361.2,366,370.8,375.6].entries()){
-      slab(-108.4,-27.2,e,e+3.6,9.2,.3,glass);slab(-108.2,-28.6,e-.6,e-.2,10.4,3.2,i<4?pale:frame);
-      slab(-108.2,-30.1,e-.2,e+.85,10.4,.08,'#a9b9c2');
-      for(const x of [-112,-108.4,-104.8])slab(x,-27.4,e,e+3.6,.16,.2,frame);
-    }
-    for(const x of [-113.6,-102.9])slab(x,-28.7,soffit-.6,375.2,.7,3.4,frame);
-    slab(-108.2,-28.7,374.6,375.5,11.4,3.5,frame);slab(-108.2,-28.7,soffit-.6,355.9,11.4,3.5,frame);
-    slab(-116.6,-27.2,368.4,378.8,4.6,.4,bronzeDark);
+    const level=(x,z)=>ground(x,z)+LEVEL;
+    westTower(root,{quad,box},light,paint,level,LEVEL);terrace70(root,{quad,box},light,paint,level,LEVEL);
   }
-  paint(root,'HAIL WEST VIRGINIA',9,3.2,-113.5,Y(341),-102.1,Math.PI,blue,gold);
 
   // Field lights: five masts and the row along the press box roof.
   for(const [x,z,h] of [[-87.5,-88,380.6],[-87,88,381],[112.5,-62.5,379.5],[112.8,-.5,378.2],[114,60.5,380]]) {
@@ -410,8 +361,8 @@ export function stadium(root,{batch,paint},ground) {
     }
   }
   for(let z=-19;z<=19;z+=1.9) {
-    slab(-104.5,z,386.5,390,.12,.12,'#5b656b');
-    for(const e of [387.8,389.5])light.box(-104.2,Y(e),z,.35,.7,1.2,'#fff8ce');
+    slab(-100,z,375.5,379.5,.12,.12,'#5b656b');
+    for(const e of [377.3,379])light.box(-99.7,Y(e),z,.35,.7,1.2,'#fff8ce');
   }
 
   // South video board: a box truss between the two columns (concourse66 in yards66.js), the screen with two side

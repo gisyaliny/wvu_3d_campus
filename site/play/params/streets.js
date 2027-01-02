@@ -197,6 +197,27 @@ function shopfronts(data,world,near){
   return fronts;
 }
 
+const walks71=new Set(['footway','path','pedestrian','cycleway','steps']);
+/** Nearest place for a post that leaves roadways and sidewalks free. The map's own lamp points are only good to a metre or two. */
+export function besideWay(roads,x,z,stand=()=>true){
+  const local=[];
+  for(const r of roads){
+    if(r.bridge||r.tunnel)continue;
+    const reach=r.width/2+(walks71.has(r.kind)?.2:.45);
+    for(let i=1;i<r.points.length;i++){
+      const [a,b]=r.points[i-1],[c,d]=r.points[i],m=reach+6;
+      if(Math.min(a,c)-m<x&&Math.max(a,c)+m>x&&Math.min(b,d)-m<z&&Math.max(b,d)+m>z)local.push([a,b,c-a,d-b,reach]);
+    }
+  }
+  const depth=(x,z)=>{let most=0;for(const [a,b,u,v,reach] of local){const t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));most=Math.max(most,reach-Math.hypot(x-a-t*u,z-b-t*v));}return most;};
+  let best=[x,z],least=depth(x,z);
+  for(let r=.25;least>0&&r<=5;r+=.25)for(let k=0;k<24;k++){
+    const p=x+r*Math.cos(k*Math.PI/12),q=z+r*Math.sin(k*Math.PI/12),d=depth(p,q);
+    if(d<least-1e-6&&stand(p,q)){best=[p,q];least=d;}
+  }
+  return {at:best,left:least};
+}
+
 export function streetPlan(data,world){
   const near=streetIndex(data.roads);
   const signals=[],stops=[],crossings=[],lamps=[];
@@ -217,6 +238,7 @@ export function streetPlan(data,world){
     if(kind==='traffic_signals')signals.push(node);
     if(kind==='stop')stops.push({...node,arms:arms.slice(0,1)});
   }
+  for(const l of lamps)[l.x,l.z]=besideWay(data.roads,l.x,l.z,(x,z)=>world.canStand(x,z)).at;
   coordinateSignals(signals,crossings);
   const stairs=flights(data.roads,world.groundAt);
   for(const f of stairs)for(const p of f.steps)p.blocked=!world.canStand(p.x,p.z,p.top);

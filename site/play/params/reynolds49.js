@@ -93,7 +93,7 @@ export const beds49=[
 export const plaza49=[[-189,20.4],[-189,-7.6],[-186.6,-9.4],[-187.8,-27.6],[-177.6,-30],[-172.2,-26],[-172,-19.5],[-151.5,-19.4],[-151.5,3],[-166,20.4]];
 // Light posts on the lawns and walks, the lamp at the court, and three young trees.
 export const bollards49=[[-186.4,-21.5],[-186.1,-16],[-186.2,-6.4],[-186.7,-1],[-186.6,5.5],[-178.4,-22.6],[-177.4,-15],[-173.2,-11],[-172.7,-5],[-172.4,.8],[-169.5,-18.6],[-163.6,-20.1]];
-export const lamps49=[[-179.3,-28.6],[-186.2,42]];
+export const lamps49=[[-178.3,-28.6],[-186.2,42]];
 export const trees49=[[-179.8,-21.5,3.6,1.2,'#c55d30'],[-180.4,1.6,4.2,1.4,'#c55d30'],[-170.2,-18.6,3.4,1.3,'#da9526']];
 
 // Paths as built. The map draws them on the slope that was there before.

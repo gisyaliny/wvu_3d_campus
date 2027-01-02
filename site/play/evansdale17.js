@@ -3,7 +3,7 @@ import {recCenter} from './rec54.js';
 import {teeth} from './params/evansdale62.js';
 import {science65,arts65} from './params/evansdale65.js';
 
-const concrete=0xddd7c8,trim=0x595954,metal=0x8d918c,teal=0x30535b,brick=0xffe1cf;
+const concrete=0xddd7c8,white=0xf7f2e8,trim=0x595954,metal=0x8d918c,teal=0x30535b,brick=0xffe1cf;
 export function evansdale17(b,world,k,paint){
   const spec=[canady,rec,museum,science65].find(r=>r.id===b.id);
   if(!spec)return false;
@@ -43,7 +43,7 @@ export function evansdale17(b,world,k,paint){
     }
   }
   // Openings in metres from edge start. Keep all wall heights absolute.
-  function shell(ring,top,col=concrete,mat='plain',holes={},base=low,cap=.11){
+  function shell(ring,top,col=spec===canady?white:concrete,mat='plain',holes={},base=low,cap=.11){
     k.roof(ring,top,spec===science65?0x36343a:0x92918a);
     return ring.map((_,i)=>{
       const e=k.edge(ring,i),w=e.width,f=e.sub(-w/2,0);
@@ -56,7 +56,7 @@ export function evansdale17(b,world,k,paint){
         x=h;
       }
       wall(f,x,w,base,top,mat,col);
-      if(cap)f.box(w/2,top-cap/2,0,w+.06,cap,.24,trim);
+      if(cap)f.box(w/2,top-cap/2,0,w+.06,cap,.24,spec===canady?0xe6e1d6:trim);
       return Object.assign(f,{width:w});
     });
   }
@@ -155,20 +155,20 @@ export function evansdale17(b,world,k,paint){
       ribbons(f,a.ribbon,2.08);
       // White piers part the upper windows, in fours.
       const n=Math.max(1,Math.round(f.width/2.08)),[y,t]=a.ribbon[1];
-      for(let j=0;j<=n;j++)f.box(f.width*j/n,(y+t)/2,.06,j%4?.5:1.15,t-y+.16,.26,0xeae4d3);
-      f.box(f.width/2,332.98,.067,f.width+.04,.79,.39,0xeae4d3);
-      f.box(f.width/2,326.95,.082,f.width+.05,1.68,.32,0xd3cbb8);
+      for(let j=0;j<=n;j++)f.box(f.width*j/n,(y+t)/2,.06,j%4?.5:1.15,t-y+.16,.26,0xfbf7ee);
+      f.box(f.width/2,332.98,.067,f.width+.04,.79,.39,0xfbf7ee);
+      f.box(f.width/2,326.95,.082,f.width+.05,1.68,.32,0xf4efe4);
     }
     const drumRing=Array.from({length:60},(_,i)=>{
       const s=i*Math.PI/30;return p(x+radius*Math.cos(s),v+radius*Math.sin(s));
     });
-    for(const f of shell(drumRing,top,0xdad2c3,'plain',{},drum-.04,.22)){
-      f.box(0,337.04,0,.054,6.83,.09,0xb8ae9d);
-      f.box(f.width/2,340.22,.042,f.width+.03,.47,.2,concrete);
+    for(const f of shell(drumRing,top,0xf6f1e7,'plain',{},drum-.04,.22)){
+      f.box(0,337.04,0,.054,6.83,.09,0xe2dccf);
+      f.box(f.width/2,340.22,.042,f.width+.03,.47,.2,white);
     }
-    for(const f of block(a.stage,0xcec8b9,'plain',{},drum-.08,.25)){
+    for(const f of block(a.stage,0xf6f1e7,'plain',{},drum-.08,.25)){
       joints(f,drum,352,2.54);
-      f.box(f.width/2,351.76,.07,f.width+.06,.45,.26,concrete);
+      f.box(f.width/2,351.76,.07,f.width+.06,.45,.26,white);
     }
     const arc=[...r.slice(25),r[0],p(0,24)],doors={};
     // Glass only behind the middle of the covered walk; white panels either side (arts69.js).
@@ -176,14 +176,14 @@ export function evansdale17(b,world,k,paint){
       const w=k.edge(arc,i).width;
       doors[i]=[[w*from+.3*(i===3),w*to-.3*(i===2),entry-.05,327.31,5,true]];
     }
-    for(const [i,f]of shell(arc,lobby,concrete,'plain',doors).entries()){
+    for(const [i,f]of shell(arc,lobby,white,'plain',doors).entries()){
       if(i>5)continue;
       const w=f.width;
-      if(i<1||i>4)f.box(w/2,327.4,.53,w+.32,.24,1.37,0xb3aa94);
-      f.box(w/2,328.49,.34,w+.26,1.94,1.04,0xe1dbc9);
-      f.box(w/2,329.53,.45,w+.36,.23,1.42,0x605e59);
+      if(i<1||i>4)f.box(w/2,327.4,.53,w+.32,.24,1.37,0xe9e3d6);
+      f.box(w/2,328.49,.34,w+.26,1.94,1.04,0xf7f2e8);
+      f.box(w/2,329.53,.45,w+.36,.23,1.42,0xd9d4c8);
       if(i>=1&&i<=4){
-        for(let j=0;j<12;j++)f.box((j+.5)*w/12,328.49,.88,.046,1.81,.06,0xb9b19f);
+        for(let j=0;j<12;j++)f.box((j+.5)*w/12,328.49,.88,.046,1.81,.06,0xe4decf);
       }
     }
     const wing=shell(arts65.east.map(q=>p(...q)),a.east[4]);
@@ -205,7 +205,7 @@ export function evansdale17(b,world,k,paint){
       for(const u of [l,h])k.quad('plain',pt(u,v,y),pt(u,v+run,y),pt(u,v+c,t),pt(u,v,t),0xdfe1de);
     }
     // Dark upper roof at the north-east corner; it reaches two metres over the wall below (laser, photo).
-    block([39,59.3,-55,-47.6,339.55],0xddd7c8,'plain',{},328.4);
+    block([39,59.3,-55,-47.6,339.55],0xf3eee3,'plain',{},328.4);
     k.quad('plain',pt(39.2,-54.8,339.58),pt(59.1,-54.8,339.58),pt(59.1,-47.8,339.58),pt(39.2,-47.8,339.58),0x333b46);
   }
 

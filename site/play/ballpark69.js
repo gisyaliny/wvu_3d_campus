@@ -4,7 +4,7 @@ import {solid62} from './evansdale62.js';
 import {masonry} from './corner68.js';
 import {paint} from './arenas.js';
 import {parts,flying} from './flying69.js';
-import {field,F69,track,turf,silhouette,logo69,seatFront,seatBack,bowl,canopy69 as C,fence,fenceHigh,dugouts,scoreboard,batterEye,marks,masts,flags69,home,aisles,net69} from './params/ballpark69.js';
+import {field,F69,track,turf,silhouette,logo69,seatFront,seatBack,bowl,canopy69 as C,fence,fenceHigh,dugouts,scoreboard,batterEye,marks,masts,home,aisles,net69} from './params/ballpark69.js';
 
 const navy=0x1b2f5c,concrete=0xb9b5aa,steel=0x8b9399,yellow=0xe3b62b,brick=0x9a6350,mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
 
@@ -128,15 +128,24 @@ export function buildBallpark69(scene,world,{box,post,leaf},low){
     extrude(ring,357.45,357.65,0xd5d3ca,roof);const e=(a,b)=>quad([a[0],field,a[1]],[b[0],field,b[1]],[b[0],357.45,b[1]],[a[0],357.45,a[1]],0x1c2127);e(ring[0],ring[3]);e(ring[0],ring[1]);e(ring[2],ring[3]);
     const [a,b]=ring[0][0]===-3584.6?[ring[1],ring[2]]:[ring[3],ring[2]];for(let k=0;k<=6;k++){const [x,z]=mix(a,b,k/6);post(x,356.7,z,.05,1.6,steel);}
   }
-  // Scoreboard on two columns under a shallow arch.
+  // Scoreboard: screen between two columns of panels, line score below, flat truss with a clock on top (photograph of 2015).
   {
-    const {from:p,to:q,low:y0,high:y1}=scoreboard,l=Math.hypot(q[0]-p[0],q[1]-p[1]),d=[(q[0]-p[0])/l,(q[1]-p[1])/l],n=[d[1],-d[0]],out=n[0]*(home[0]-p[0])+n[1]*(home[1]-p[1])>0?1:-1,nx=n[0]*out,nz=n[1]*out,yaw=Math.atan2(nx,nz),m=mix(p,q,.5),h=y1-y0;
+    const {from:p,to:q,low:y0,high:y1}=scoreboard,l=Math.hypot(q[0]-p[0],q[1]-p[1]),d=[(q[0]-p[0])/l,(q[1]-p[1])/l],n=[d[1],-d[0]],out=n[0]*(home[0]-p[0])+n[1]*(home[1]-p[1])>0?1:-1,nx=n[0]*out,nz=n[1]*out,yaw=Math.atan2(nx,nz),m=mix(p,q,.5),h=y1-y0,blue=0x1f3566;
+    const at=(u,y,o)=>[m[0]+nx*o+Math.cos(yaw)*u,y,m[1]+nz*o-Math.sin(yaw)*u];
     box(m[0],(y0+y1)/2,m[1],l,h,.7,0x1a2340,yaw);
-    for(const t of [.22,.78]){const [x,z]=mix(p,q,t),e=g(x,z);post(x-nx*.5,(e+y1)/2,z-nz*.5,.38,y1-e+.4,0x2b3138);}
-    const put=(t,w,e,u,y,bg,ink)=>paint(scene,t,w,e,m[0]+nx*.42+Math.cos(yaw)*u,y,m[1]+nz*.42-Math.sin(yaw)*u,yaw,bg,ink);
-    put('WEST VIRGINIA',l*.94,1,0,y1-.65,'#16244a','#e0aa2c');put('1  2  3  4  5  6  7  8  9   R  H  E',l*.94,.6,0,y0+1.75,'#0d1420','#e9e9e2');put('GUEST',2.6,.5,-l*.38,y0+1.05,'#0d1420','#e0aa2c');put('HOME',2.6,.5,-l*.38,y0+.45,'#0d1420','#e0aa2c');
-    flying(quad,(u,v,o)=>[m[0]+nx*(.4+o)+Math.cos(yaw)*u,y0+3.9+v,m[1]+nz*(.4+o)-Math.sin(yaw)*u],2.6,.06,0xe0aa2c);
-    for(let k=0;k<10;k++){const a=k/10,b=(k+1)/10,c=mix(p,q,a),e=mix(p,q,b),y=t=>y1+.3+1.1*Math.sin(Math.PI*t);tube([c[0],y(a),c[1]],[e[0],y(b),e[1]],.09,0x2b3138);if(k)tube([c[0],y1,c[1]],[c[0],y(a),c[1]],.05,0x2b3138);}
+    for(const s of [-1,1]){const [x,,z]=at(s*(l/2-.75),0,-.1),e=g(x,z);post(x,(e+y0)/2,z,.24,y0-e+.3,blue);box(...at(s*(l/2+.02),(y0+y1)/2,0),.14,h+.1,.86,blue,yaw);}
+    const put=(t,w,e,u,y,bg,ink)=>paint(scene,t,w,e,...at(u,y,.42),yaw,bg,ink);
+    const side=1.55,inner=l-2*side-.1;
+    [['#e9ecee','#1b2f5c'],['#e9ecee','#7a2430'],['#2468b2','#f2f2ec']].forEach(([bg,ink],i)=>{for(const s of [-1,1])put(s<0?['HOME OF','MON COUNTY','GRANVILLE'][i]:['WELCOME','BASEBALL','GRANVILLE'][i],side,h/3-.08,s*(l/2-side/2),y1-h/6-i*h/3,s>0&&i===1?'#a92f38':bg,s>0&&i===1?'#f2f2ec':ink);});
+    put(' ',inner,h*.68,0,y1-h*.34,'#101a38','#e0aa2c');put('WEST VIRGINIA',inner*.9,.7,0,y1-.6,'#101a38','#e0aa2c');
+    put('0 BALL   0 STRIKE   0 OUT',inner*.86,.42,0,y0+h*.32-.35,'#0c111b','#e9e9e2');put('1  2  3  4  5  6  7  8  9  10   R  H  E',inner,.32,0,y0+h*.32-.8,'#0c111b','#c9ccd0');
+    ['GUEST','HOME'].forEach((t,i)=>{put(t,1.5,.36,-inner/2+.8,y0+.72-i*.46,'#0c111b','#e9e9e2');put('0   0   0',1.9,.36,inner/2-1,y0+.72-i*.46,'#0c111b','#f1ead0');});
+    flying(quad,(u,v,o)=>at(u,y1-h*.4+v,.43+o),2.3,.05,0xe0aa2c);
+    const top=y1+.95,N=8;for(const y of [y1+.08,top])tube(at(-l/2,y,0),at(l/2,y,0),.07,blue);
+    for(let k=0;k<=N;k++){const u=-l/2+l*k/N;tube(at(u,y1,0),at(u,top,0),.05,blue);if(k<N)tube(at(u,k%2?top:y1+.08,0),at(u+l/N,k%2?y1+.08:top,0),.04,blue);}
+    const disc=(r,o,c)=>{for(let k=0;k<24;k++){const a=k*Math.PI/12,b=a+Math.PI/12,y=top+.05;quad(at(0,y,o),at(r*Math.cos(a),y+r*Math.sin(a),o),at(r*Math.cos(b),y+r*Math.sin(b),o),at(0,y,o),c);}};
+    disc(.78,.1,0x12161d);disc(.78,-.1,0x12161d);for(let k=0;k<12;k++){const a=k*Math.PI/6;tube(at(.6*Math.cos(a),top+.05+.6*Math.sin(a),.12),at(.7*Math.cos(a),top+.05+.7*Math.sin(a),.12),.02,0xe9e9e2);}
+    tube(at(0,top+.05,.13),at(-.3,top+.3,.13),.025,0xe9e9e2);tube(at(0,top+.05,.13),at(.1,top+.6,.13),.02,0xe9e9e2);
   }
   // Batter's eye: tall blue screen on a steel frame.
   {
@@ -147,6 +156,5 @@ export function buildBallpark69(scene,world,{box,post,leaf},low){
     const e=g(x,z),yaw=Math.atan2(-3530-x,-925-z),c=Math.cos(yaw),s=Math.sin(yaw);post(x,(e+y)/2,z,.27,y-e,steel);
     for(let r=0;r<3;r++){const h=y-.9*r;box(x,h,z,4.6,.1,.14,0x5d656b,yaw);for(let k=0;k<7;k++){const u=-2.1+.7*k;box(x+c*u+s*.25,h-.05,z-s*u+c*.25,.48,.46,.4,0xc9cfd2,yaw);}}
   }
-  flags69.forEach(([x,z],i)=>{const e=g(x,z);post(x,e+5,z,.05,10,0xd6d9da);quad([x,e+8.7,z],[x+1.9,e+8.55,z+.3],[x+1.9,e+9.7,z+.3],[x,e+9.85,z],[0xe0aa2c,0xf0f0ea,navy][i]);});
   S.mesh(scene,'Ballpark / structure');wall.finish();
 }

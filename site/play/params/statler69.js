@@ -25,7 +25,7 @@ export const lights={
   stair:[6.5,11.8,340.2,353.4],ribbon:[0,18.6,340.5,soffit],
 };
 // Tower of Engineering Sciences: white glazed brick, pairs of window strips.
-export const tower69={ring:[L(-44.8,-36.9),L(-79.1,-36.9),L(-79.1,-65.2),L(-44.8,-65.2)],low:343,top:381.1,plant:{at:[-1590.2,-1170.8],size:[23.2,20],top:385.9},pairs:[5,4,5,4],storey:3.85};
+export const tower69={ring:[L(-44.8,-36.9),L(-79.1,-36.9),L(-79.1,-65.2),L(-44.8,-65.2)],low:343,top:381.1,plant:{at:[-1591,-1172.8],size:[23.2,13.5],top:385.9},pairs:[5,4,5,4],storey:3.85};
 // Sign wall round the accessible parking: return beside the stairs, sign face, return at the east end.
 export const signWall=[[-1558.75,-1098.3],[-1562.45,-1094.2],[-1550.4,-1085],[-1546.6,-1090.9]],signTop=341.48;
 export const walk69={lamp:[-1562.1,-1102.8],ped:[-1563.4,-1088.7],rail:[[-1565.8,-1103.75],[-1561.5,-1101.2]],shrub:[-1566.7,-1098.8]};

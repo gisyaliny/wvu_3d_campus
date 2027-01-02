@@ -5,7 +5,7 @@ import {masonry} from './corner68.js';
 import {flying} from './flying69.js';
 import {roofs,base,soffit,emerge,column69,lights,tower69,signWall,signTop,walk69} from './params/statler69.js';
 
-const tan=0xb5a48d,joint=0x6f6252,coping=0xa9b4bc,roof=0xdcdfde,glass=0x26313d,pale=0x46586a,frame=0x9aa3a8,red=0x7a2430,silver=0xd6dadd;
+const tan=0xa9a19a,joint=0x746c65,coping=0xa9b4bc,roof=0xdcdfde,glass=0x40556a,pale=0x5a7088,frame=0x9aa3a8,red=0x7a2430,silver=0xd6dadd;
 const toward=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);return {l,d:[(q[0]-p[0])/l,(q[1]-p[1])/l]};};
 
 export function buildStatler69(scene,world,{box,post,leaf},low){
@@ -101,7 +101,8 @@ export function buildStatler69(scene,world,{box,post,leaf},low){
     });
     const {at:[x,z],size:[a,b],top}=t.plant,yaw=-.651;
     box(x,(t.top+top)/2,z,a,top-t.top,b,0xaab2b5,yaw);
-    for(let k=0;k<3;k++){const q=.42+.17*k,u=c[0]+(t.ring[0][0]-c[0])*.72-k*1.9,v=c[1]+(t.ring[0][1]-c[1])*.3+k*-2.3;post(u,t.top+1.6,v,.8,3.2,0xb7bbb8);post(u,t.top+3.5,v,1.05,.7,0xa5aaa8);}
+    // Fume stacks on the south-east part of the plant room, where the laser survey has returns at 388 to 391 m.
+    for(const [u,v] of [[-1589.5,-1165.2],[-1586.9,-1166.6],[-1584.3,-1168],[-1581.7,-1169.4]]){post(u,top+1.5,v,.62,3,0xb7bbb8);post(u,top+3.2,v,.95,.5,0xa5aaa8);post(u,top+3.8,v,.5,.7,0xb7bbb8);}
   }
 
   // Sign wall with its coping. The lot behind it is level; the step of the ground lies under a strip of paving.

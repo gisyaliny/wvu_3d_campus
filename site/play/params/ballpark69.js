@@ -1,6 +1,7 @@
 // Kendrick Family Ballpark (Monongalia County Ballpark), Granville. Outlines from the 2026 county orthophoto, levels from the
 // 2018 laser survey, looks from two visitors' photographs. Metres, x east, z south, y above sea level. See docs/game/campus69.md.
 import {sheet} from './evansdale62.js';
+import {ledge71} from './ballpark71.js';
 export const field=355.85,home=[-3567.5,-971.1];
 // Point of the field: a along the left-field line (east), b along the right-field line (south).
 export const F69=(a,b)=>[home[0]+.9957*a-.092*b,home[1]+.092*a+.9957*b];
@@ -21,21 +22,26 @@ export const bowl={low:356.45,high:361.95,rows:17};
 // Cantilevered roof over the curve: front edge, back edge, levels.
 export const canopy69={front:[[-3594.7,-975.3],[-3589.8,-987.2],[-3580.4,-994.8],[-3568.4,-997.7],[-3554.2,-995.3]],back:[[-3611.9,-977.5],[-3603.4,-998.1],[-3587.8,-1010.9],[-3568.4,-1015.8],[-3551.5,-1012.6]],high:372.4,low:371.05};
 export const dugouts=[{ring:[[-3584.6,-964.9],[-3582.5,-964.9],[-3582.3,-946.7],[-3584.6,-946.7]],roof:0xe6e5df},{ring:[[-3558,-986.9],[-3540.3,-983.5],[-3540.6,-981.3],[-3558.2,-984.6]],roof:0x24407c}];
-export const scoreboard={from:[-3467.9,-909.8],to:[-3474.3,-895.5],low:362.3,high:368.9},batterEye={from:[-3497.7,-861.8],to:[-3474.1,-881.4],high:364.1};
+export const scoreboard={from:[-3469.9,-904.5],to:[-3474.3,-895],low:361.1,high:367.7},batterEye={from:[-3497.7,-861.8],to:[-3474.1,-881.4],high:364.1};
 export const marks=[['325',[-3468.1,-955],0],['375',[-3467.2,-917.5],0],['400',[-3484.5,-881.6],0],['375',[-3533.6,-863.3],0],['325',[-3572,-871.1],0]];
 // Floodlight masts: foot and level of the lamps.
 export const masts=[[-3614.4,-951,392.8],[-3608.3,-913,392.8],[-3544.5,-1012.5,393.8],[-3503.5,-990,393.2],[-3468.9,-908.5,386.3],[-3523.6,-859.6,386.5]];
-export const flags69=[[-3550,-863.6],[-3547.4,-863],[-3544.8,-862.4]];
 // Buildings round the field. They replace the single block of the map data.
 const brick='#8f5744',hall=(n,name,ring,base,top,color=brick,floors=1)=>({id:'ballpark_'+n,name,kind:'yes',ring,height:+(top-base).toFixed(1),floors,material:'brick',color,base});
 const halls=[hall(1,'Kendrick Family Ballpark',[[-3611.2,-963.5],[-3611.2,-930],[-3605.2,-930],[-3605.2,-963.5]],362.2,365.6),
   hall(2,'',[[-3612.2,-972.2],[-3612.2,-966.7],[-3606,-966.7],[-3606,-972.2]],362.2,374.9,brick,3),
   hall(3,'',[[-3548.4,-1011.9],[-3549.2,-1005.1],[-3535.2,-1003.1],[-3534,-1009.7]],362,366.3),
-  hall(4,'',[[-3602,-887.5],[-3590.5,-855],[-3582.5,-854.5],[-3580,-860],[-3592,-887.5]],357.6,361.2),
-  hall(5,'',[[-3583.7,-860],[-3586,-847.5],[-3551,-838.3],[-3550,-852]],356,364.9,brick,2),
-  hall(6,'',[[-3585,-847.2],[-3577.5,-827.5],[-3555,-821],[-3551.2,-838.3]],356,361.2),
+  hall(4,'',[[-3603,-884],[-3592,-887],[-3583.5,-857.4],[-3585.7,-846.2],[-3591.5,-846]],357.6,361.2),
+  hall(5,'',[[-3583.4,-857.2],[-3550.6,-850],[-3552.3,-838.5],[-3585.6,-846.2]],356,364.9,brick,2),
+  hall(6,'',[[-3579,-844.8],[-3577.6,-826.5],[-3555.5,-821.5],[-3550,-841.5]],356,361.2),
   hall(7,'',[[-3533.7,-860.5],[-3545.5,-803.7],[-3531.2,-800],[-3516.2,-857.5]],355.8,361.4,'#8c979c')];
 export const buildings69=list=>list.some(b=>b.id==='way_1480978718')?list.filter(b=>b.id!=='way_1480978718').concat(halls):list;
+// Trees the map data lacks: street and slope trees from the 2018 laser returns, the wooded bank in the west from the 2026
+// orthophoto (spacing and heights there are estimates). [x, z, height, crown radius].
+export const trees70=[...[[-3450,-948],[-3444,-940],[-3438,-922],[-3436,-910],[-3466,-970],[-3484,-988],[-3492,-996],[-3498,-998],[-3534,-1006]].map(p=>[...p,5,1.9]),
+  ...[[-3548,-1004],[-3610,-1062],[-3616,-1072],[-3614,-1064],[-3620,-1082],[-3624,-1092],[-3630,-1108],[-3634,-1122]].map(p=>[...p,6,2.2]),
+  ...[[-3622,-1012],[-3618,-998],[-3621,-984],[-3617,-970]].map(p=>[...p,4.5,1.8]),
+  ...[[-3606,-860],[-3612,-846],[-3602,-839],[-3609,-830],[-3615,-822],[-3606,-814],[-3602,-807],[-3612,-798],[-3605,-790],[-3609,-782],[-3602,-775],[-3606,-766],[-3612,-758]].map((p,i)=>[...p,8+i%3*1.5,2.9+i%2*.5])];
 const between=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
 // Boxes behind the concourse, from their glass front to the back wall.
 export const suites69=[...canopy69.front.map((p,i)=>between(p,canopy69.back[i],.5)),...canopy69.front.map((p,i)=>between(p,canopy69.back[i],.93)).reverse()];
@@ -58,7 +64,7 @@ export function seatAt(x,z){
 }
 // Walkers climb the aisles on an even slope and can step sideways into the gap in front of each row of seats.
 export const bowlSteps=ground=>(x,z,y)=>{
-  const s=seatAt(x,z);if(!s)return ground(x,z,y);
+  const s=seatAt(x,z);if(!s)return Math.max(ground(x,z,y),ledge71(x,z));
   const h=bowl.low+(bowl.high-bowl.low)/(bowl.rows-1)*(s.row-.35),t=Math.max(0,s.row-bowl.rows+1.5)/1.5;
   return h+(ground(x,z,y)-h)*t;
 };
@@ -71,9 +77,7 @@ export const seatRows=base=>(x,z,y)=>{
 export const net69={line:seatFront,top:364.8};
 const S='69';
 export const patchBall=sheet([[S,'lot',track],
-  [S,'pave',[[-3599,-946.7],[-3598.5,-976.6],[-3591.1,-992.4],[-3581.3,-999.9],[-3567.5,-1002.9],[-3555.7,-1001.9],[-3537.1,-998.2],[-3530,-1000],[-3521,-991],[-3503,-986],[-3492,-975.5],[-3489,-978],[-3501,-989],[-3517,-997.5],[-3526,-1006],[-3520,-1015],[-3532,-1018],[-3568,-1019.5],[-3590,-1014],[-3606,-1000],[-3613,-980],[-3613,-930],[-3607,-905],[-3602,-887.5],[-3592,-887.5],[-3580,-860],[-3568,-856],[-3546,-851],[-3545,-858],[-3577,-866],[-3585,-880],[-3593,-905],[-3599.5,-920]]],
-  [S,'grass',[[-3577.5,-871.8],[-3544,-864.2],[-3545,-858.4],[-3577,-866.2]]],
-  [S,'pave',[[-3467,-912],[-3446,-912],[-3441,-895],[-3443,-893],[-3460,-893],[-3470,-880],[-3472,-897]]],[S,'lot',[[-3460,-893],[-3443,-893],[-3443,-880],[-3455,-853],[-3470,-853],[-3498,-855],[-3498,-861],[-3474,-881]]]]);
+  [S,'pave',[[-3599,-946.7],[-3598.5,-976.6],[-3591.1,-992.4],[-3581.3,-999.9],[-3567.5,-1002.9],[-3555.7,-1001.9],[-3537.1,-998.2],[-3530,-1000],[-3521,-991],[-3503,-986],[-3492,-975.5],[-3489,-978],[-3501,-989],[-3517,-997.5],[-3526,-1006],[-3520,-1015],[-3532,-1018],[-3568,-1019.5],[-3590,-1014],[-3606,-1000],[-3613,-980],[-3613,-930],[-3607,-905],[-3602,-887.5],[-3592,-887.5],[-3580,-860],[-3568,-856],[-3546,-851],[-3545,-858],[-3577,-866],[-3585,-880],[-3593,-905],[-3599.5,-920]]]]);
 const along=(line,step,r,out)=>{for(let i=1;i<line.length;i++){const [x,z]=line[i-1],[a,b]=line[i],n=Math.max(1,Math.round(Math.hypot(a-x,b-z)/step));for(let k=0;k<=n;k++)out.push([x+(a-x)*k/n,z+(b-z)*k/n,r]);}};
 export function blocksBall(){
   const out=masts.map(([x,z])=>[x,z,.45]);
