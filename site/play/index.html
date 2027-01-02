@@ -220,7 +220,7 @@
     if(!probe.getContext('webgl2')){
       slides();
     }else{
-      import('./game.js').then(m=>m.start()).catch(slides);
+      (window.rideLoad?.ready?.()??Promise.resolve()).then(()=>import('./game.js')).then(m=>m.start()).catch(slides);
     }
   </script>
 </body>

@@ -56,7 +56,36 @@
     if(performance.now()-changed<20000)return;
     text('status',t('This is taking longer than usual','加载时间较长，请再等一会儿'));$('loadRetry').hidden=false;
   },2000);
+  // The host now and then answers one of the many small requests with 503, and a single missing script stops the game.
+  // So data requests try again, and scripts are fetched into the browser's cache, a few at a time, before they are imported.
+  const ask=window.fetch.bind(window),pause=ms=>new Promise(done=>setTimeout(done,ms));
+  window.fetch=async(input,options)=>{
+    const plain=(!options?.method||options.method==='GET')&&!(input instanceof Request)&&new URL(input,document.baseURI).origin===location.origin;
+    for(let i=0;;i++){
+      try{
+        const res=await ask(input,i?{...options,cache:'reload'}:options);   // never a stored refusal
+        if(!plain||i>=6||res.status<500&&res.status!==429)return res;
+      }catch(e){if(!plain||i>=6||options?.signal?.aborted)throw e;}
+      await pause(250*2**i*(.7+.6*Math.random()));
+    }
+  };
+  function ready(){
+    if(!location.protocol.startsWith('http'))return Promise.resolve();
+    const urls=[...files.keys()],scripts=urls.filter(u=>u.endsWith('.js')),queue=[...scripts,...urls.filter(u=>/\.(jpg|png|webp)$/.test(u))];
+    let left=scripts.length;
+    return new Promise(done=>{
+      if(!left)done();
+      const work=async()=>{
+        for(let url;url=queue.shift();){
+          try{await (await fetch(url)).arrayBuffer();}catch{/* the import itself reports what is missing */}
+          if(url.endsWith('.js')&&!--left)done();
+        }
+      };
+      for(let i=0;i<10;i++)work();
+    });
+  }
   window.rideLoad={
+    ready,
     part,
     /** After the download: share 0–1 of the work on this device. */
     stage(share,en,cn){
